@@ -51,9 +51,16 @@ GUIDA §3, in particolare 1–7, 10–16, 18 e 21–22. Identità stabili. Confe
 ## 7. Criterio Done
 
 - [x] Mappa modificabile e riapribile con i tre tipi di testo. Il 21 dicembre, logica e dettatura in `c4ddd14` e `67fb20d`, interfaccia in `406ecee` e `cd9eaff`, cartella in `f47114e`, comando senza coordinate in `0daab20`. Verificato il perimetro prima di ogni commit. 241 prove con Chrome, più la successiva prova mirata di scelta diretta e con tastiera. Sul simulatore A16 il lettore ha aperto File con una cartella sintetica da quattro nodi. `tools/inquadra/ProvaCartella.swift` controlla nomi, separazione e pulizia. Nessun microfono reale e nessuna consegna eseguita.
-- [ ] Prova di compatibilità andata e ritorno dopo il packet Docente.
-- [ ] Suite e build documentate. Dettatura ed esportazione su iPad da provare con Giacomo.
+- [x] Prova di compatibilità del 21/12 con Docente fino a `e9e66c14`. Copie allineate in `2262ef6` e `6f4186f`, coordinate centrate in `c031bf9`. Su «La città di Riva», il confronto dei nove file fra la cartella del selettore File sul simulatore e la copia usata per l'importazione in Docente non ha dato differenze. Riletti i cinque legami, inclusa la spiegazione trasversale, la descrizione, i colori e i livelli dopo modifica e salvataggio. Le due parole libere sono senza livello. Verificata la lettura di una spiegazione anche in Studia.
+- [x] Suite di Studente 248/248 con Chrome, 179 copie identiche, controllo del perimetro a ogni commit e build senza firma per simulatore iPad A16 e per iOS generico. In `4180971` e `0a78f29` conferma e ripristino di una parola con i suoi legami, parola di 117 caratteri e modifica da tastiera durante la scrittura. In `5af7ae3` e `d94128c` verificati su simulatore iPadOS 26.5 riavvio dopo chiusura forzata del selettore, conservazione della lettura, microfono e riconoscimento negati separatamente. Nessun consenso dato né registrazione.
+- [ ] Scatto, ascolto, dettatura e salvataggio della cartella su iPad fisico, seguiti dall'apertura in Docente — aspetta Giacomo.
 
 ## 8. Condizioni di stop
 
 Richiesta di rete o nuovi formati incompatibili, perdita di dati, uso di un percorso non verificato, errore nuovo non spiegato o interventi concorrenti incompatibili.
+
+## 9. Ripetere la prova
+
+Seguire il [collaudo della lettura](inquadra-e-leggi.md#9-ripetere-il-collaudo). Per il secondo foglio passare a `ProvaFoglio` la cartella temporanea e `--aree`. Per i nomi della cartella e i file temporanei compilare insieme `tools/inquadra/ProvaCartella.swift` e `Cartella.swift` del plugin, quindi eseguire la prova. La fotocamera nel simulatore è sostituita all'ingresso del lettore con l'immagine sintetica e le coordinate ottenute da Vision su Mac in una copia di collaudo.
+
+Su iPad fisico provare con un testo stampato inventato. Mettere «imposte» in Economia e «consiglio comunale» in Politica, lasciare «mercato» libero. Collegare le aree al centro, creare i due rami e il legame trasversale «consiglio comunale decide le imposte». Cambiare genitore, annullare e ritrovare la fonte. Dettare una descrizione e una spiegazione con la rete staccata, annullare e riprovare, riascoltare. Provare anche l'uscita durante la dettatura. Riaprire da Biblioteca dopo un riavvio, annullare una prima esportazione, poi scegliere una cartella locale. Solo con la copia sintetica verificare in Docente frase e spiegazione dopo il salvataggio. Per un trasferimento reale si applica la procedura di pubblicazione del progetto.

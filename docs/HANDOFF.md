@@ -8,7 +8,9 @@
 
 ## 0. Dove si riprende
 
-**21 dicembre 2026 · [Mappa della lettura](tasks/lettura-mappa.md)**. Dalla raccolta alla mappa, assistente facoltativo, parole libere, rami, legami trasversali, descrizione, parole di collegamento e spiegazione. Salvataggio nel documento e cartella distinta per il docente. Build iPad senza firma e selettore File sul simulatore con dati sintetici. Da completare il confronto delle copie dopo il packet Docente e le prove su iPad fisico.
+**21 dicembre 2026 · [Mappa della lettura](tasks/lettura-mappa.md)**. Dalla prima briciola si entra in Leggi o Biblioteca. Nella raccolta ogni parola mantiene la propria fonte e può avere una sola area principale. Nella mappa si possono aggiungere più legami. Lo spostamento libero non cambia il livello e il cambio di genitore confermato aggiorna il ramo. In **Parole** la matita permette di togliere una voce e rivedere i legami interessati prima di confermare. Cronologia temporanea condivisa con la mappa.
+
+Verificati fino a `d94128c` il salvataggio esplicito, la riapertura, i permessi negati e la pulizia al riavvio di un'esportazione interrotta. Suite con Chrome 248/248, 179 copie identiche a Docente, entrambe le build iOS senza firma. La cartella sintetica «La città di Riva» aperta in Docente coincide byte per byte con quella preparata per File sul simulatore. Il docente può scegliere **Archi usati → Gerarchia + cross** per vedere i legami trasversali. Da verificare con Giacomo su iPad fisico la ripresa della pagina, la voce, la dettatura e la destinazione finale in File. Nessuna pubblicazione.
 
 **21 dicembre 2026 · [Parole chiave](tasks/lettura-parole-chiave.md)**. Nel progetto di una lettura, citazioni con ritorno alla pagina, legenda a colori e simboli per area, segno multiply sulla fotografia. L'allievo salva le modifiche con Salva. In verifica l'intero progetto è escluso. Interruttore separato `mappai_studente_progetto=0`. Al commit `42c09f0`, 223 prove superate di cui tre interazioni sulle parole e 179 copie identiche. Prova su carta con Giacomo ancora aperta.
 

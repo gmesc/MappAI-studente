@@ -23,6 +23,8 @@ In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo
 3. Apri **Parole** per filtrare per tema, cambiare area o toccare il numero della pagina. Se la parola compare più volte, aggiungi un rimando oppure crea una voce distinta.
 4. Tocca **Salva** per conservare le modifiche. Se una pagina ha già dei rimandi, puoi aggiungere una nuova foto e tenere l'originale.
 
+Se hai evidenziato per sbaglio, in **Parole** tocca la matita accanto alla voce e scegli **Togli parola**. Controlla quali legami andranno via con la parola, poi scrivi il nome esatto. Il foglio resta intatto. Puoi usare subito **Ripristina** oppure **Annulla ultima modifica** nella mappa. Usa **Salva** per conservare la correzione.
+
 ## Dalle parole alla tua mappa
 
 1. Scegli **Mappa** e scrivi il concetto centrale. Puoi anche dettarlo. Ritrovi i colori e i nomi già scelti. Crea altre aree oppure scegli **Lo decido dopo**. Se vuoi creare i primi rami, seleziona **Collega le aree al centro** prima di aprire la mappa.
@@ -32,13 +34,15 @@ In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo
 5. Tocca **Descrivi** per dare una definizione. Con **Fonte** torni al brano. In modalità **Evidenzia** puoi anche scegliere una parola con le frecce sulla tastiera e premere Invio.
 6. Tocca **Salva** per conservare il lavoro insieme alla lettura. Con **Foglio** torni alla pagina.
 
-Per dettare tocca il microfono del campo, parla e tocca **Fine**. Controlla prima di confermare. Con **Annulla dettatura** torna il testo precedente. Se la dettatura locale manca o non vuoi dare il permesso, puoi sempre usare la tastiera.
+Per dettare tocca il microfono del campo. Al primo uso l'iPad può chiedere il permesso per il microfono e il riconoscimento vocale. Puoi rifiutare e continuare con la tastiera. MappAI avvia la dettatura solo se è disponibile sul dispositivo. Quando leggi **Parla ora**, detta e tocca **Fine**. Controlla prima di confermare. Con **Annulla dettatura** torna il testo precedente.
 
 ## Dare la mappa al docente
 
 Con **Esporta** controlla il riepilogo. Se scegli **Esporta cartella**, indica dove salvare la copia in File. Per tenerla sul dispositivo scegli una cartella in **Sul mio iPad**. I contenuti che hai scritto o scelto come parole chiave sono inclusi. Foto, rimandi al foglio, testo integrale della scansione e audio restano esclusi.
 
 La consegna è separata. Passa la cartella intera al docente con il metodo concordato in classe. Il docente potrà aprirla con **Importa dal Vault**.
+
+In **Vista studio**, chi apre la mappa può scegliere **Archi usati → Gerarchia + cross** per vedere anche i legami trasversali. Tocca il fumetto sul legame per leggere la frase e la spiegazione.
 
 ## Studiare una mappa del docente
 
