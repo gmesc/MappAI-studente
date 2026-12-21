@@ -40,7 +40,16 @@ html.studente .il-box:not(.il-lettura) .mm-console__area { overflow-y: auto; }
   gap: 8px;
   margin-left: auto;
 }
-.il-box .il-stato-salva:empty, .il-box .il-azioni-lettura:not(:has(.il-btn, .il-salvata)) { display: none; }
+.il-box .il-azioni-lettura:not(:has(> :not([hidden]))) { display: none; }
+/* La conferma resta disponibile a VoiceOver senza occupare la testata. */
+.il-box .il-esito-salva {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 html.studente .il-box .mn-briciole .mn-briciole__l { font-weight: 700; color: var(--rs-testo); opacity: 1; }
 html.studente .il-box .mn-briciole button { min-height: 44px; min-width: 44px; }
 html.studente .il-box .mn-briciole .mn-briciole__l:not(:first-child) {

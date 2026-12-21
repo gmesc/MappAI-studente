@@ -29,7 +29,7 @@ async function salva(p,nome) {
     await premi(p,'Salva');
     await campo(p,'Titolo della lettura').fill(nome);
     await premi(p,'Salva sul dispositivo');
-    await p.locator('.il-salvata').waitFor();
+    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
 }
 
 test('Parole chiave filtra e assegna le aree con due menu a bolla', conChrome, async t => {

@@ -293,7 +293,25 @@ test('La testata cambia icona e apre la Cabina della sezione con gli stessi cont
     assert.equal(await p.getByRole('combobox',{name:'Zoom della foto'}).count(),1);
     await pulsante(p,'Fatto').tap();
     await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
-    await testata.getByText('Salvata',{exact:true}).waitFor();
+    const salvata = p.getByRole('status').filter({hasText:/^Salvata$/});
+    await salvata.waitFor();
+    assert.doesNotMatch(await testata.innerText(),/Salvata/);
+    assert.equal(await pulsante(p,'Salva').count(),0);
+    assert.ok((await salvata.boundingBox()).width<=1);
+    assert.equal(await testata.locator('.lucide-check').count(),0);
+    const parole = await pulsante(p,'Parole').boundingBox();
+    const corpo = await p.locator('.il-lettura > .mm-body').boundingBox();
+    assert.ok(Math.abs(parole.x+parole.width-corpo.x-corpo.width)<1);
+    await avanza(p,'Leggi');
+    await p.locator('.il-foto img').waitFor();
+    await tocca(p,.19,.18);
+    await pulsante(p,'Aggiungi parola').tap();
+    assert.ok(await pulsante(p,'Salva').isVisible());
+    assert.equal(await salvata.count(),0);
+    await pulsante(p,'Salva').tap();
+    await salvata.waitFor();
+    assert.equal(await pulsante(p,'Salva').count(),0);
+    assert.doesNotMatch(await testata.innerText(),/Salvata/);
     assert.deepEqual(p.errori,[]);
 });
 
@@ -380,7 +398,7 @@ test('Con una lettura dal titolo lungo la pagina e i comandi restano visibili an
     await pulsante(p,'Salva').tap();
     await p.getByLabel('Titolo della lettura').fill('Storia delle antiche civiltà del Mediterraneo e dell’Asia Minore');
     await pulsante(p,'Salva sul dispositivo').tap();
-    await p.locator('.il-salvata').waitFor();
+    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
     for (const width of [1366,1194,1024,961,820,768,564]) {
         await p.setViewportSize({width,height:1024});
         const posto = await p.locator('.il-strumenti-progetto .il-toggle').boundingBox();

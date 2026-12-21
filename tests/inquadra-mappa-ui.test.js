@@ -29,7 +29,7 @@ async function salva(p,nome) {
     await premi(p,'Salva');
     await campo(p,'Titolo della lettura').fill(nome);
     await premi(p,'Salva sul dispositivo');
-    await p.locator('.il-salvata').waitFor();
+    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
 }
 async function prepara(t, opzioni={}) {
     const p = await lettura(t,opzioni);
@@ -407,7 +407,8 @@ test('La Cabina cambia i segni delle aree solo sui nodi e ricorda la scelta alla
         await aspetto(colore,segno);
         assert.ok(await parola.locator('.lucide-notebook-text').isVisible());
         assert.equal(await parola.getAttribute('aria-pressed'),'true');
-        assert.ok(await p.getByText('Salvata',{exact:true}).isVisible());
+        assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),1);
+        assert.doesNotMatch(await p.locator('.il-lettura > .mm-head').innerText(),/Salvata/);
     }
     await p.reload();
     await scegli(p,'Biblioteca');
@@ -561,7 +562,7 @@ test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrov
     await livelli.press('Home');
     assert.equal(await zona.locator('.il-nodo').count(),2);
     assert.equal(await zona.locator('.il-arco').count(),0);
-    assert.equal(await p.locator('.il-salvata').count(),1);
+    assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),1);
     await indiceParole(p).getByRole('button',{name:'vento',exact:true}).tap();
     assert.equal(await livelli.inputValue(),'2');
     assert.equal(await nodo(p,'vento').getAttribute('aria-pressed'),'true');
@@ -569,7 +570,7 @@ test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrov
     await premi(p,'Centra');
     const r = await nodo(p,'vento').boundingBox(), quadro = await zona.boundingBox();
     assert.ok(r.x>=quadro.x-1 && r.x+r.width<=quadro.x+quadro.width+1);
-    assert.equal(await p.locator('.il-salvata').count(),1);
+    assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),1);
     await avanza(p,'Mappa');
     assert.equal(await pulsante(p,'Annulla ultima modifica').count(),0);
     await avanza(p,'Leggi');
@@ -658,7 +659,8 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     await premi(p,'Save');
     await campo(p,'Subject').fill('Science');
     await premi(p,'Save on device');
-    await p.locator('.il-salvata').waitFor();
+    await p.getByRole('status').filter({hasText:/^Saved$/}).waitFor();
+    assert.doesNotMatch(await p.locator('.il-lettura > .mm-head').innerText(),/Saved/);
     await scegli(p,'Library');
     const filtro = p.getByRole('combobox',{name:'Subject'});
     await filtro.selectOption({label:'Science'});
@@ -817,9 +819,9 @@ test('Annulla da tastiera durante la scrittura lascia da salvare il nuovo stato 
     await pulsante(p,'Annulla ultima modifica').press('Enter');
     await p.evaluate(()=>scritturaFinita());
     await p.locator('.il-contenuto[aria-busy=true]').waitFor({state:'detached'});
-    assert.equal(await p.locator('.il-salvata').count(),0);
+    assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),0);
     await premi(p,'Salva');
-    await p.locator('.il-salvata').waitFor();
+    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
     await p.reload();
     await scegli(p,'Biblioteca');
     await p.locator('.il-libro').getByText('In viaggio').tap();

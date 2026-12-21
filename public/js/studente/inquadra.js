@@ -112,8 +112,10 @@
         const opzioni = { lingua: inInglese() ? 'en' : 'it', voce: false, multipla: false, verifica: false };
         const titolo = t('Inquadra e leggi', 'Scan and read');
         const pagine = [];
-        let box, contenuto, avviso, lettore, cabina, comandiProgetto, statoSalva, occupato = false, chiuso = false;
+        let box, contenuto, avviso, lettore, cabina, comandiProgetto, salvaOra, occupato = false, chiuso = false;
         const elementi = { t, el, bottone, alterna, scelta, opzione, icona, colonna };
+        const esitoSalva = el('span', 'il-esito-salva');
+        esitoSalva.setAttribute('role', 'status');
         function colonna(nome, ...nodi) {
             const lato = box.querySelector('.mm-console__side');
             const nav = lato.querySelector('.mm-nav');
@@ -191,14 +193,9 @@
             }
         }
         function aggiornamento() {
-            statoSalva.replaceChildren();
-            if (!pagine.length || opzioni.verifica) return;
-            const comando = modifica ? bottone(t('Salva', 'Save'), () => salva(), 'il-salva il-primario') :
-                el('span', 'il-salva il-salvata', t('Salvata', 'Saved'));
-            comando.prepend(icona(modifica ? 'bookmark' : 'check'));
-            if (!modifica) comando.setAttribute('role','status');
-            statoSalva.append(comando);
-            window.safeCreateIcons?.();
+            const archiviabile = pagine.length > 0 && !opzioni.verifica;
+            salvaOra.hidden = !archiviabile || !modifica;
+            esitoSalva.textContent = archiviabile && !modifica ? t('Salvata', 'Saved') : '';
         }
         function leggi({scheda, pagine:fogli, progetto:salvato}) {
             const nuove = fogli.map(f => ({...f, pagina: Core.pagina(f.dati)}));
@@ -398,8 +395,11 @@
                 box.querySelector('.mm-head__ico').replaceWith(cabina);
                 const azioni = el('div', 'il-azioni-lettura');
                 comandiProgetto = el('div', 'il-strumenti-progetto');
-                statoSalva = el('div', 'il-stato-salva');
-                azioni.append(comandiProgetto, statoSalva);
+                salvaOra = bottone(t('Salva', 'Save'), () => salva(), 'il-salva il-primario');
+                salvaOra.prepend(icona('bookmark'));
+                salvaOra.hidden = true;
+                azioni.append(comandiProgetto, salvaOra);
+                box.append(esitoSalva);
                 box.querySelector('.mm-close').before(azioni);
                 box.querySelector('.mm-close').hidden = true;
                 box.querySelector('.mm-close').addEventListener('click', e => {

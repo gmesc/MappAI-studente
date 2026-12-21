@@ -81,7 +81,7 @@ test('La materia si può inserire, correggere e filtrare con le letture salvate 
     assert.ok(await dialogo.getByText('Materia',{exact:true}).isVisible());
     await dialogo.getByLabel('Materia',{exact:true}).fill('  Scienze   naturali ');
     await premi(p,'Salva sul dispositivo');
-    await p.locator('.il-salvata').waitFor();
+    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
     await azioneFoto(p,'Aggiungi pagina');
     await p.getByText('Pagina 2',{exact:true}).waitFor();
     await scegli(p,'Leggi');
@@ -164,6 +164,8 @@ test('Se manca spazio il documento resta leggibile e si può ritentare', conChro
     await premi(p,'Salva sul dispositivo');
     await p.locator('.il-box [role=alert]').getByText(/spazio/i).or(p.locator('.il-avviso').filter({hasText:/spazio/i})).first().waitFor();
     assert.ok(await p.locator('.il-foto img').isVisible());
+    assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),0);
+    assert.ok(await p.getByRole('button',{name:'Salva',exact:true}).isVisible());
     await p.evaluate(() => riprendiProva());
     await salva(p,'Secondo tentativo');
     assert.equal((await p.evaluate(() => MappAIInquadraArchivio.crea().lista())).length,1);

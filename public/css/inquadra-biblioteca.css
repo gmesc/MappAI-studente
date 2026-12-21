@@ -74,8 +74,6 @@ html.studente .il-archivio .il-materia select.mn-filtro__v {
 }
 .il-biblioteca .il-vuoto svg { color: var(--rs-hover); width: 52px; height: 52px; }
 .il-box .mm-head .il-salva { display: inline-flex; align-items: center; flex: none; gap: 8px; font-size: 17px; }
-.il-box .mm-head .il-salvata { color: #086545; min-width: 132px; justify-content: center; }
-.il-box .mm-head .il-salvata svg { width: 22px; }
 html.studente .il-box .mm-head__testi { min-width: 0; flex: 1; }
 html.studente .il-box .mn-briciole .mn-briciole__l:last-child { flex-shrink: 0; }
 /* Si accorcia solo il titolo del documento. La sezione e la pagina
@@ -93,9 +91,8 @@ html.studente .il-box .mn-briciole .mn-briciole__l:last-child { flex-shrink: 0; 
     padding-block: 7px;
   }
   html.studente.manifesto .il-lettura .mm-head .mm-head__testi { flex: 1 1 0; }
-  .il-box .il-azioni-lettura:has(.il-btn, .il-salvata) { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .il-box .il-azioni-lettura { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; }
   html.studente .mm-box.il-box .mn-briciole { --mn-tit-fs: 24px; --mn-bric-scale: .67; gap: 5px; }
-  .il-box .mm-head .il-salvata { gap: 10px; white-space: nowrap; }
   .il-box .mm-head .il-salva svg { flex-shrink: 0; }
   .il-biblioteca .il-libro { padding: 8px; gap: 6px; }
   .il-biblioteca .il-libro .il-titolo { padding-inline: 8px; }
