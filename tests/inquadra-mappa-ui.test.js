@@ -506,6 +506,37 @@ test('Spegnere le etichette conserva tratti, parole, selezione e stato di salvat
     assert.deepEqual(p.errori,[]);
 });
 
+test('Il tratto finisce dentro la punta e si ispessisce del 75% solo con una spiegazione',conChrome,async t=>{
+    const p=await prepara(t);
+    await disegna(p,true);
+    await trascina(p,'vento','Trasporto');
+    await campo(p,'Spiegazione del legame').fill('Il vento trasporta i semi.');
+    await premi(p,'Collega');
+    const misura = ()=>p.locator('.il-linee > path').evaluateAll(linee=>linee.map(l=>{
+        const fine = l.getPointAtLength(l.getTotalLength());
+        const punta = l.nextElementSibling;
+        const spessore = parseFloat(getComputedStyle(l).strokeWidth);
+        const margine = punta?.isPointInFill(fine) && Math.max(...Array.from(punta.points,
+            v=>Math.hypot(v.x-fine.x,v.y-fine.y)));
+        return {spessore,margine};
+    }));
+    for (const tasto of ['Centra','Riordina','Parole dei legami']) {
+        await premi(p,tasto);
+        const misure = await misura();
+        assert.deepEqual(misure.map(v=>v.spessore),[2,3.5]);
+        assert.ok(misure.every(v=>v.margine>=6 && v.margine<=15),JSON.stringify(misure));
+    }
+    await premi(p,'Parole dei legami');
+    await p.locator('.il-arco').last().tap();
+    await campo(p,'Spiegazione del legame').fill('  ');
+    await campo(p,'Parole del collegamento').fill('grazie al');
+    await premi(p,'Aggiorna legame');
+    assert.deepEqual((await misura()).map(v=>v.spessore),[2,2]);
+    await premi(p,'Annulla ultima modifica');
+    assert.deepEqual((await misura()).map(v=>v.spessore),[2,3.5]);
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Cinque parole su iPad Pro entrano in orizzontale e scorrono solo in verticale con la colonna aperta',conChrome,async t=>{
     const p = await lettura(t,{width:1024,height:1366});
     await vista(p,'Testo');

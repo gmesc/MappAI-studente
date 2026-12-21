@@ -26,6 +26,19 @@
         }
         return {ax,ay,x,y,bx,by};
     }
+    // Sia in SVG sia nel PDF la punta finisce al bordo del nodo. Fermiamo
+    // la curva 9 px prima, dentro il triangolo, anche con il tratto più largo.
+    function freccia(a,b,etichetta,legame) {
+        const {ax,ay,x,y,bx,by} = arco(a,b,etichetta);
+        const tinta = legame.isCross ? '#6653b5' : '#526782';
+        const spessore = legame.explanation?.trim() ? 3.5 : 2;
+        const lunghezza = Math.hypot(bx-x,by-y);
+        const angolo = lunghezza > 0 ? Math.atan2(by-y,bx-x) : Math.atan2(by-ay,bx-ax);
+        const dx = Math.cos(angolo), dy = Math.sin(angolo);
+        const baseX = bx-14*dx, baseY = by-14*dy;
+        const punta = [bx,by,baseX-6*dy,baseY+6*dx,baseX+6*dy,baseY-6*dx];
+        return {ax,ay,x,y,bx:bx-9*dx,by:by-9*dy,punta,tinta,spessore};
+    }
     function spazio(a,z,b,occupati) {
         const x=(a.x+z.x)/2, y=(a.y+z.y)/2;
         const piano = Math.abs(a.y-z.y) < h+24;
@@ -109,13 +122,6 @@
         const foglio = el('div','il-spazio');
         const piano = el('div','il-piano');
         const linee = svg('svg',{'aria-hidden':'true',class:'il-linee'});
-        const definizioni = svg('defs',{});
-        for (const [nome,c] of [['ramo','#526782'],['libero','#6653b5']]) {
-            const punta = svg('marker',{id:'il-'+nome, markerWidth:8,markerHeight:8,refX:7,refY:4,orient:'auto'});
-            punta.append(svg('path',{d:'M 0 1 L 7 4 L 0 7 z', fill:c}));
-            definizioni.append(punta);
-        }
-        linee.append(definizioni);
         foglio.append(piano);
         tavola.append(foglio);
         let dati, perId, scala = 1, gesto, selezione;
@@ -130,14 +136,18 @@
             const legami = n ? dati.legami.filter(l=>l.source===n || l.target===n) :
                 dati.legami.slice().sort((a,b)=>Number(a.isCross)-Number(b.isCross));
             const misure = legami.map(l=>{
-                const [path,b] = archi.get(l.id);
-                return {l,path,b,w:b.offsetWidth,h:b.offsetHeight};
+                const [path,b,testa] = archi.get(l.id);
+                return {l,path,b,testa,w:b.offsetWidth,h:b.offsetHeight};
             });
-            for (const {l,path,b,w,h} of misure) {
+            for (const {l,path,b,testa,w,h} of misure) {
                 const a = perId.get(l.source), z = perId.get(l.target);
                 const c = spazio(a,z,{w,h},occupati);
                 occupati.push(c);
-                const {ax,ay,x,y,bx,by} = arco(a,z,c);
+                const {ax,ay,x,y,bx,by,punta,tinta,spessore} = freccia(a,z,c,l);
+                path.setAttribute('stroke',tinta);
+                path.setAttribute('stroke-width',spessore);
+                testa.setAttribute('points',punta.join(' '));
+                testa.setAttribute('fill',tinta);
                 path.setAttribute('d','M '+ax+' '+ay+' Q '+x+' '+y+' '+bx+' '+by);
                 posiziona(b,c.x,c.y);
                 larghezza=Math.max(larghezza,c.x+w/2+12);
@@ -234,20 +244,21 @@
             perId = new Map(dati.nodi.map(n => [n.id,n]));
             const conLegame = new Set(p.mappa.legami.flatMap(l=>[l.source,l.target]));
             bottoni.clear(); archi.clear();
-            linee.replaceChildren(definizioni);
+            linee.replaceChildren();
             piano.replaceChildren(linee);
             for (const l of dati.legami) {
                 const nome = l.isCross ? 'libero' : 'ramo';
-                const path = svg('path',{'marker-end':'url(#il-'+nome+')',class:'il-linea-'+nome});
+                const path = svg('path',{class:'il-linea-'+nome,fill:'none'});
+                const testa = svg('polygon',{});
                 const b = bottone('', () => modifica(l));
                 b.className = 'il-arco' + (l.isCross ? ' il-trasversale' : '');
                 b.title = M.frase(p,l);
                 b.setAttribute('aria-label',t('Collegamento ','Link ') + b.title);
                 b.append(el('span','',l.rel || t('Scrivi legame','Add words')));
                 if (l.explanation) b.append(icona('message-square-text'));
-                linee.append(path);
+                linee.append(path,testa);
                 piano.append(b);
-                archi.set(l.id,[path,b]);
+                archi.set(l.id,[path,b,testa]);
             }
             for (const n of dati.nodi) {
                 const b = bottone('', () => { if (!b.sopprimi) scegli(n.id===selezione ? undefined : n.id); });
@@ -290,5 +301,5 @@
         }
         return {quadro, vista, disegna, seleziona, trova, nodo:id=>perId.get(id), chiudi:()=>osserva.disconnect()};
     }
-    window.MappAIInquadraTavola = {crea, arco, spazio};
+    window.MappAIInquadraTavola = {crea, arco, freccia, spazio};
 })();
