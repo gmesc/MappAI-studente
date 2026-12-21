@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+**21 dicembre 2026 · [Controlli e collegamenti della mappa](tasks/lettura-sidebar-mappa.md)**. `744f65d` centra sotto la console il gruppo di pulsanti con il cursore e l'icona a etichetta. La visibilità delle parole dei legami dura finché il documento resta aperto. `75981ba` ferma le linee dentro la punta e aumenta del 75% lo spessore dei legami spiegati. `05f68d1` conserva la fonte solo in colonna tramite p.N. Passate le 283 prove del banco Chrome e le cinque ripetute dopo la precisazione sulla fonte. Verificate 179 copie condivise. La modifica a Condividi e al PDF segue nel packet delle esportazioni.
+
 **21 dicembre 2026 · [Comandi sotto il riquadro di lettura e della mappa](tasks/lettura-ipad-interfaccia.md)**. In `beeaa46` i comandi di Leggi e gli otto comandi di Mappa sono sotto il riquadro grigio. Foto e testo confinano col grigio senza bordi anche in Mista ed Evidenzia. In `e155efa` Salva compare quando ci sono modifiche da conservare. La conferma «Salvata» resta per VoiceOver. L'uscita tramite le briciole salva le modifiche, mentre il passaggio da una vista all'altra mantiene il lavoro aperto. In `b138780` i margini sono uniformi e la mappa può ridursi fino all'80%. Le mappe più grandi restano scorrevoli.
 
 Superate 281 prove su 281 con Chrome e verificate 179 copie condivise identiche. Controllati l'anteprima in Codex e il lettore in una WKWebView di prova con dati sintetici su iPad Pro simulato con iPadOS 26.5. Con cinque parole affiancate, in orizzontale la mappa entra anche con la colonna aperta. In verticale la si può scorrere a colonna aperta e si vede per intero chiudendola. Verificati bersagli da almeno 44 px e riapertura dopo il riordino. L'iPad fisico resta alla 1.1 (9).
