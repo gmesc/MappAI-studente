@@ -1,0 +1,87 @@
+/* I colori della legenda si sovrappongono alla carta. Nel testo ricomposto
+   restano sotto ai caratteri. Il punto della voce conserva la sottolineatura. */
+.il-lettura .il-foto .il-segni { inset: 0; }
+.il-lettura .il-tratto { position: absolute; mix-blend-mode: multiply; border-radius: .18em; }
+.il-lettura .il-marcata { background-color: var(--evidenziatore); color: #202835; }
+.il-lettura .il-in-corso { outline: 3px solid var(--rs-hover); }
+.il-lettura .il-marcata[aria-current=true] { color: #142033; box-shadow: inset 0 -3px #142033; }
+.il-lettura .il-evidenziando .il-gesti .il-btn:nth-child(-n+2) { display: none; }
+.il-box :is(.il-strumenti-progetto,.il-colorazione,.il-penne,.il-inserisci,.il-filtri,.il-coppia,.il-termine-testa,.il-citazione) {
+  display: flex; align-items: center; gap: 8px;
+}
+.il-lettura .il-indizio { padding: 8px 0; }
+.il-lettura .il-indizio > span:first-child { flex: 1; min-width: 160px; text-wrap: balance; }
+.il-lettura .il-strumenti-progetto { margin-left: auto; flex-wrap: wrap; }
+.il-lettura .il-palette { display: grid; min-width: 0; gap: 8px; padding: 8px 0; flex: none; }
+.il-lettura .il-colorazione { justify-content: space-between; min-width: 0; }
+.il-lettura .il-penne { min-width: 0; overflow-x: auto; padding: 4px; }
+.il-lettura .il-penne > * { white-space: nowrap; flex-shrink: 0; }
+.il-box .il-chip, .il-box .il-tinta {
+  color: #202835;
+  background-color: var(--evidenziatore);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--rs-raggio);
+  min-height: 48px;
+  font-size: 17px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.il-box .il-btn.il-chip[aria-pressed] { background-color: var(--evidenziatore); color: #202835; }
+.il-box .il-btn.il-chip[aria-pressed=true] { outline: 3px solid #25354b; outline-offset: -3px; font-weight: 700; }
+.il-box .il-chip svg, .il-box .il-tinta svg { width: 18px; height: 18px; stroke-width: 2.5; flex-shrink: 0; }
+.il-box .il-inserisci { min-width: 0; flex-wrap: wrap; }
+.il-box .il-aiuto { font-size: 16px; line-height: 1.4; color: var(--rs-secondario); }
+.il-box .il-aiuto:empty { display: none; }
+.il-box .il-campo {
+  font: inherit;
+  border-radius: var(--rs-raggio);
+  min-height: 48px;
+  border: 1px solid var(--rs-bordo);
+  padding: 10px 14px;
+  flex: 1;
+  min-width: 8em;
+  background: var(--rs-pieno);
+  color: var(--rs-testo);
+}
+.il-box .il-campo::placeholder { color: var(--rs-secondario); }
+.il-finestra .il-box { font-size: 18px; color: var(--rs-testo); line-height: 1.45; }
+.il-finestra .il-campo { display: block; width: 100%; margin-top: 6px; }
+.il-finestra .il-definisci label, .il-finestra .il-definisci legend { font-size: 17px; font-weight: 500; }
+.il-finestra .il-colori {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(164px,100%),1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.il-finestra .il-colori legend { padding-bottom: 8px; }
+.il-finestra .il-tinta { cursor: pointer; }
+.il-finestra .il-tinta input { width: 20px; height: 20px; accent-color: var(--rs-hover); }
+.il-finestra .il-esito { color: #8a3309; margin: 6px 0; font-size: 16px; }
+.il-finestra .il-raccolta { display: grid; gap: 12px; min-width: 0; }
+.il-finestra .il-filtri, .il-finestra .il-termine-testa { flex-wrap: wrap; }
+.il-finestra .il-filtri { gap: 12px; padding: 4px; }
+.il-finestra .il-coppia { gap: 2px; max-width: 100%; }
+.il-finestra .il-termine {
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: var(--rs-raggio);
+  border-inline-start: 10px solid var(--evidenziatore);
+  background: var(--rs-pannello);
+  overflow-wrap: anywhere;
+}
+.il-finestra .il-termine .il-opzione { margin-left: auto; min-height: 48px; min-width: 0; }
+.il-finestra .il-termine select { max-width: 100%; }
+.il-finestra .il-termine .il-btn { background: var(--rs-pieno); }
+.il-finestra .il-citazione { margin-top: 10px; }
+.il-finestra .il-citazione .il-btn { flex-shrink: 0; color: #3630b7; }
+.il-finestra .il-citazione span { font-size: 17px; }
+.il-finestra .il-citazione mark { background: var(--evidenziatore); color: #202835; }
+.il-finestra .il-citazione { max-height: 9em; overflow-y: auto; }
+@media (max-width: 900px) {
+  .il-lettura .il-indizio > span { font-size: 15px; }
+  .il-lettura .il-strumenti-progetto .il-btn { padding: 8px 10px; }
+  .il-lettura .il-strumenti-progetto .il-btn svg { display: none; }
+}

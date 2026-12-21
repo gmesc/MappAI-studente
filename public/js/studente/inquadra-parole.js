@@ -1,0 +1,235 @@
+/* Evidenziatore, raccolta e rimandi. Nessuna modifica ai pixel: il segno
+   si ridisegna dalle stesse parole usate dalla sintesi vocale. */
+(function () {
+    'use strict';
+    const K = window.MappAIInquadraParoleCore;
+    function monta({elementi, progetto, aggiorna, foto, parole, pagina, paginaDi, indice, pannelli, consiglio, strumenti,
+        gesti, pausa, raggiungi, rettangolo}) {
+        const { t, el, bottone, icona, scelta } = elementi;
+        const aree = window.MappAIInquadraAree.crea({elementi,progetto,aggiorna});
+        const raccogli = bottone(t('Evidenzia','Highlight'), inizia);
+        raccogli.prepend(icona('highlighter'));
+        const raccolta = bottone('', elenco);
+        const comandi = el('div','il-strumenti-progetto');
+        comandi.append(raccogli, raccolta);
+        consiglio.append(comandi);
+        const barra = el('div','il-palette');
+        const penne = el('div','il-penne');
+        const fine = bottone(t('Fine','Done'), esci, 'il-primario');
+        const inserisci = el('div','il-inserisci');
+        const nome = aree.oggetto(t('Parola chiave','Keyword'));
+        const aggiungi = bottone(t('Aggiungi parola','Add keyword'), registra, 'il-primario');
+        const nota = el('span','il-aiuto');
+        nota.setAttribute('role','status');
+        const annulla = bottone(t('Annulla','Cancel'), azzera);
+        inserisci.append(nota, nome, annulla, aggiungi);
+        const sopra = el('div','il-colorazione');
+        sopra.append(penne, fine);
+        barra.append(sopra,inserisci);
+        barra.hidden = true;
+        pannelli.before(barra);
+        let selezionata = '', prima, sceltaTesto;
+        const segni = el('div','il-segni');
+        segni.setAttribute('aria-hidden','true');
+        foto.insertBefore(segni,foto.querySelector('.il-riga-foto'));
+        const haSegno = new Set();
+        function marca(fonte, area, inCorso) {
+            if (fonte.pagina !== indice()) return;
+            const stile = K.stile(progetto(),area);
+            for (const r of K.tratti(pagina(),fonte)) {
+                const striscia = el('div', 'il-tratto');
+                if (inCorso) striscia.classList.add('il-in-corso');
+                striscia.style.backgroundColor = stile.hex;
+                rettangolo(striscia,r.box);
+                segni.append(striscia);
+                for (const v of r.parole) {
+                    const span = parole.get(v);
+                    span.style.setProperty('--evidenziatore', stile.hex);
+                    span.classList.add('il-marcata');
+                    span.classList.toggle('il-in-corso',!!inCorso);
+                    span.title = K.tema(progetto(),area)?.nome || aree.senza;
+                    haSegno.add(span);
+                }
+            }
+        }
+        function dipingi() {
+            segni.replaceChildren();
+            for (const span of haSegno) {
+                span.classList.remove('il-marcata','il-in-corso');
+                span.style.removeProperty('--evidenziatore');
+                span.removeAttribute('title');
+            }
+            haSegno.clear();
+            for (const v of progetto().voci) for (const f of v.fonti) marca(f,v.area,false);
+            if (sceltaTesto) marca(sceltaTesto,selezionata,true);
+            raccolta.textContent = t('Parole','Keywords') + ' · ' + progetto().voci.length;
+            raccogli.disabled = !pagina().blocchi.length;
+        }
+        function azzera() {
+            prima = sceltaTesto = null;
+            nome.value = '';
+            nome.hidden = annulla.hidden = aggiungi.hidden = true;
+            nota.textContent = t('Tocca una parola. Per una frase tocca anche l’ultima parola.',
+                'Tap a word. For a phrase, tap the last word too.');
+            dipingi();
+        }
+        function colori() {
+            penne.replaceChildren();
+            for (const id of ['', ...progetto().aree.map(a=>a.id)]) {
+                const b = aree.chip(id, () => {
+                    selezionata = id;
+                    colori();
+                    dipingi();
+                });
+                b.setAttribute('aria-pressed',String(selezionata === id));
+                penne.append(b);
+            }
+            if (aree.libera()) penne.append(bottone(t('Nuova area','New area'), async () => {
+                const id = await aree.area();
+                if (id) { selezionata = id; colori(); dipingi(); }
+            }));
+            window.safeCreateIcons?.();
+            penne.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+        }
+        function inizia() {
+            pausa();
+            gesti.azzera();
+            consiglio.hidden = true;
+            barra.hidden = false;
+            strumenti.classList.add('il-evidenziando');
+            gesti.evidenzia(tocca);
+            azzera();
+            colori();
+        }
+        function esci() {
+            gesti.evidenzia(null);
+            consiglio.hidden = false;
+            barra.hidden = true;
+            strumenti.classList.remove('il-evidenziando');
+            azzera();
+        }
+        function tocca(v) {
+            if (!v) {
+                nota.textContent = t('Qui non trovo una parola. Prova nella vista Lettura.', 'No word found here. Try Text view.');
+                return;
+            }
+            if (!prima) prima = v;
+            sceltaTesto = K.selezione(pagina(),indice(),prima,v);
+            nome.value = sceltaTesto.testo.slice(0,120);
+            nome.hidden = annulla.hidden = aggiungi.hidden = false;
+            aggiungi.disabled = false;
+            nota.textContent = sceltaTesto.testo.length > 120 ? t('Dai un titolo breve alla selezione.', 'Give the selection a short name.') : '';
+            dipingi();
+        }
+        nome.addEventListener('input', () => { aggiungi.disabled = !nome.value.trim(); });
+        async function registra() {
+            if (!sceltaTesto || !nome.value.trim()) return;
+            const param = {titolo:nome.value, area:selezionata, fonte:sceltaTesto};
+            const simili = K.omonimi(progetto(),param.titolo);
+            if (simili.length) {
+                const esito = await window.MappAIModal.open({
+                    titolo:t('Parola già raccolta','Keyword already collected'), icona:'bookmark',invio:false,
+                    sezioni:[{testo:t('Puoi collegare questo passaggio alla stessa parola o crearne una con un altro significato.',
+                        'Link this passage to the same keyword or create a new one with a different meaning.'),
+                        voci:simili.map(v=>({id:v.id, etichetta:t('Aggiungi rimando','Add reference'),
+                            sotto:v.titolo + ' · ' + (K.tema(progetto(),v.area)?.nome || aree.senza) +
+                                t(' · pag. ',' · p. ') + (v.fonti[0].pagina + 1)}))}],
+                    azioni:[{id:'distinta',etichetta:t('Crea voce distinta','Create separate entry')}]
+                });
+                if (!esito?.azione) return;
+                if (esito.azione === 'distinta') param.distinta = true;
+                else param.unisci = esito.azione;
+            }
+            const nuovo = K.aggiungi(progetto(),param);
+            const uguale = nuovo === progetto();
+            if (!uguale) aggiorna(nuovo);
+            azzera();
+            nota.textContent = uguale ? t('Rimando già presente.','Already linked.') :
+                t('Aggiunta alla raccolta. Tocca un’altra parola o scegli Fine.', 'Added. Tap another word or choose Done.');
+        }
+
+        async function elenco() {
+            pausa();
+            const corpo = el('div','il-raccolta');
+            let filtro = null, daMostrare;
+            function componi() {
+                const p = progetto();
+                const filtri = el('div','il-filtri');
+                const tutti = bottone(t('Tutte','All'), () => { filtro = null; componi(); });
+                tutti.setAttribute('aria-pressed',String(filtro === null));
+                filtri.append(tutti);
+                for (const id of ['', ...p.aree.map(a=>a.id)]) {
+                    const b = aree.chip(id, () => { filtro = id; componi(); });
+                    b.setAttribute('aria-pressed',String(filtro === id));
+                    filtri.append(b);
+                    if (id) {
+                        const a = K.tema(p,id);
+                        const matita = bottone('', async () => { if (await aree.area(a)) { dipingi(); componi(); } });
+                        matita.setAttribute('aria-label',t('Modifica area ','Edit area ') + a.nome);
+                        matita.append(icona('pencil'));
+                        const coppia = el('div','il-coppia');
+                        coppia.append(b, matita);
+                        filtri.append(coppia);
+                    }
+                }
+                if (aree.libera()) filtri.append(bottone(t('Nuova area','New area'), async () => {
+                    if (await aree.area()) { dipingi(); componi(); }
+                }));
+                corpo.replaceChildren(filtri);
+                const voci = K.filtra(p,filtro);
+                if (!voci.length) corpo.append(el('p','il-aiuto',p.voci.length ? t('Non ci sono parole in questa area.', 'No keywords in this area.') :
+                    t('Scegli Evidenzia e tocca una parola sulla foto o nel testo.', 'Choose Highlight and tap a word in the photo or text.')));
+                for (const v of voci) {
+                    const scheda = el('article','il-termine');
+                    scheda.style.setProperty('--evidenziatore',K.stile(p,v.area).hex);
+                    const testa = el('div','il-termine-testa');
+                    const nome = el('strong','',v.titolo);
+                    const modifica = bottone('', async () => {
+                        const input = aree.oggetto(t('Parola chiave','Keyword'),v.titolo);
+                        const riga = el('div');
+                        riga.append(input);
+                        const ris = await aree.finestra(t('Rinomina parola','Rename keyword'),'pencil',riga,{
+                            conferma:t('Aggiorna','Update'), pronta() { input.select(); }
+                        });
+                        if (ris?.azione === 'ok' && input.value.trim()) {
+                            aggiorna(K.modifica(progetto(),v.id,{titolo:input.value}));
+                            componi();
+                        }
+                    });
+                    modifica.setAttribute('aria-label',t('Rinomina ','Rename ') + v.titolo);
+                    modifica.append(icona('pencil'));
+                    const etichetta = t('Area di ','Area for ') + v.titolo;
+                    const menu = scelta(etichetta, aree.opzioniArea(), v.area, area => {
+                        aggiorna(K.modifica(progetto(),v.id,{area}));
+                        dipingi();
+                        componi();
+                    });
+                    menu.querySelector('span').hidden = true;
+                    menu.querySelector('select').setAttribute('aria-label',etichetta);
+                    testa.append(nome, modifica, menu);
+                    scheda.append(testa);
+                    for (const f of v.fonti) {
+                        const rimando = bottone(t('Pagina ','Page ') + (f.pagina+1), () => {
+                            daMostrare = f;
+                            corpo.closest('.mm-box').querySelector('.mm-close').click();
+                        });
+                        rimando.setAttribute('aria-label',t('Mostra ','Show ') + v.titolo + t(' a pagina ',' on page ') + (f.pagina+1));
+                        const citazione = el('div','il-citazione');
+                        const [prima, testo, dopo] = K.contesto(paginaDi(f.pagina), f);
+                        const cit = el('span');
+                        cit.append('«' + prima, el('mark','',testo), dopo + '»');
+                        citazione.append(rimando, cit);
+                        scheda.append(citazione);
+                    }
+                    corpo.append(scheda);
+                }
+                if (corpo.isConnected) window.safeCreateIcons?.();
+            }
+            componi();
+            await aree.finestra(t('Parole chiave','Keywords'),'highlighter',corpo,{taglia:'l'});
+            if (daMostrare) raggiungi(daMostrare);
+        }
+        return { pagina:esci, dipingi, aree, comandi };
+    }
+    window.MappAIInquadraParole = { monta };
+})();

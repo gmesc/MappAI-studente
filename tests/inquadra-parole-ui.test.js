@@ -1,0 +1,110 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { avvia } = require('../tools/inquadra/banco.cjs');
+const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
+const pulsante = (p, name) => p.getByRole('button',{name,exact:true}).last();
+const premi = (p, name) => pulsante(p,name).tap();
+async function scegli(p,name) {
+    await p.locator('.mn-briciole__l--menu').last().tap();
+    await p.getByRole('menuitemradio',{name,exact:true}).tap();
+}
+async function lettura(t, opzioni = {}) {
+    const p = await avvia(t,opzioni);
+    if (opzioni.spentoProgetto) await p.evaluate(() => localStorage.setItem('mappai_studente_progetto','0'));
+    await scegli(p,'Leggi');
+    for (const name of opzioni.scelte || []) await p.getByRole('checkbox',{name}).check();
+    await premi(p,'Fotografa');
+    await p.locator('.il-foto img').waitFor();
+    return p;
+}
+const campo = (p,name) => p.getByRole('textbox',{name,exact:true}).last();
+const tocca = (p,parola) => p.locator('.il-parola').getByText(parola,{exact:true}).first().tap();
+async function nuovaArea(p,nome,colore) {
+    await premi(p,'Nuova area');
+    await campo(p,'Nome dell’area').fill(nome);
+    await p.getByRole('radio',{name:colore,exact:true}).check();
+    await premi(p,'Crea area');
+}
+async function salva(p,nome) {
+    await premi(p,'Salva');
+    await campo(p,'Titolo della lettura').fill(nome);
+    await premi(p,'Salva sul dispositivo');
+    await p.locator('.il-salvata').waitFor();
+}
+
+test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapertura e la correzione OCR', conChrome, async t => {
+    const p = await lettura(t,{width:820,height:1180});
+    await premi(p,'Affiancata');
+    await premi(p,'Evidenzia');
+    await nuovaArea(p,'Economia','Verde');
+    const b = await p.locator('.il-foto img').boundingBox();
+    await p.touchscreen.tap(b.x + b.width*.15,b.y + b.height*.18);
+    await tocca(p,'seme');
+    assert.equal(await campo(p,'Parola chiave').inputValue(),'vento trasporta i semi leggeri. Ogni seme');
+    await campo(p,'Parola chiave').fill('Trasporto');
+    await premi(p,'Aggiungi parola');
+    await premi(p,'Fine');
+    const tratti = p.locator('.il-foto .il-tratto');
+    assert.equal(await tratti.count(),2);
+    assert.equal(await tratti.first().evaluate(n=>getComputedStyle(n).mixBlendMode),'multiply');
+    assert.equal(await p.locator('.il-testo .il-marcata').count(),7);
+    assert.deepEqual(await p.evaluate(()=>provaFoglio.audio),[]);
+    await premi(p,'Parole · 1');
+    await premi(p,'Modifica area Economia');
+    await campo(p,'Nome dell’area').fill('Politica');
+    await p.getByRole('radio',{name:'Giallo'}).check();
+    await premi(p,'Aggiorna area');
+    await p.locator('.il-raccolta').getByText('Politica',{exact:true}).first().waitFor();
+    await p.keyboard.press('Escape');
+    const colore = await tratti.first().evaluate(n=>getComputedStyle(n).backgroundColor);
+    assert.equal(colore,'rgb(255, 230, 107)');
+    await salva(p,'Agricoltura');
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('Agricoltura').tap();
+    await premi(p,'Parole · 1');
+    assert.ok(await p.locator('.il-raccolta').getByText('Trasporto',{exact:true}).isVisible());
+    await premi(p,'Mostra Trasporto a pagina 1');
+    await p.locator('.il-evidenza').waitFor();
+    assert.equal(await tratti.count(),2);
+    await premi(p,'Rifai foto');
+    await p.getByText(/conservare la fonte/).waitFor();
+    await premi(p,'Tieni questa pagina');
+    assert.deepEqual(p.errori,[]);
+    assert.deepEqual(p.esterne,[]);
+});
+
+test('La parola senza area si assegna nell’elenco e dal secondo foglio si può tornare alla prima occorrenza', conChrome, async t => {
+    const p = await lettura(t,{scelte:['Più pagine']});
+    for (const i of [1,2]) {
+        if (i === 2) await premi(p,'Pagina successiva');
+        await premi(p,'Lettura');
+        await premi(p,'Evidenzia');
+        await tocca(p,'vento');
+        await premi(p,'Aggiungi parola');
+        if (i === 2) await p.getByRole('button',{name:/^Aggiungi rimando vento/}).tap();
+        await premi(p,'Fine');
+    }
+    await premi(p,'Parole · 1');
+    assert.match(await p.locator('.il-citazione').first().innerText(), /Il vento trasporta i semi/);
+    await nuovaArea(p,'Fenomeni','Azzurro');
+    await premi(p,'Da sistemare');
+    await p.getByRole('combobox',{name:'Area di vento'}).selectOption({label:'Fenomeni'});
+    await premi(p,'Fenomeni');
+    await premi(p,'Mostra vento a pagina 1');
+    await p.locator('.il-foto img').waitFor();
+    await p.locator('.il-box .mn-briciole').getByText('Pagina 1').waitFor();
+    await premi(p,'Affiancata');
+    assert.equal(await p.locator('.il-parola[aria-current]').innerText(),'vento');
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Né verifica né interruttore spento permettono di prendere appunti', conChrome, async t => {
+    for (const opzioni of [{spentoProgetto:true},{scelte:['Modalità verifica']}]) {
+        const p = await lettura(t,opzioni);
+        assert.equal(await pulsante(p,'Evidenzia').count(),0);
+        assert.equal(await p.locator('.il-raccolta').count(),0);
+        await premi(p,'Ascolta');
+        assert.deepEqual(await p.evaluate(()=>provaFoglio.audio),['I semi in viaggio']);
+    }
+});

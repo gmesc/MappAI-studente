@@ -3,6 +3,10 @@
     'use strict';
     const Camera = window.MappAIInquadraCamera;
     const Core = window.MappAIInquadraCore;
+    const K = window.MappAIInquadraParoleCore;
+    function progettoAttivo() {
+        try { return localStorage.getItem('mappai_studente_progetto') !== '0'; } catch (_) { return true; }
+    }
     const inInglese = () => window.currentLanguage === 'en';
     const t = (it, en) => inInglese() ? en : it;
     let aperto = false;
@@ -86,6 +90,13 @@
         let box, contenuto, avviso, lettore, occupato = false, chiuso = false;
         const elementi = { t, el, bottone, scelta, opzione, icona };
         let biblioteca, volume, modifica = false, sezione = destinazione, salvataggio = false;
+        let progetto = K.nuovo();
+        function aggiorna(p) {
+            if (opzioni.verifica || chiuso || !progettoAttivo()) return;
+            progetto = p;
+            modifica = true;
+            aggiornamento();
+        }
         let chiusuraConfermata = false, scrittura = Promise.resolve(), ultimoSegno = '';
         function titoloIniziale() {
             const testo = pagine[0]?.pagina.blocchi[0]?.righe[0]?.testo?.trim();
@@ -114,7 +125,7 @@
                 contenuto.setAttribute('aria-busy','true');
                 await scrittura;
                 const punto = lettore.posizione();
-                volume = await biblioteca.db.salva({scheda:volume, titolo, pagine, punto,
+                volume = await biblioteca.db.salva({scheda:volume, titolo, pagine, punto, progetto,
                     lingua:opzioni.lingua, verifica:opzioni.verifica});
                 ultimoSegno = JSON.stringify(punto);
                 modifica = false;
@@ -138,8 +149,9 @@
             box.querySelector('.mm-close').before(comando);
             window.safeCreateIcons?.();
         }
-        function leggi({scheda, pagine:fogli}) {
+        function leggi({scheda, pagine:fogli, progetto:salvato}) {
             const nuove = fogli.map(f => ({...f, pagina: Core.pagina(f.dati)}));
+            progetto = salvato || K.nuovo();
             if (!nuove.length || nuove.some(f => !f.foto?.size)) throw {code:'INCOMPLETA'};
             biblioteca.chiudi();
             avvisa('');
@@ -178,6 +190,7 @@
             await scrittura;
             if (chiuso) return;
             volume = null;
+            progetto = K.nuovo();
             pagine.length = 0;
             modifica = false;
             ultimoSegno = '';
@@ -207,7 +220,18 @@
         }
         async function acquisisci(come = 'aggiungi') {
             if (occupato || chiuso || salvataggio) return;
-            if (come === 'rifai' && pagine[lettore.indice()].pagina.blocchi.length) {
+            if (come === 'rifai' && K.usata(progetto, lettore.indice())) {
+                lettore.pausa();
+                const conferma = await window.MappAIModal.open({
+                    titolo:t('Pagina con parole chiave', 'Page with keywords'), icona:'bookmark', taglia:'s', invio:false,
+                    sezioni:[{testo:t('Per conservare la fonte delle parole, puoi aggiungere una nuova foto dopo le altre pagine.',
+                        'To preserve the source of the keywords, add a new photo after the other pages.')}],
+                    azioni:[{id:'resta',etichetta:t('Tieni questa pagina','Keep this page')},
+                        {id:'aggiungi',etichetta:t('Aggiungi pagina','Add page'),ruolo:'primario'}]
+                });
+                if (conferma?.azione !== 'aggiungi' || chiuso) return;
+                come = 'aggiungi';
+            } else if (come === 'rifai' && pagine[lettore.indice()].pagina.blocchi.length) {
                 lettore.pausa();
                 const conferma = await window.MappAIModal.open({
                     titolo:t('Rifare la foto?', 'Retake photo?'), icona:'camera', taglia:'s', invio:false,
@@ -253,7 +277,8 @@
             box.classList.add('il-lettura');
             contenuto.replaceChildren();
             lettore = window.MappAIInquadraLettore.monta({
-                contenuto, box, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna
+                contenuto, box, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna,
+                progetto: !opzioni.verifica && progettoAttivo() ? () => progetto : null, aggiorna
             });
             aggiornamento();
         }

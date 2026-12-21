@@ -74,6 +74,16 @@
         const testo = parti.map(v => pagina.blocchi[v.blocco].testo.slice(v.da, v.a)).join(' ');
         return {pagina:indice, parti, testo};
     }
+    function contesto(pagina, fonte, margine = 54) {
+        const x = fonte.parti[0], y = fonte.parti.at(-1);
+        const prima = pagina?.blocchi[x.blocco]?.testo.slice(0, x.da) || '';
+        const dopo = pagina?.blocchi[y.blocco]?.testo.slice(y.a) || '';
+        return [
+            prima.length > margine ? '…' + prima.slice(-margine) : prima,
+            fonte.testo,
+            dopo.length > margine ? dopo.slice(0, margine) + '…' : dopo
+        ];
+    }
     function tratti(pagina, fonte) {
         const elenco = [];
         for (const parte of fonte.parti) {
@@ -89,5 +99,5 @@
         }
         return elenco;
     }
-    return { colori, nuovo, tema, stile, filtra, usata, omonimi, area, modifica, aggiungi, selezione, tratti };
+    return { colori, nuovo, tema, stile, filtra, usata, omonimi, area, modifica, aggiungi, selezione, tratti, contesto };
 });

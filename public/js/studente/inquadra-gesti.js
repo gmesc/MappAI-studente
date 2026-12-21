@@ -12,7 +12,7 @@
         strumenti.append(gruppo);
         const selezione = el('div', 'il-rettangolo');
         foto.append(selezione);
-        let modo = '', inizio, gesto, attesa, scartaClick = false, scelta;
+        let modo = '', inizio, gesto, attesa, scartaClick = false, scelta, marcatore;
         function togliScelta() {
             scelta?.classList.remove('il-scelta');
             scelta = null;
@@ -87,7 +87,7 @@
             } else {
                 selezione.hidden = true;
                 const v = vediParola(e);
-                if (v && !modo) attesa = setTimeout(() => {
+                if (v && !modo && !marcatore) attesa = setTimeout(() => {
                     scartaClick = true;
                     singola(v);
                 }, 500);
@@ -120,15 +120,16 @@
             nodo.addEventListener('contextmenu', e => e.preventDefault());
             nodo.addEventListener('click', e => {
                 if (scartaClick && e.detail !== 0) { e.stopImmediatePropagation(); return; }
-                if (modo !== 'parola') return;
+                if (modo !== 'parola' && !marcatore) return;
                 e.stopImmediatePropagation();
                 const v = e.detail === 0 ? (scelta || e.target.querySelector('.il-parola'))?.parola : vediParola(e);
-                singola(v);
+                if (marcatore) marcatore(v);
+                else singola(v);
             }, true);
         }
         brano.addEventListener('focusout', togliScelta);
         brano.addEventListener('keydown', e => {
-            if (modo !== 'parola' || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+            if ((!marcatore && modo !== 'parola') || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
             e.preventDefault();
             const tutte = [...e.target.querySelectorAll('.il-parola')];
             if (!tutte.length) return;
@@ -139,6 +140,7 @@
             scelta.scrollIntoView({block:'nearest'});
         });
         return {
+            evidenzia(fn) { marcatore = fn; togliScelta(); },
             azzera: () => imposta(''),
             lasciaFoto() { if (modo === 'zona') imposta(''); },
             annulla

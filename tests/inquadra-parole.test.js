@@ -13,6 +13,9 @@ const fonte = K.selezione(pagina, 0, r2.parole[0], r1.parole.at(-1));
 
 test('Due estremi anche in ordine inverso producono una fonte su più righe. Il colore rispetta la geometria', () => {
     assert.equal(fonte.testo,'i tributi');
+    assert.deepEqual(K.contesto(pagina,fonte),['Nell’antica Roma ', 'i tributi', ' pagano le strade.']);
+    assert.ok(K.contesto(pagina,fonte,8)[0].startsWith('…'));
+    assert.deepEqual(K.contesto(null,fonte),['','i tributi','']);
     assert.equal(fonte.pagina,0);
     const tratti = K.tratti(pagina,fonte);
     assert.equal(tratti.length,2);

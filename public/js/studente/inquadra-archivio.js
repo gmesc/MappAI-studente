@@ -80,7 +80,7 @@
                     if (!scheda || scheda.cestino) throw errore('MANCANTE');
                     ricevi(store('fogli').get(id), dati => {
                         if (dati?.pagine?.length !== scheda.totale) throw errore('INCOMPLETA');
-                        return {scheda, pagine:dati.pagine};
+                        return {scheda, pagine:dati.pagine, progetto:dati.progetto};
                     });
                 });
             });
@@ -103,7 +103,7 @@
                 });
             });
         }
-        async function salva({verifica, scheda, titolo, pagine, lingua, punto}) {
+        async function salva({verifica, scheda, titolo, pagine, lingua, punto, progetto}) {
             if (verifica) throw errore('VERIFICA');
             if (!pagine?.length || pagine.some(p => !p.dati?.width || !Array.isArray(p.dati.lines) ||
                 !(p.foto instanceof Blob) || p.foto.type !== 'image/jpeg' || !p.foto.size)) throw errore('INCOMPLETA');
@@ -113,7 +113,7 @@
                 s.totale = pagine.length;
                 s.lingua = lingua;
                 s.punto = posizione(punto, s.totale);
-                store('fogli').put({id:s.id, pagine:pagine.map(({dati,foto}) => ({dati, foto}))});
+                store('fogli').put({id:s.id, pagine:pagine.map(({dati,foto}) => ({dati, foto})), progetto});
             });
         }
         function segno(scheda, punto) {

@@ -17,7 +17,7 @@
         if (r.left < a.left || r.right > a.right)
             area.scrollLeft += r.left - a.left - (a.width - r.width) * .5;
     }
-    function monta({ contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna }) {
+    function monta({ contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna, progetto, aggiorna }) {
         const { t, el, bottone, icona } = elementi;
         let pagina, url, punto, vista = 'originale', stato = 'ferma', distrutto = false;
         let promemoria, daRiprendere = false;
@@ -144,6 +144,16 @@
                 else evidenzia();
             }
         });
+        function raggiungi(fonte) {
+            const {blocco, da} = fonte.parti[0];
+            if (!pagine[fonte.pagina]?.pagina.blocchi[blocco]) return;
+            paginaA(fonte.pagina, {blocco, da});
+            if (vista === 'testo') mostra('entrambi');
+        }
+        const raccolta = progetto && window.MappAIInquadraParole.monta({
+            elementi, progetto, aggiorna, foto, parole, pagina:() => pagina, paginaDi:i => pagine[i]?.pagina, indice:() => indice,
+            pannelli, consiglio, strumenti, gesti, pausa:voce.pausa, raggiungi, rettangolo
+        });
         function ascolta(parti) {
             daRiprendere = false;
             avvisa('');
@@ -231,6 +241,7 @@
             if (vuota) richiamo.textContent = t('Non riconosco il testo. Prova con più luce e avvicina l’iPad.', 'No text found. Move closer and try with more light.');
             disegnaTesto();
             aspetto.pagina();
+            raccolta?.pagina();
             mostra(vuota ? 'originale' : vista);
             originale.scrollTop = testo.scrollTop = originale.scrollLeft = 0;
             const b = pagina.blocchi[iniziale?.blocco];
