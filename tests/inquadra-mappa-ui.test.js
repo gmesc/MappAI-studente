@@ -51,6 +51,10 @@ async function disegna(p, rami=false) {
     await p.locator('.il-tavola').waitFor();
 }
 const nodo = (p, nome) => p.locator('.il-nodo').filter({has:p.getByText(nome,{exact:true})});
+async function verificaNodoCollegato(p, nome, nomeAccessibile) {
+    const pulsante = p.getByRole('button',{name:nomeAccessibile,exact:true});
+    assert.equal((await pulsante.innerText()).trim(),nome);
+}
 async function trascina(p, da, a) {
     const x = await nodo(p,da).boundingBox(), y = await nodo(p,a).boundingBox();
     await p.mouse.move(x.x+x.width/2,x.y+x.height/2);
@@ -195,6 +199,7 @@ test('Trascinare chiede conferma, il legame si può spiegare, riascoltare e modi
     const p = await prepara(t);
     await disegna(p,true);
     assert.equal(await p.locator('.il-arco').count(),1);
+    await verificaNodoCollegato(p,'Trasporto','Trasporto · Livello 1');
     await trascina(p,'vento','Trasporto');
     await premi(p,'Annulla');
     assert.equal(await p.locator('.il-arco').count(),1);
@@ -205,13 +210,13 @@ test('Trascinare chiede conferma, il legame si può spiegare, riascoltare e modi
     assert.equal(await p.evaluate(()=>provaFoglio.audio.at(-1)),'Trasporto avviene con il vento');
     await premi(p,'Collega');
     await p.locator('.il-arco').getByText('avviene con il',{exact:true}).waitFor();
-    assert.match(await nodo(p,'vento').innerText(),/Livello 2/);
+    await verificaNodoCollegato(p,'vento','vento · Trasporto · Livello 2');
     await nodo(p,'semi').tap();
     await premi(p,'Collega');
     await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'vento'});
     await campo(p,'Parole del collegamento').fill('trasporta');
     await premi(p,'Collega');
-    assert.match(await nodo(p,'semi').innerText(),/Livello 3/);
+    await verificaNodoCollegato(p,'semi','semi · Trasporto · Livello 3');
     await p.locator('.il-arco').getByText('avviene con il',{exact:true}).tap();
     assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'Il vento sposta i semi.');
     await premi(p,'Annulla');
@@ -321,15 +326,15 @@ test('Un legame trasversale lascia il livello invariato. Rivedi rende accessibil
     await premi(p,'Collega');
     await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
     await premi(p,'Collega');
-    assert.match(await nodo(p,'vento').innerText(),/Livello 2/);
+    await verificaNodoCollegato(p,'vento','vento · Trasporto · Livello 2');
     assert.equal(await p.locator('.il-trasversale').count(),1);
     await premi(p,'Collega');
     assert.equal(await pulsante(p,'Collega').isDisabled(),true);
     await p.getByRole('checkbox',{name:'Confermo il cambio di genitore'}).check();
     await premi(p,'Collega');
-    assert.match(await nodo(p,'vento').innerText(),/Livello 1/);
+    await verificaNodoCollegato(p,'vento','vento · Trasporto · Livello 1');
     await premi(p,'Annulla ultima modifica');
-    assert.match(await nodo(p,'vento').innerText(),/Livello 2/);
+    await verificaNodoCollegato(p,'vento','vento · Trasporto · Livello 2');
     assert.equal(await p.locator('.il-trasversale').count(),1);
     await nodo(p,'Trasporto').tap();
     await premi(p,'Collega');

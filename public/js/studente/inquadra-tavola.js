@@ -254,11 +254,12 @@
                     n.level===null && conLegame.has(n.id) ? t('Senza livello','No level') :
                     n.level===null ? (n.tipo==='area' ? t('Area','Area') : t('Libera','Unlinked')) :
                         t('Livello ','Level ') + n.level;
-                info.append(lv);
+                if (n.id===M.RADICE || n.level===null) info.append(lv);
                 if (n.desc) info.append(icona('notebook-text'));
                 b.title = n.label;
                 b.setAttribute('aria-label',[n.label, K.tema(p,n.area)?.nome !== n.label && K.tema(p,n.area)?.nome, lv].filter(Boolean).join(' · '));
-                b.append(titolo,info);
+                b.append(titolo);
+                if (info.hasChildNodes()) b.append(info);
                 posiziona(b,n.x,n.y);
                 b.addEventListener('pointerdown',e => avvia(e,n,b));
                 b.addEventListener('pointermove',muovi);
