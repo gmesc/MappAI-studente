@@ -29,9 +29,11 @@ test('Solo il primo livello apre la Biblioteca. La verifica non offre archivio o
     await scegli(p,'Biblioteca');
     await p.getByText('Qui troverai le letture che decidi di salvare.').waitFor();
     assert.equal(await pulsante(p,'Leggi').count(), 0);
+    assert.ok(await pulsante(p,'Condividi').isDisabled());
     await scegli(p,'Leggi');
     await p.getByRole('checkbox',{name:'Modalità verifica'}).check();
     await premi(p,'Fotografa');
+    assert.equal(await pulsante(p,'Condividi').count(),0);
     await radice(p).tap();
     assert.equal(await p.getByRole('menuitemradio',{name:'Biblioteca'}).count(), 0);
     assert.equal(await pulsante(p,'Salva').count(), 0);

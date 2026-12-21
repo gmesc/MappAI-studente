@@ -101,7 +101,7 @@ test('Mappa in PDF comprende rami nascosti, testi lunghi e spiegazioni senza inc
     await premi(p,'Collega');
     const livelli = p.getByRole('slider',{name:'Livelli'});
     await livelli.press('Home');
-    await premi(p,'Esporta');
+    await premi(p,'Condividi');
     await premi(p,'Esporta PDF');
     const r = await leggiPDF(p);
     verificaCondivisione(r);
@@ -133,14 +133,9 @@ test('Il PDF sottolineato sovrappone i segni alle due foto anche dopo zoom e cam
     await premi(p,'Apri la Cabina di Leggi');
     await p.getByRole('combobox',{name:'Zoom della foto'}).selectOption('2');
     await premi(p,'Fatto');
-    await avanza(p,'Evidenzia');
-    await premi(p,'Esporta');
-    const selezione = p.getByRole('radio',{name:'Mappa in PDF',exact:true});
-    const y = (await selezione.boundingBox()).y;
-    await selezione.press('ArrowDown');
-    assert.ok(await p.getByRole('radio',{name:'PDF sottolineato',exact:true}).isChecked());
+    await premi(p,'Condividi');
+    await p.getByText('PDF sottolineato',{exact:true}).waitFor();
     assert.ok(await p.getByText('Pagine fotografate incluse · 2',{exact:true}).isVisible());
-    assert.equal((await selezione.boundingBox()).y,y);
     await premi(p,'Esporta PDF');
     const r = await leggiPDF(p);
     verificaCondivisione(r);
@@ -157,21 +152,20 @@ test('Il PDF sottolineato sovrappone i segni alle due foto anche dopo zoom e cam
 
 test('Annullare la condivisione o fallire lascia la mappa aperta e rimuove il PDF temporaneo',conChrome,async t=>{
     const p = await prepara(t);
-    await premi(p,'Esporta');
-    await formato(p,'PDF sottolineato');
+    await premi(p,'Condividi');
     await premi(p,'Annulla');
     assert.equal(await p.evaluate(()=>condivisione.file.length),0);
     await p.evaluate(()=>condivisione.errore='Share canceled');
-    await premi(p,'Esporta');
+    await premi(p,'Condividi');
     await premi(p,'Esporta PDF');
     await p.waitForFunction(()=>condivisione.rimossi.length===1);
     assert.equal(await p.getByText(/Non riesco a esportare/).count(),0);
     await p.evaluate(()=>condivisione.errore='Error sharing item');
-    await premi(p,'Esporta');
+    await premi(p,'Condividi');
     await premi(p,'Esporta PDF');
     await p.waitForFunction(()=>condivisione.rimossi.length===2);
     assert.ok(await p.getByText(/Non riesco a esportare il PDF/).isVisible());
-    assert.ok(await p.getByRole('button',{name:'Esporta',exact:true}).isEnabled());
+    assert.ok(await p.getByRole('button',{name:'Condividi',exact:true}).isEnabled());
     assert.equal(await p.locator('.il-nodo').count(),3);
     assert.deepEqual(p.errori,[]);
 });
@@ -187,8 +181,7 @@ test('Uscire dalla mappa durante la preparazione rimuove la copia senza aprire l
             return risultato;
         };
     });
-    await premi(p,'Esporta');
-    await formato(p,'PDF sottolineato');
+    await premi(p,'Condividi');
     await premi(p,'Esporta PDF');
     await p.waitForFunction(()=>!!condivisione.riprendi);
     await avanza(p,'Mappa');

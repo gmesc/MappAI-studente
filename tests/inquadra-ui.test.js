@@ -285,7 +285,7 @@ test('La testata cambia icona e apre la Cabina della sezione con gli stessi cont
     await p.getByRole('combobox',{name:'Dimensione del testo'}).selectOption('32');
     await pulsante(p,'Fatto').tap();
     assert.deepEqual(await testata.locator('.il-azioni-lettura').getByRole('button').allInnerTexts(),
-        ['Leggi','Parole','Salva']);
+        ['Leggi','Parole','Salva','']);
     assert.equal(await testata.locator('.mm-close').isVisible(),false);
     await scegli(p,'Biblioteca');
     const cabinaBiblioteca = p.getByRole('button',{name:'Apri la Cabina di Biblioteca'});
@@ -302,9 +302,9 @@ test('La testata cambia icona e apre la Cabina della sezione con gli stessi cont
     assert.equal(await pulsante(p,'Salva').count(),0);
     assert.ok((await salvata.boundingBox()).width<=1);
     assert.equal(await testata.locator('.lucide-check').count(),0);
-    const parole = await pulsante(p,'Parole').boundingBox();
+    const condivisione = await pulsante(p,'Condividi').boundingBox();
     const corpo = await p.locator('.il-lettura > .mm-body').boundingBox();
-    assert.ok(Math.abs(parole.x+parole.width-corpo.x-corpo.width)<1);
+    assert.ok(Math.abs(condivisione.x+condivisione.width-corpo.x-corpo.width)<1);
     await avanza(p,'Leggi');
     await p.locator('.il-foto img').waitFor();
     await tocca(p,.19,.18);

@@ -195,7 +195,26 @@
                 mappa.avvia();
             } else raccolta.inizia();
         }
+        // Un PDF in preparazione appartiene a questa sola apertura della vista.
+        let versioneVista = 0;
+        async function esporta() {
+            if (!progetto || distrutto) return;
+            const p = progetto(), versione = versioneVista, inMappa = mappa.aperta();
+            const attiva = () => !distrutto && versione === versioneVista && progetto() === p;
+            voce.pausa();
+            avvisa('');
+            try {
+                const pdf = await import('./inquadra-pdf.js?v=attivita-1');
+                if (attiva()) await pdf.esporta({p,inMappa,elementi,finestra:raccolta.aree.finestra,
+                    stile:contenuto.dataset.nodi,pagine:inMappa ? [] : pagine.slice(),attiva});
+            } catch (e) {
+                if (attiva() && e?.name!=='AbortError') avvisa(t(
+                    'Non riesco a esportare il PDF. Controlla lo spazio disponibile e riprova.',
+                    'Could not export the PDF. Check the available storage and try again.'));
+            }
+        }
         function indicaFase() {
+            versioneVista++;
             const inMappa = mappa.aperta();
             fase.mostra(inMappa ? 2 : staEvidenziando ? 1 : 0);
             fase.bottone.setAttribute('aria-description', inMappa ? t('Passa a Leggi','Switch to Read') :
@@ -216,7 +235,7 @@
             }
         });
         const mappa = raccolta && window.MappAIInquadraMappa.monta({
-            elementi, contenuto, ...modifiche, opzioni, raccolta, raggiungi, avvisa, pagine:()=>pagine.slice(),
+            elementi, contenuto, ...modifiche, opzioni, raccolta, raggiungi, avvisa,
             testata() {
                 testata(indice);
                 indicaFase();
@@ -336,7 +355,7 @@
         document.addEventListener('visibilitychange', sospendi);
         (azione.disabled ? originale : azione).focus({preventScroll:true});
         return {
-            indice: () => indice, posizione,
+            indice: () => indice, posizione, esporta,
             indietro: () => mappa?.chiudi(),
             ferma: voce.ferma,
             pausa() { voce.pausa(); mappa?.sospendi(); },

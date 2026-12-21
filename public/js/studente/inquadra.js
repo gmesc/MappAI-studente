@@ -112,7 +112,7 @@
         const opzioni = { lingua: inInglese() ? 'en' : 'it', voce: false, multipla: false, verifica: false };
         const titolo = t('Inquadra e leggi', 'Scan and read');
         const pagine = [];
-        let box, contenuto, avviso, lettore, cabina, comandiProgetto, salvaOra, occupato = false, chiuso = false;
+        let box, contenuto, avviso, lettore, cabina, comandiProgetto, salvaOra, condividi, occupato = false, chiuso = false;
         const elementi = { t, el, bottone, alterna, scelta, opzione, icona, colonna };
         const esitoSalva = el('span', 'il-esito-salva');
         esitoSalva.setAttribute('role', 'status');
@@ -192,7 +192,24 @@
                 salvataggio = false;
             }
         }
+        function aggiornaCondividi() {
+            condividi.hidden = opzioni.verifica || !progettoAttivo() || (!pagine.length && sezione !== 'biblioteca');
+            condividi.disabled = !pagine.length || condividi.hasAttribute('aria-busy') ||
+                (contenuto.classList.contains('il-in-mappa') && !progetto.mappa);
+        }
+        async function esporta() {
+            if (!lettore || condividi.hidden || condividi.disabled || occupato || salvataggio) return;
+            condividi.setAttribute('aria-busy','true');
+            aggiornaCondividi();
+            try {
+                await lettore.esporta();
+            } finally {
+                condividi.removeAttribute('aria-busy');
+                aggiornaCondividi();
+            }
+        }
         function aggiornamento() {
+            aggiornaCondividi();
             const archiviabile = pagine.length > 0 && !opzioni.verifica;
             salvaOra.hidden = !archiviabile || !modifica;
             esitoSalva.textContent = archiviabile && !modifica ? t('Salvata', 'Saved') : '';
@@ -328,6 +345,7 @@
                 t('Apri la Cabina di Biblioteca', 'Open Library settings'));
             cabina.title = cabina.getAttribute('aria-label');
             comandiProgetto.hidden = !pagine.length || opzioni.verifica || !progettoAttivo();
+            aggiornaCondividi();
             window.safeCreateIcons?.();
         }
         function mostraPagina(indice, ripresa) {
@@ -398,7 +416,12 @@
                 salvaOra = bottone(t('Salva', 'Save'), () => salva(), 'il-salva il-primario');
                 salvaOra.prepend(icona('bookmark'));
                 salvaOra.hidden = true;
-                azioni.append(comandiProgetto, salvaOra);
+                condividi = bottone('',esporta,'il-condividi');
+                condividi.title = t('Condividi','Share');
+                condividi.setAttribute('aria-label',condividi.title);
+                condividi.setAttribute('aria-haspopup','dialog');
+                condividi.append(icona('share'));
+                azioni.append(comandiProgetto, salvaOra, condividi);
                 box.append(esitoSalva);
                 box.querySelector('.mm-close').before(azioni);
                 box.querySelector('.mm-close').hidden = true;

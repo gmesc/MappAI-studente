@@ -1,6 +1,31 @@
 /* I PDF della lettura sono copie locali. Non usare doc.save(), che in
    Studia scrive nel Vault della mappa ricevuta. */
-export {mappa} from './inquadra-pdf-mappa.js';
+import {mappa} from './inquadra-pdf-mappa.js?v=attivita-1';
+export {mappa};
+
+export async function esporta({p,inMappa,elementi,finestra,stile,pagine,attiva}) {
+    const {el,icona,t} = elementi;
+    const corpo = el('div','il-assistente il-esporta');
+    const voce = el('div','il-formato');
+    const nome = inMappa ? t('Mappa in PDF','Map PDF') : t('PDF sottolineato','Highlighted PDF');
+    const dettaglio = inMappa ?
+        t('Tutti i livelli e le parole dei legami. Le descrizioni e le spiegazioni seguono la mappa.',
+          'All levels and linking words. Descriptions and explanations follow the map.') :
+        t('Include tutte le pagine fotografate con le tue evidenziazioni. Controlla le foto prima di condividerle.',
+          'Includes all photographed pages with your highlights. Check the photos before sharing.');
+    const testo = el('div');
+    testo.append(el('b','',nome),el('p','il-aiuto',dettaglio));
+    voce.append(icona(inMappa?'network':'highlighter'),testo);
+    if (inMappa) corpo.append(el('strong','',p.mappa.centro));
+    const riepilogo = inMappa ?
+        t('Concetti ','Concepts ')+(1+p.aree.length+p.voci.length)+t(' · Legami ',' · Links ')+p.mappa.legami.length :
+        t('Pagine fotografate incluse · ','Photographed pages included · ')+pagine.length;
+    corpo.append(voce,el('p','il-aiuto',riepilogo));
+    const scelta = await finestra(t('Condividi','Share'),'share',corpo,{conferma:t('Esporta PDF','Export PDF')});
+    if (scelta?.azione!=='ok' || !attiva()) return;
+    const copia = inMappa ? await mappa(p,stile,t) : await sottolineato(p,pagine,attiva);
+    if (attiva()) await condividi(copia,inMappa?t('Mappa','Map'):t('Lettura sottolineata','Highlighted reading'),attiva);
+}
 
 // Ricostruire i segni sul raster dello scatto, indipendentemente da pagina,
 // scorrimento, cursore, scala della foto e dimensione del testo visibili.

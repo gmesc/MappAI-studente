@@ -431,7 +431,7 @@ test('Una sola riga sotto la mappa con la vista centrata fra le azioni del nodo 
     const foto = () => p.locator('.il-quadro-mappa').boundingBox();
     const altezza = (await foto()).height;
     await nodo(p,'vento').tap();
-    assert.deepEqual(await comandi.allInnerTexts(),['Descrivi','Collega','Sposta','Aree','Parole','Rivedi · 3','']);
+    assert.deepEqual(await comandi.allInnerTexts(),['Descrivi','Collega','Sposta','Aree','Parole','Rivedi · 3']);
     assert.doesNotMatch(await barra.innerText(),/vento/);
     assert.equal(await pulsante(p,'Deseleziona').count(),0);
     assert.equal((await foto()).height,altezza);
@@ -444,7 +444,7 @@ test('Una sola riga sotto la mappa con la vista centrata fra le azioni del nodo 
         assert.ok(bordo.y+bordo.height <= height-12);
         assert.equal(await barra.evaluate(n=>n.scrollWidth-n.clientWidth),0);
         const pos = await comandi.evaluateAll(el=>el.map(b=>b.getBoundingClientRect().toJSON()));
-        assert.equal(pos.length,7);
+        assert.equal(pos.length,6);
         const centro = await chip.boundingBox();
         assert.ok(Math.abs(centro.x+centro.width/2-width/2)<1,JSON.stringify({width,centro}));
         assert.ok(pos[2].right<=centro.x && centro.x+centro.width<=pos[3].left,JSON.stringify({width,centro,pos}));
@@ -456,7 +456,7 @@ test('Una sola riga sotto la mappa con la vista centrata fra le azioni del nodo 
         assert.ok(Math.abs(pos[0].left-bordo.x)<1);
         if (bordo.width>=380) assert.ok(Math.abs(pos.at(-1).right-bordo.x-bordo.width)<1,JSON.stringify({width,bordo,pos}));
         assert.ok(pos.every((b,i)=>!i || b.left>=pos[i-1].right));
-        assert.ok(await pulsante(p,'Esporta').locator('svg').isVisible());
+        assert.equal(await barra.locator('.lucide-share').count(),0);
     }
     await p.setViewportSize({width:1180,height:820});
     await premi(p,'Sposta');
@@ -464,11 +464,11 @@ test('Una sola riga sotto la mappa con la vista centrata fra le azioni del nodo 
     await premi(p,'Destra');
     await premi(p,'Fine');
     await p.locator('.il-tavola').tap({position:{x:5,y:5}});
-    assert.equal(await comandi.count(),4);
+    assert.equal(await comandi.count(),3);
     await nodo(p,'Trasporto').tap();
     assert.equal(await pulsante(p,'Fonte').count(),0);
     await nodo(p,'Trasporto').tap();
-    assert.equal(await comandi.count(),4);
+    assert.equal(await comandi.count(),3);
     assert.deepEqual(p.errori,[]);
 });
 
@@ -603,8 +603,8 @@ test('I comandi della vista restano sotto la mappa. La colonna ritrova anche un 
     assert.equal(await livelli.inputValue(),'1');
     assert.equal(await p.getByRole('button',{name:/^(Riduci|Ingrandisci|Vista iniziale)$/}).count(),0);
     const sotto = p.locator('.il-barra-mappa');
-    assert.deepEqual(await sotto.getByRole('group',{name:'Azioni della mappa'}).getByRole('button').allInnerTexts(),['Aree','Parole','Rivedi · 3','']);
-    assert.ok(await sotto.getByRole('button',{name:'Esporta'}).locator('.lucide-share').isVisible());
+    assert.deepEqual(await sotto.getByRole('group',{name:'Azioni della mappa'}).getByRole('button').allInnerTexts(),['Aree','Parole','Rivedi · 3']);
+    assert.equal(await sotto.getByRole('button',{name:'Condividi'}).count(),0);
     for (const [width,height] of [[1180,820],[820,1180],[768,1024]]) {
         await p.setViewportSize({width,height});
         assert.ok(await centra.locator('svg.lucide-scan').isVisible());
@@ -732,6 +732,9 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     const comandi = p.getByRole('group',{name:'Map view',exact:true});
     assert.deepEqual(await comandi.getByRole('button').allInnerTexts(),['','','']);
     assert.ok(await pulsante(p,'Linking words').isVisible());
+    await pulsante(p,'Share').press('Enter');
+    await p.getByText('Map PDF',{exact:true}).waitFor();
+    await premi(p,'Cancel');
     await pulsante(p,'Arrange').press('Enter');
     assert.ok(await pulsante(p,'Arrange').locator('svg.lucide-arrow-down').isVisible());
     await pulsante(p,'Center').press('Enter');
@@ -794,50 +797,34 @@ test('Su iPad verticale restano toccabili anche le parole dei legami fra due nod
     assert.deepEqual(p.errori,[]);
 });
 
-test('L’esportazione richiede conferma. Rileggendo la copia il Reader conserva parole, legami vuoti e spiegazioni', conChrome,async t=>{
+test('Condividi resta a destra di Salva e propone solo il PDF dell’attività corrente',conChrome,async t=>{
     const p = await prepara(t);
+    const testa = p.locator('.il-lettura > .mm-head');
+    const condividi = testa.getByRole('button',{name:'Condividi',exact:true});
+    assert.ok(await condividi.isVisible());
+    assert.ok(await condividi.isDisabled(),'Il concetto centrale è ancora da confermare');
     await disegna(p,true);
-    await nodo(p,'vento').tap();
-    await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
-    await campo(p,'Parole del collegamento').fill('avviene con il');
-    const spiegazione = '<b>Il vento</b> sposta i semi.';
-    await campo(p,'Spiegazione del legame').fill(spiegazione);
-    await premi(p,'Collega');
-    await p.getByRole('slider',{name:'Livelli'}).press('Home');
-    assert.equal(await nodo(p,'vento').count(),0);
-    await premi(p,'Esporta');
-    const formati = p.getByRole('radiogroup',{name:'Formato'});
-    const cartella = formati.getByRole('radio',{name:'Cartella del Vault',exact:true});
-    assert.deepEqual(await formati.getByRole('radio').evaluateAll(rs=>rs.map(r=>r.getAttribute('aria-label'))),
-        ['Mappa in PDF','PDF sottolineato','Cartella del Vault']);
-    assert.ok(await formati.getByRole('radio',{name:'Mappa in PDF',exact:true}).isChecked());
-    await formati.getByText(/pagine fotografate/i).waitFor();
-    await formati.getByRole('radio',{name:'PDF sottolineato',exact:true}).check();
-    await premi(p,'Annulla');
-    assert.equal(await p.evaluate(()=>!!provaFoglio.cartella),false);
-    await p.evaluate(()=>{provaFoglio.caso='annullaCartella';});
-    await premi(p,'Esporta');
-    await cartella.check();
-    await premi(p,'Esporta cartella');
-    assert.equal(await p.evaluate(()=>!!provaFoglio.cartella),false);
-    await p.evaluate(()=>{provaFoglio.caso='';});
-    await premi(p,'Esporta');
-    await cartella.check();
-    await premi(p,'Esporta cartella');
-    const copia = await p.evaluate(async ()=>{
-        const dir='Documents/Prova';
-        for (const [rel,v] of Object.entries(provaFoglio.cartella)) {
-            await MappAIStudenteFS.scriviRicevuto(dir,rel,btoa(unescape(encodeURIComponent(v))));
-        }
-        return electronAPI.loadVault(dir);
-    });
-    assert.equal(copia.success,true);
-    assert.equal(copia.data.nodes.length,4);
-    assert.equal(copia.data.links[0].rel,'');
-    assert.equal(copia.data.links[0].relNone,true);
-    assert.equal(copia.data.links[1].explanation,spiegazione);
-    assert.equal(copia.data.links[1].rel,'avviene con il');
+    const salvaOra = await pulsante(p,'Salva').boundingBox(), posto = await condividi.boundingBox();
+    assert.ok(posto.x>salvaOra.x+salvaOra.width && posto.width>=44 && posto.height>=44);
+    assert.equal(await condividi.innerText(),'');
+    assert.ok(await condividi.locator('.lucide-share').isVisible());
+    await salva(p,'Natura');
+    for (const vista of ['Mappa','Leggi','Evidenzia','Mappa']) {
+        assert.deepEqual(await condividi.boundingBox(),posto);
+        await condividi.press('Enter');
+        const finestra = p.getByRole('dialog').last();
+        const mappa = vista==='Mappa';
+        await finestra.getByText(mappa?'Mappa in PDF':'PDF sottolineato',{exact:true}).waitFor();
+        assert.doesNotMatch(await finestra.innerText(),mappa?/vault|PDF sottolineato|fotografate/i:/vault|Mappa in PDF|Concetti/i);
+        if (!mappa) assert.match(await finestra.innerText(),/Pagine fotografate incluse · 1/);
+        await premi(p,'Annulla');
+        assert.equal(await p.evaluate(()=>!!provaFoglio.cartella),false);
+        await avanza(p,vista);
+    }
+    await scegli(p,'Biblioteca');
+    assert.ok(await pulsante(p,'Condividi').isDisabled());
+    await premi(p,'Cestino');
+    assert.ok(await pulsante(p,'Condividi').isDisabled());
     assert.deepEqual(p.esterne,[]);
     assert.deepEqual(p.errori,[]);
 });
