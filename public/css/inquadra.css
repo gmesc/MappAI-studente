@@ -1,4 +1,7 @@
 /* Le scelte di lettura sono locali a questa superficie. */
+/* Il benvenuto delle mappe dimostrative al primo avvio copriva i comandi
+   del lettore. Qui gli avvisi sono interni e rimangono visibili. */
+html.studente body.il-aperto #toast-container { visibility: hidden; }
 html.studente .mm-box.il-box {
   display: flex;
   flex-direction: column;

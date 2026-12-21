@@ -70,6 +70,9 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
 .il-lettura .il-rettangolo { min-width: 6px; min-height: 6px; outline: 3px solid var(--rs-hover); background: #4f46e512; }
 .il-lettura .il-parola { -webkit-touch-callout: none; }
 .il-lettura .il-brano {
+  position: relative;
+  overflow: hidden;
+  min-height: 100%;
   width: 100%;
   max-width: 42em;
   margin-inline: auto;
@@ -101,6 +104,25 @@ html.studente .il-box .il-paragrafo {
 .il-lettura .il-riga.il-corrente { background: #d3faed; }
 .il-lettura .il-parola[aria-current] { background: #ffe04b; color: #132324; box-shadow: 0 2px #62420d; }
 .il-lettura .il-incerta { text-decoration: underline dashed #a15b11; text-underline-offset: .18em; }
+.il-lettura .il-brano.il-ampio { line-height: 1.95; letter-spacing: .09em; word-spacing: .24em; }
+.il-lettura .il-contrasto img { filter: grayscale(1) contrast(1.45); }
+.il-lettura .il-luce { pointer-events: none; position: absolute; inset-inline: 0; }
+.il-lettura .il-luce, .il-lettura .il-maschera .il-riga-foto {
+  box-shadow: 0 0 0 300vmax rgba(24, 41, 65, .24);
+}
+.il-lettura .il-btn.il-dubbi { background: #ffedbe; color: #62420d; }
+.il-confronto { display: flex; flex-flow: column; align-items: flex-start; gap: 12px; }
+.il-confronto p { font-size: 21px; line-height: 1.5; overflow-wrap: anywhere; }
+.il-taglio { width: 100%; position: relative; overflow: hidden; outline: 2px solid var(--rs-bordo); }
+.il-taglio:not(:first-child) { margin-top: 24px; }
+.il-taglio img { max-width: none; height: auto; position: absolute; }
+.il-box.il-scelte { background: var(--rs-pannello); padding: 4px 16px; border-radius: var(--rs-scheda); }
+.il-box.il-scelte select { max-width: 56%; }
+.il-lettura .il-indizio:has(.il-dubbi:not([hidden])) { padding-block: 8px; }
+@media (max-width: 960px) {
+  .il-lettura .il-btn { font-size: 16px; padding-inline: 11px; }
+  .il-lettura .il-gesti { gap: 5px; }
+}
 @media (max-width: 760px) {
   .il-lettura .il-btn { font-size: 16px; padding-inline: 9px; }
   .il-lettura :is(.il-ascolto, .il-sfoglia) { gap: 5px; }

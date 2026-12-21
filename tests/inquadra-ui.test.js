@@ -187,3 +187,71 @@ test('Zona legge solo le parole racchiuse e offre due tocchi come alternativa al
     assert.match(await p.locator('.il-indizio').innerText(), /non trovo testo/i);
     assert.deepEqual(p.errori, []);
 });
+
+test('La riga segue la voce e le preferenze di carattere, spaziatura, zoom e contrasto durano fra pagine', conChrome, async t => {
+    const p = await leggi(t, {scelte:['Più pagine'],width:820,height:1180});
+    const foto = p.locator('.il-foto img');
+    const w = (await foto.boundingBox()).width;
+    await pulsante(p, 'Affiancata').tap();
+    await pulsante(p, 'Aspetto').tap();
+    await p.getByRole('combobox', {name:'Carattere del testo', exact:true}).selectOption('atkinson');
+    await p.getByRole('combobox', {name:'Dimensione del testo', exact:true}).selectOption('32');
+    await p.getByLabel('Spaziatura ampia', {exact:true}).check();
+    await p.getByLabel('Contrasto della foto', {exact:true}).check();
+    await p.getByRole('combobox', {name:'Zoom della foto', exact:true}).selectOption('1.5');
+    await pulsante(p, 'Fatto').tap();
+    assert.ok((await foto.boundingBox()).width > w * 1.4);
+    await pulsante(p, 'Riga').tap();
+    await pulsante(p, 'Ascolta').tap();
+    await p.evaluate(() => provaFoglio.ultima.onend());
+    await p.evaluate(() => provaFoglio.ultima.onboundary({charIndex: 9, name:'word'}));
+    assert.equal(await p.locator('.il-testo [aria-current=true]').innerText(), 'trasporta');
+    const luce = await p.locator('.il-testo .il-luce').boundingBox();
+    const v = await p.locator('.il-testo [aria-current=true]').boundingBox();
+    assert.ok(luce.y <= v.y && luce.y + luce.height >= v.y + v.height - 1);
+    await pulsante(p, 'Pagina successiva').tap();
+    const stile = await p.locator('.il-parola').first().evaluate(e => {
+        const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.letterSpacing];
+    });
+    assert.match(stile[0], /atkinson/i);
+    assert.equal(stile[1], '32px');
+    assert.ok(parseFloat(stile[2]) >= 2);
+    assert.match(await foto.evaluate(e => getComputedStyle(e).filter), /contrast/);
+    assert.deepEqual(p.errori, []);
+});
+
+test('Un dubbio mostra il ritaglio originale accanto al testo e permette di ritrovarlo sul foglio', conChrome, async t => {
+    const p = await leggi(t, {caso:'dubbio'});
+    await pulsante(p, 'Lettura').tap();
+    await pulsante(p, 'Da controllare · 1').tap();
+    const confronto = p.locator('.il-confronto');
+    assert.ok(await confronto.locator('img').isVisible());
+    assert.match(await confronto.innerText(), /7\. Cerchia i frutti che NON hanno semi/);
+    await pulsante(p, 'Mostra sul foglio').tap();
+    assert.ok(await p.locator('.il-foto img').isVisible());
+    assert.ok(await p.locator('.il-riga-foto').isVisible());
+    assert.deepEqual(await voce(p), []);
+    assert.deepEqual(p.errori, []);
+});
+
+test('Una nuova foto non sostituisce una pagina leggibile se si annulla, anche dopo la rotazione', conChrome, async t => {
+    const p = await leggi(t, {scelte:['Più pagine']});
+    await pulsante(p, 'Pagina successiva').tap();
+    await p.setViewportSize({width:768, height:1024});
+    await pulsante(p, 'Rifai foto').tap();
+    await pulsante(p, 'Tieni questa pagina').tap();
+    assert.equal(await p.evaluate(() => provaFoglio.opzioni.length), 1);
+    await p.evaluate(() => { provaFoglio.caso = 'annulla'; });
+    await pulsante(p, 'Rifai foto').tap();
+    await pulsante(p, 'Fotografa di nuovo').tap();
+    assert.equal(await p.evaluate(() => provaFoglio.opzioni.length), 2);
+    await pulsante(p, 'Ascolta').tap();
+    assert.equal((await voce(p)).at(-1),'La germinazione');
+    assert.equal(await p.locator('.il-box').evaluate(box => [...box.querySelectorAll('button:not([hidden])')]
+        .filter(e => e.offsetWidth).every(e => {
+            const r = e.getBoundingClientRect();
+            return r.width >= 44 && r.height >= 44 && r.right <= innerWidth + .1 && r.bottom <= innerHeight + .1;
+        })),true);
+    assert.equal(await p.locator('#toast-container').isVisible(),false);
+    assert.deepEqual(p.errori, []);
+});

@@ -104,6 +104,16 @@
         }
         async function acquisisci(come = 'aggiungi') {
             if (occupato || chiuso) return;
+            if (come === 'rifai' && pagine[lettore.indice()].pagina.blocchi.length) {
+                lettore.pausa();
+                const conferma = await window.MappAIModal.open({
+                    titolo:t('Rifare la foto?', 'Retake photo?'), icona:'camera', taglia:'s', invio:false,
+                    sezioni:[{testo:t('La nuova foto sostituirà solo questa pagina.', 'Only this page will be replaced.')}],
+                    azioni:[{id:'resta',etichetta:t('Tieni questa pagina','Keep this page')},
+                        {id:'rifai',etichetta:t('Fotografa di nuovo','Take another photo'),ruolo:'primario'}]
+                });
+                if (conferma?.azione !== 'rifai' || chiuso) return;
+            }
             occupato = true;
             lettore?.ferma();
             avvisa('');
@@ -173,6 +183,7 @@
             },
             suApertura(finestra) {
                 box = finestra;
+                document.body.classList.add('il-aperto');
                 box.classList.add('il-box', 'mm-box--piena');
                 box.querySelector('.mm-close').addEventListener('click', e => {
                     if (!chiusuraConfermata && pagine.length) { e.stopPropagation(); esci(); }
@@ -187,6 +198,7 @@
         }).finally(() => {
             chiuso = true;
             aperto = false;
+            document.body.classList.remove('il-aperto');
             window.MappAIConsoleBento.chiudiPercorso();
             Camera.annulla();
             lettore?.distruggi();

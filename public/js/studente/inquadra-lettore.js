@@ -116,6 +116,15 @@
             elementi, foto, brano, strumenti, richiamo, pagina: () => pagina, ascolta,
             mostraFoto() { if (vista === 'testo') mostra('entrambi'); }, sospendi:voce.pausa
         });
+        const aspetto = window.MappAIInquadraAspetto.monta({
+            elementi, brano, foto, indizio:consiglio, azioni:strumenti.querySelector('.il-gesti'),
+            pagina: () => pagina, ferma:voce.pausa, riposiziona:evidenzia,
+            raggiungi(b, da, sulFoglio) {
+                punto = Core.punto(pagina, {blocco:b.id, da, a:b.testo.length});
+                if (sulFoglio && vista === 'testo') mostra('entrambi');
+                else evidenzia();
+            }
+        });
         function ascolta(parti) {
             avvisa('');
             voce.ascolta(Core.frasi(pagina, parti, opzioni.lingua), opzioni.lingua, ritmo);
@@ -128,7 +137,7 @@
             ultima?.removeAttribute('aria-current');
             ultima?.closest('.il-riga')?.classList.remove('il-corrente');
             riga.hidden = evidenza.hidden = !punto;
-            if (!punto) return;
+            if (!punto) return aspetto.segui(null);
             rettangolo(riga, punto.riga.box);
             rettangolo(evidenza, punto.parola.box);
             const nodo = parole.get(punto.parola);
@@ -136,6 +145,7 @@
             nodo.closest('.il-riga').classList.add('il-corrente');
             portaInVista(originale, evidenza);
             portaInVista(testo, nodo);
+            aspetto.segui(nodo);
         }
         function mostra(id) {
             vista = id;
@@ -199,6 +209,7 @@
             gesti.azzera();
             if (vuota) richiamo.textContent = t('Non riconosco il testo. Prova con più luce e avvicina l’iPad.', 'No text found. Move closer and try with more light.');
             disegnaTesto();
+            aspetto.pagina();
             mostra(vuota ? 'originale' : vista);
             originale.scrollTop = testo.scrollTop = originale.scrollLeft = 0;
             window.safeCreateIcons?.();
@@ -216,6 +227,7 @@
                 if (distrutto) return;
                 distrutto = true;
                 gesti.annulla();
+                aspetto.chiudi();
                 voce.ferma();
                 document.removeEventListener('visibilitychange', sospendi);
                 URL.revokeObjectURL(url);
