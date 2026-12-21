@@ -1,6 +1,6 @@
 # Studente · Parole e livelli nella mappa
 
-Stato — approvato da Giacomo in chat il 21 dicembre 2026 dopo la prova di 1.1 (8). Prima la console con ADR 0045, poi la mappa. Base `fdc37f1`. Percorsi nel Reader.
+Stato — eseguito, verifiche automatiche superate. In attesa della prova di Giacomo sulla 1.1 (9). Approvato il 21 dicembre 2026 dopo la 1.1 (8). Prima la console con ADR 0045, poi la mappa da `29b1c64`. Percorsi nel Reader.
 
 ## 1. Obiettivo unico
 
@@ -43,10 +43,12 @@ Provare parola libera e collegata, più fonti e più aree, cambio di nome e di c
 
 ## 7. Criterio Done
 
-- [ ] Percorso completo e misure nei due orientamenti
-- [ ] Suite e copie condivise
-- [ ] `git diff --name-only` entro il perimetro
+- [x] Percorso completo e misure nei due orientamenti — `b88fcb7` modifica e annulla una parola collegata con due rimandi su due pagine, conservando i tratti dopo riapertura. `127abcd` alterna i due ordini e verifica il cambio di genitore. `9db097c` controlla dimensioni dei pulsanti, rotazione, selezione e filtro a 564, 768, 820 e 1180 px. `fdc309b` prova anche la tastiera in inglese con due aree. Prova delle risorse della build firmata a 1366 × 1024 con cinque nodi, due legami e spiegazione nella cartella riletta dopo il filtro al minimo.
+- [x] Suite e copie condivise — `npm test` con il banco Chrome supera 270 prove su 270, `npm run verifica` restituisce 0 diversi, 0 mancanti, 179 uguali. Build 1.1 (9) con firma di sviluppo verificata, controllo privacy su 292 file, aggiornamento sul posto da 1.1 (8) e avvio riuscito sull'iPad Pro.
+- [x] `git diff --name-only` entro il perimetro — 11 file ammessi da `29b1c64` a `fdc309b` oltre a questo packet e HANDOFF. Nessun file condiviso o sorgente iOS modificato.
 - [ ] Prova manuale su iPad con Giacomo — aspetta Giacomo.
+
+> Contabilità chiusa da «contabile» il 21/12/2026: 3 con prova · 1 aspettano Giacomo · 0 non verificabili.
 
 ## 8. Condizioni di stop
 
