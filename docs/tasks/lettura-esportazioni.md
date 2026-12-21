@@ -41,9 +41,11 @@ Verificare scelta e annullamento, tastiera, errori, livello nascosto, parole lun
 
 ## 7. Criterio Done
 
-- [ ] Tre scelte, documenti e cartella verificati con dati sintetici.
-- [ ] Suite e perimetro verificati.
+- [x] Tre scelte, documenti e cartella verificati con dati sintetici — `bb7eb74`, test Chrome in `tests/inquadra-pdf.test.js` e `tests/inquadra-mappa-ui.test.js`. PDF riaperti con PDF.js e controllati visivamente con Poppler. Verificata la riapertura della cartella con il lettore del Vault condiviso con Docente.
+- [x] Suite e perimetro verificati — 21 dicembre 2026, 279 prove su 279 con `MAPPAI_TEST_IPAD=1 npm test` e 179 copie identiche con `npm run verifica`. Controllati `git diff --check` e file consentiti da `1d0093d`.
 - [ ] Prova manuale con Giacomo sul dispositivo — aspetta Giacomo.
+
+> Contabilità chiusa da «contabile» il 21/12/2026: 2 con prova · 1 aspettano Giacomo · 0 non verificabili.
 
 ## 8. Condizioni di stop
 

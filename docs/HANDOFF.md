@@ -8,6 +8,10 @@
 
 ## 0. Dove si riprende
 
+**21 dicembre 2026 · [Barra della mappa](tasks/lettura-sidebar-mappa.md) e [tre formati di esportazione](tasks/lettura-esportazioni.md)**. In `ba0e760` i comandi del nodo sono a sinistra e quelli della mappa a destra sulla stessa riga. Un secondo tocco sul nodo o sullo sfondo annulla la selezione. Dove manca spazio compaiono le icone con nome accessibile. In `bb7eb74` l'icona di condivisione apre le tre scelte dell'ADR 0046. La mappa in PDF rispetta l'aspetto dei nodi e mostra tutti i livelli. Solo il PDF sottolineato contiene le foto e prima di confermare si vede quante pagine include. La cartella mantiene il formato modificabile per Docente.
+
+Superate 279 prove su 279 nel banco Chrome. Verificate 179 copie condivise identiche. Sui dati sintetici controllati i PDF con PDF.js e Poppler e riaperta la cartella del Vault. Simulati condivisione iPadOS, annullamento, errore e uscita dalla mappa durante la preparazione. Nell'anteprima di Codex controllati la barra e il selettore dei formati riaprendo la lettura in verticale. Resta da provare la condivisione su iPad fisico con Giacomo. Il dispositivo resta alla 1.1 (9).
+
 **21 dicembre 2026 · [Aspetto dei nodi](tasks/lettura-sidebar-mappa.md)**. La Cabina di Leggi e di Biblioteca offre Solo colore come scelta iniziale, Solo simboli e Colore e simboli. La scelta resta sul dispositivo insieme alle preferenze di lettura. La copia della mappa, gli evidenziatori e la colonna delle parole restano invariati. Nei nodi le indicazioni Livello N, Centro e Libera rimangono solo nel nome accessibile.
 
 Modifiche in `5f6497c`, `453738d` e `6b9f8f7`. Superate 274 prove su 274 con il banco Chrome e verificate 179 copie condivise identiche. Controllata la mappa riaperta in verticale nell'anteprima iPad di Codex. Il dispositivo fisico resta alla 1.1 (9).

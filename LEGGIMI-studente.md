@@ -49,11 +49,19 @@ Per scegliere come riconoscere le aree sui nodi, apri la **Cabina** di Leggi o d
 
 Per dettare tocca il microfono del campo. Al primo uso l'iPad può chiedere il permesso per il microfono e il riconoscimento vocale. Puoi rifiutare e continuare con la tastiera. MappAI avvia la dettatura solo se è disponibile sul dispositivo. Quando leggi **Parla ora**, detta e tocca **Fine**. Controlla prima di confermare. Con **Annulla dettatura** torna il testo precedente.
 
-## Dare la mappa al docente
+## Esportare la mappa o le pagine evidenziate
 
-Con **Esporta** controlla il riepilogo. La copia include anche i livelli che hai nascosto. Se scegli **Esporta cartella**, indica dove salvare la copia in File. Per tenerla sul dispositivo scegli una cartella in **Sul mio iPad**. I contenuti che hai scritto o scelto come parole chiave sono inclusi. Foto, rimandi al foglio, testo integrale della scansione e audio restano esclusi.
+Tocca l'icona di condivisione in basso a destra e scegli cosa preparare.
 
-La consegna è separata. Passa la cartella intera al docente con il metodo concordato in classe. Il docente potrà aprirla con **Importa dal Vault**.
+- **Mappa in PDF** mostra anche i livelli nascosti. Dopo la mappa trovi le descrizioni e le spiegazioni dei legami che hai scritto.
+- **PDF sottolineato** include tutte le pagine fotografate con le tue evidenziazioni. Controlla il numero di pagine e cosa si vede nelle foto prima di confermare.
+- **Cartella del Vault** permette al docente di aprire e modificare la mappa. Comprende le parole che hai scelto, i contenuti che hai scritto e i legami.
+
+Solo il PDF sottolineato contiene le foto. L'audio resta escluso da tutte le copie.
+
+Tocca **Esporta PDF** per scegliere dove salvare o a chi inviare il PDF. Per la cartella tocca **Esporta cartella** e scegli una posizione in File. Se vuoi tenerla sul dispositivo, scegli **Sul mio iPad**.
+
+Per consegnare la mappa modificabile, passa la cartella intera al docente con il metodo concordato in classe. Il docente potrà aprirla con **Importa dal Vault**.
 
 In **Vista studio**, chi apre la mappa può scegliere **Archi usati → Gerarchia + cross** per vedere anche i legami trasversali. Tocca il fumetto sul legame per leggere la frase e la spiegazione.
 
