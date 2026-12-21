@@ -99,18 +99,30 @@
             editor.append(inizio);
             disegna();
         }
+        function azioneBarra(nome,simbolo,azione,classe='') {
+            const b = bottone('',azione,'il-azione-barra '+classe);
+            b.append(icona(simbolo),el('span','',nome));
+            b.title = nome;
+            return b;
+        }
         function montaTavola() {
             const barra = el('div','il-barra-mappa');
-            const parole = bottone(t('Parole','Keywords'),async () => {
+            const generali = el('div','il-azioni-mappa');
+            generali.setAttribute('role','group');
+            generali.setAttribute('aria-label',t('Azioni della mappa','Map actions'));
+            const parole = azioneBarra(t('Parole','Keywords'),'tags',async () => {
                 await raccolta.elenco();
                 if (aperta) disegna();
             });
-            const macro = bottone(t('Aree','Areas'),()=>guida(false));
-            rivedi = bottone(t('Rivedi','Review'),()=>legami.rivedi());
-            const copia = bottone(t('Esporta','Export'),()=>esporta(copia));
-            copia.prepend(icona('folder-output'));
-            barra.append(macro,parole,rivedi,copia);
+            const macro = azioneBarra(t('Aree','Areas'),'palette',()=>guida(false));
+            const revisione = azioneBarra(t('Rivedi','Review'),'list-checks',()=>legami.rivedi());
+            rivedi = revisione.querySelector('span');
+            const copia = comando(t('Esporta','Export'),'share',()=>esporta(copia));
+            generali.append(macro,parole,revisione,copia);
             pannello = el('div','il-pannello-nodo');
+            pannello.setAttribute('role','group');
+            pannello.setAttribute('aria-label',t('Azioni del nodo','Node actions'));
+            barra.append(pannello,generali);
             indicazione = el('p','il-indicazione');
             indicazione.setAttribute('role','status');
             tavola = window.MappAIInquadraTavola.crea({
@@ -128,7 +140,7 @@
                         vicino.label + ' → ' + n.label + lv;
                 }
             });
-            editor.append(tavola.quadro,indicazione,pannello,barra);
+            editor.append(tavola.quadro,indicazione,barra);
             indicazione.hidden = true;
             disegna();
         }
@@ -180,25 +192,22 @@
             }
             tavola.trova(id);
             const n = M.trova(progetto(),id);
-            const nome = el('strong','',n.label);
-            nome.title = n.label;
-            const descrivi = bottone(t('Descrivi','Describe'),()=>legami.descrivi(id));
-            const collega = bottone(t('Collega','Link'),()=>legami.collega(id),'il-primario');
+            const descrivi = azioneBarra(t('Descrivi','Describe'),'notebook-pen',()=>legami.descrivi(id));
+            const collega = azioneBarra(t('Collega','Link'),'link',()=>legami.collega(id),'il-primario');
             collega.disabled = progetto().aree.length + progetto().voci.length === 0;
-            pannello.replaceChildren(nome,descrivi,collega,bottone(t('Sposta','Move'),()=>sposta(id)));
-            if (n.tipo==='parola') pannello.append(bottone(t('Fonte','Source'),()=>{
+            pannello.replaceChildren(descrivi,collega,azioneBarra(t('Sposta','Move'),'move',()=>sposta(id)));
+            if (n.tipo==='parola') pannello.append(azioneBarra(t('Fonte','Source'),'book-open',()=>{
                 const v = progetto().voci.find(v=>v.id===id);
                 const fonte = v.fonti[0];
                 raggiungi(fonte);
             }));
-            pannello.append(comando(t('Deseleziona','Deselect'),'x',()=>seleziona()));
             window.safeCreateIcons?.();
         }
         function sposta(id) {
             const n = tavola.nodo(id);
             const opzioni = [[t('Sinistra','Left'),'arrow-left',-60,0],[t('Alto','Up'),'arrow-up',0,-60],
                 [t('Basso','Down'),'arrow-down',0,60],[t('Destra','Right'),'arrow-right',60,0]];
-            pannello.replaceChildren(el('strong','',n.label));
+            pannello.replaceChildren();
             for (const [nome,simbolo,dx,dy] of opzioni) {
                 const b = comando(nome,simbolo,()=>{
                     cambia(M.sposta(progetto(),id,n.x+dx,n.y+dy),id);

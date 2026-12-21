@@ -315,7 +315,8 @@ test('Lo stesso pulsante indica Leggi, Evidenzia e Mappa e torna al punto di let
     assert.equal(await pulsante(p,'Parole').count(),1);
     await p.locator('.il-nodo-parola').tap();
     assert.ok(await pulsante(p,'Descrivi').isVisible());
-    await pulsante(p,'Deseleziona').tap();
+    assert.equal(await pulsante(p,'Deseleziona').count(),0);
+    await p.locator('.il-nodo-parola').press('Enter');
     assert.equal(await p.locator('.il-pannello-nodo').isVisible(),false);
     await tasto.press('Enter');
     await verifica('Leggi','glasses',false);

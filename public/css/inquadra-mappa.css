@@ -32,13 +32,23 @@
   min-height: 0;
   position: relative;
 }
-.il-laboratorio :is(.il-barra-mappa,.il-vista-mappa,.il-pannello-nodo), .il-assistente .il-filtri {
+.il-laboratorio .il-vista-mappa, .il-assistente .il-filtri {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
 }
-.il-laboratorio .il-barra-mappa {
-  flex: none; justify-content: center; padding-top: 10px; border-top: 1px solid var(--rs-bordo);
+.il-laboratorio :is(.il-barra-mappa,.il-pannello-nodo,.il-azioni-mappa) {
+  display: flex; align-items: center; gap: 8px; flex: none;
 }
-.il-laboratorio .il-pannello-nodo { padding: 8px 0; min-height: 64px; flex: none; justify-content: center; }
+.il-laboratorio .il-barra-mappa {
+  padding-top: 10px; border-top: 1px solid var(--rs-bordo);
+  overflow-x: auto; overscroll-behavior-x: contain;
+}
+.il-laboratorio .il-barra-mappa .il-btn:focus-visible { outline-offset: -3px; }
+.il-laboratorio .il-azioni-mappa { margin-inline-start: auto; }
+.il-laboratorio .il-barra-mappa .il-btn {
+  min-width: 44px; min-height: 46px; padding-inline: 10px; white-space: nowrap;
+}
+.il-laboratorio .il-barra-mappa .il-btn[aria-label] { padding-inline: 6px; }
+.il-laboratorio .il-azione-barra svg { display: none; }
 .il-laboratorio .il-pannello-nodo:empty { display: none; }
 .il-centro-mappa {
   margin: auto;
@@ -52,7 +62,6 @@
 .il-centro-mappa .il-campo { display: block; width: 100%; margin-top: 8px; }
 .il-centro-mappa .il-esito { color: #8a3309; font-size: 16px; margin: 0; }
 .il-centro-mappa .il-primario { justify-self: end; }
-.il-laboratorio .il-pannello-nodo strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 30%; }
 .il-laboratorio .il-quadro-mappa {
   display: flex;
   flex: 1;
@@ -182,18 +191,28 @@
 .il-finestra .il-rivedi h3 { font-size: 20px; font-weight: 600; margin: 8px 0 0; }
 .il-finestra .il-rivedi .il-btn { text-align: start; justify-content: start; overflow-wrap: anywhere; }
 .il-finestra .il-scelta-legame select { max-width: 60%; }
+@container (max-width: 725px) {
+  .il-laboratorio :is(.il-barra-mappa,.il-pannello-nodo,.il-azioni-mappa) { gap: 4px; }
+  .il-laboratorio .il-barra-mappa .il-btn { font-size: 16px; padding-inline: 6px; }
+}
 @container (max-width: 600px) {
-  .il-laboratorio :is(.il-barra-mappa,.il-vista-mappa,.il-pannello-nodo) { gap: 5px; }
+  .il-laboratorio .il-vista-mappa { gap: 5px; }
   .il-laboratorio .il-btn { padding-inline: 9px; font-size: 16px; }
-  .il-laboratorio .il-btn.il-primario { min-width: 0; }
+  .il-laboratorio .il-centro-mappa .il-btn.il-primario { min-width: 0; }
   .il-laboratorio .il-livelli { padding-inline: 3px 5px; gap: 6px; }
 }
-@container (max-width: 500px) {
-  .il-laboratorio .il-pannello-nodo strong { flex-basis: 100%; max-width: 100%; text-align: center; }
-  .il-laboratorio .il-pannello-nodo .il-btn[aria-label] { padding-inline: 6px; }
+@container (max-width: 540px) {
+  .il-pannello-nodo .il-azione-barra svg { display: block; }
+  .il-pannello-nodo .il-azione-barra span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+}
+@container (max-width: 454px) {
+  .il-pannello-nodo:not(:empty) + .il-azioni-mappa .il-azione-barra svg { display: block; }
+  .il-pannello-nodo:not(:empty) + .il-azioni-mappa .il-azione-barra span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
 }
 @container (max-width: 419px) {
-  .il-laboratorio .il-barra-mappa .il-btn svg { display: none; }
   .il-laboratorio .il-livelli input { width: 74px; }
-  .il-laboratorio .il-pannello-nodo .il-btn { padding-inline: 6px; }
 }

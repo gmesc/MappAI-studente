@@ -119,6 +119,9 @@
         foglio.append(piano);
         tavola.append(foglio);
         let dati, perId, scala = 1, gesto, selezione;
+        tavola.addEventListener('click',e=>{
+            if (selezione && !e.target.closest('button')) scegli();
+        });
         const bottoni = new Map(), archi = new Map();
         function posiziona(nodo,x,y) { nodo.style.left=x+'px'; nodo.style.top=y+'px'; }
         function lineeTra(n) {
@@ -242,7 +245,7 @@
                 archi.set(l.id,[path,b]);
             }
             for (const n of dati.nodi) {
-                const b = bottone('', () => { if (!b.sopprimi) scegli(n.id); });
+                const b = bottone('', () => { if (!b.sopprimi) scegli(n.id===selezione ? undefined : n.id); });
                 b.className = 'il-nodo il-nodo-' + n.tipo;
                 b.style.width = w+'px'; b.style.height = h+'px';
                 const colore = K.stile(p,n.area);

@@ -322,7 +322,7 @@ test('Un legame trasversale lascia il livello invariato. Rivedi rende accessibil
     await premi(p,'vento trasporta semi');
     assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'I semi sono leggeri.');
     await premi(p,'Annulla');
-    await nodo(p,'vento').tap();
+    assert.equal(await nodo(p,'vento').getAttribute('aria-pressed'),'true');
     await premi(p,'Collega');
     await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
     await premi(p,'Collega');
@@ -418,6 +418,45 @@ test('La Cabina cambia i segni delle aree solo sui nodi e ricorda la scelta alla
     assert.deepEqual(p.errori,[]);
 });
 
+test('Una sola riga sotto la mappa, comandi del nodo a sinistra e condivisione a destra',conChrome,async t=>{
+    const p = await prepara(t);
+    await disegna(p,true);
+    const barra = p.locator('.il-barra-mappa');
+    const comandi = barra.getByRole('button');
+    const foto = () => p.locator('.il-quadro-mappa').boundingBox();
+    const altezza = (await foto()).height;
+    await nodo(p,'vento').tap();
+    assert.deepEqual(await comandi.allInnerTexts(),['Descrivi','Collega','Sposta','Fonte','Aree','Parole','Rivedi · 3','']);
+    assert.doesNotMatch(await barra.innerText(),/vento/);
+    assert.equal(await pulsante(p,'Deseleziona').count(),0);
+    assert.equal((await foto()).height,altezza);
+    for (const [width,height] of [[1366,1024],[1024,1366],[820,1180],[768,1024],[564,820]]) {
+        await p.setViewportSize({width,height});
+        const bordo = await barra.boundingBox();
+        const pos = await comandi.evaluateAll(el=>el.map(b=>b.getBoundingClientRect().toJSON()));
+        assert.equal(pos.length,8);
+        assert.equal(await comandi.evaluateAll(bs=>bs.filter(b=>
+            !b.querySelector('svg')?.getBoundingClientRect().width && !(b.querySelector('span')?.offsetWidth>1)).length),0);
+        assert.ok(pos.every(b=>Math.abs(b.top-pos[0].top)<1 && b.width>=44 && b.height>=44),String(width));
+        assert.ok(Math.abs(pos[0].left-bordo.x)<1);
+        if (bordo.width>=380) assert.ok(Math.abs(pos.at(-1).right-bordo.x-bordo.width)<1,JSON.stringify({width,bordo,pos}));
+        assert.ok(pos.every((b,i)=>!i || b.left>=pos[i-1].right));
+        assert.ok(await pulsante(p,'Esporta').locator('svg').isVisible());
+    }
+    await p.setViewportSize({width:1180,height:820});
+    await premi(p,'Sposta');
+    assert.doesNotMatch(await barra.innerText(),/vento/);
+    await premi(p,'Destra');
+    await premi(p,'Fine');
+    await p.locator('.il-tavola').tap({position:{x:5,y:5}});
+    assert.equal(await comandi.count(),4);
+    await nodo(p,'Trasporto').tap();
+    assert.equal(await pulsante(p,'Fonte').count(),0);
+    await nodo(p,'Trasporto').tap();
+    assert.equal(await comandi.count(),4);
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrova anche un nodo nascosto',conChrome,async t=>{
     const p = await prepara(t);
     await disegna(p,true);
@@ -431,7 +470,8 @@ test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrov
     assert.equal(await livelli.inputValue(),'1');
     assert.equal(await p.getByRole('button',{name:/^(Riduci|Ingrandisci|Vista iniziale)$/}).count(),0);
     const sotto = p.locator('.il-barra-mappa');
-    assert.deepEqual(await sotto.getByRole('button').allInnerTexts(),['Aree','Parole','Rivedi · 3','Esporta']);
+    assert.deepEqual(await sotto.getByRole('button').allInnerTexts(),['Aree','Parole','Rivedi · 3','']);
+    assert.ok(await sotto.getByRole('button',{name:'Esporta'}).locator('.lucide-share').isVisible());
     for (const [width,height] of [[1180,820],[820,1180],[768,1024]]) {
         await p.setViewportSize({width,height});
         assert.ok(await centra.locator('svg.lucide-scan').isVisible());
@@ -588,7 +628,7 @@ test('Su iPad verticale restano toccabili anche le parole dei legami fra due nod
     const p = await prepara(t,{width:820,height:1180});
     await disegna(p,true);
     async function collega(da,a,rel,tipo='padre') {
-        await nodo(p,da).tap();
+        if (await nodo(p,da).getAttribute('aria-pressed')!=='true') await nodo(p,da).tap();
         await premi(p,'Collega');
         await p.getByRole('combobox',{name:'Tipo di collegamento'}).selectOption(tipo);
         await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:a});
