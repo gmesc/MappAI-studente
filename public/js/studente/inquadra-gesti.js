@@ -3,16 +3,16 @@
 (function () {
     'use strict';
     const Core = window.MappAIInquadraCore;
-    function monta({ elementi, foto, brano, strumenti, richiamo, pagina, ascolta, mostraFoto, sospendi }) {
-        const { el, t, bottone } = elementi;
+    function monta({ elementi, foto, brano, strumenti, richiamo, pagina, ascolta, sospendi }) {
+        const { el, t, bottone, alterna } = elementi;
         const gruppo = el('div', 'il-gesti');
-        const parola = bottone(t('Parola', 'Word'), () => cambia('parola'));
+        const parola = alterna([t('Frasi', 'Sentences'), t('Parola', 'Word')], () => cambia('parola'));
         const zona = bottone(t('Zona', 'Area'), () => cambia('zona'));
-        gruppo.append(parola, zona);
+        gruppo.append(parola.bottone, zona);
         strumenti.append(gruppo);
         const selezione = el('div', 'il-rettangolo');
         foto.append(selezione);
-        let modo = '', inizio, gesto, attesa, scartaClick = false, scelta, marcatore;
+        let modo = '', inizio, gesto, attesa, scartaClick = false, scelta, marcatore, fotoVisibile = true;
         function togliScelta() {
             scelta?.classList.remove('il-scelta');
             scelta = null;
@@ -28,9 +28,11 @@
             inizio = null;
             selezione.hidden = true;
             foto.classList.toggle('il-seleziona', modo === 'zona');
-            parola.setAttribute('aria-pressed', String(modo === 'parola'));
+            parola.mostra(modo === 'parola' ? 1 : 0);
+            parola.bottone.setAttribute('aria-pressed', String(modo === 'parola'));
             zona.setAttribute('aria-pressed', String(modo === 'zona'));
-            parola.disabled = zona.disabled = !pagina().blocchi.length;
+            parola.bottone.disabled = !pagina().blocchi.length;
+            zona.disabled = parola.bottone.disabled || !fotoVisibile;
             richiamo.textContent = modo === 'parola'
                 ? t('Tocca una parola per ascoltarla.', 'Tap a word to listen.')
                 : modo === 'zona' ? t('Tocca due angoli opposti o trascina sulla foto.', 'Tap opposite corners or drag on the photo.')
@@ -39,7 +41,6 @@
         function cambia(stato) {
             if (modo === stato) return imposta('');
             sospendi();
-            if (stato === 'zona') mostraFoto();
             imposta(stato);
         }
         function xy(e) {
@@ -49,7 +50,7 @@
         }
         function singola(v) {
             if (v) ascolta([v]);
-            else richiamo.textContent = t('Qui non trovo una parola. Prova nella vista Lettura.', 'No word found here. Try Text view.');
+            else richiamo.textContent = t('Qui non trovo una parola. Prova nella vista Testo.', 'No word found here. Try Text view.');
         }
         function rettangolo([x, y], [x2, y2]) {
             Object.assign(selezione.style, {
@@ -144,7 +145,11 @@
         return {
             evidenzia(fn) { marcatore = fn; togliScelta(); },
             azzera: () => imposta(''),
-            lasciaFoto() { if (modo === 'zona') imposta(''); },
+            vista(visibile) {
+                fotoVisibile = visibile;
+                if (!visibile && modo === 'zona') imposta('');
+                zona.disabled = !fotoVisibile || !pagina().blocchi.length;
+            },
             annulla
         };
     }

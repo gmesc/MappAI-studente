@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia } = require('../tools/inquadra/banco.cjs');
+const { avvia, vista } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 const pulsante = (p, name) => p.getByRole('button',{name, exact:true}).last();
 const premi = (p, name) => pulsante(p,name).tap();
@@ -49,7 +49,7 @@ test('Salva solo su conferma, riapre dopo il riavvio alla parola ascoltata e ric
     assert.deepEqual(await p.evaluate(() => MappAIInquadraArchivio.crea().lista()),[]);
     await salva(p,'I semi in viaggio');
     await premi(p,'Pagina successiva');
-    await premi(p,'Lettura');
+    await vista(p,'Testo');
     await p.locator('.il-parola').getByText('vento',{exact:true}).tap();
     await p.evaluate(() => provaFoglio.ultima.onboundary({name:'word',charIndex:3}));
     await premi(p,'Pausa');
@@ -61,7 +61,7 @@ test('Salva solo su conferma, riapre dopo il riavvio alla parola ascoltata e ric
     await p.locator('.il-foto img').waitFor();
     const percorso = await p.locator('.il-box .mn-briciole').innerText();
     assert.match(percorso,/Biblioteca\s*›\s*I semi in viaggio\s*›\s*Pagina 2/);
-    await premi(p,'Affiancata');
+    await vista(p,'Mista');
     assert.equal(await p.locator('.il-parola[aria-current]').innerText(),'vento');
     await premi(p,'Riprendi');
     assert.equal(await p.evaluate(() => provaFoglio.audio.at(-1)), 'vento trasporta i semi leggeri.');

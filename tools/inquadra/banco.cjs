@@ -102,4 +102,12 @@ async function avvia(t, opzioni = {}) {
     await page.evaluate(() => document.fonts.ready);
     return page;
 }
-module.exports = { avvia, installa };
+async function vista(pagina, nome) {
+    const comando = pagina.getByRole('button',{name:/^(Foto|Testo|Mista)$/});
+    for (let giro = 0; giro < 3; giro++) {
+        if (await comando.innerText() === nome) return;
+        await comando.tap();
+    }
+    throw Error('Non è comparsa la vista ' + nome);
+}
+module.exports = { avvia, installa, vista };

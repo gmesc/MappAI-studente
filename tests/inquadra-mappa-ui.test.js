@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia } = require('../tools/inquadra/banco.cjs');
+const { avvia, vista } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 const pulsante = (p, name) => p.getByRole('button',{name,exact:true}).last();
 const premi = (p, name) => pulsante(p,name).tap();
@@ -33,7 +33,7 @@ async function salva(p,nome) {
 }
 async function prepara(t, opzioni={}) {
     const p = await lettura(t,opzioni);
-    await premi(p,'Lettura');
+    await vista(p,'Testo');
     await premi(p,'Evidenzia');
     await nuovaArea(p,'Trasporto','Verde');
     await tocca(p,'vento');
@@ -85,7 +85,7 @@ test('L’assistente riprende la legenda senza inventare legami. La mappa si sal
     await premi(p,'Annulla');
     await premi(p,'Fonte');
     await p.locator('.il-foto img').waitFor();
-    await premi(p,'Affiancata');
+    await vista(p,'Mista');
     assert.equal(await p.locator('.il-parola[aria-current]').innerText(),'vento');
     assert.deepEqual(p.errori,[]);
 });
@@ -321,7 +321,7 @@ test('Correggere una selezione richiede il nome esatto. Ripristina recupera paro
     await premi(p,'Annulla');
     await nodo(p,'vento').tap();
     await premi(p,'Fonte');
-    await premi(p,'Affiancata');
+    await vista(p,'Mista');
     assert.equal(await p.locator('.il-parola[aria-current]').innerText(),'vento');
     assert.equal(await p.locator('.il-tratto').count(),2);
     assert.deepEqual(p.errori,[]);

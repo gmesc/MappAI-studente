@@ -17,10 +17,10 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
   flex-shrink: 0;
 }
 .il-lettura :is(.il-strumenti, .il-comandi, .il-indizio) { justify-content: space-between; }
-.il-lettura .il-strumenti { padding-top: 10px; }
+.il-lettura .il-strumenti:has(> :not([hidden])) { padding-top: 10px; }
 .il-lettura .il-comandi { padding-block: 12px; }
 .il-lettura .il-indizio { color: var(--rs-secondario); font-size: 16px; min-height: 44px; padding: 4px; }
-.il-lettura .il-viste { gap: 3px; background: var(--rs-pieno); border-radius: 12px; padding: 3px; }
+.il-lettura .il-viste { gap: 8px; }
 .il-lettura .il-btn { min-height: 46px; background: var(--rs-pieno); }
 .il-lettura .il-btn[aria-label] { padding: 8px 12px; }
 .il-lettura .il-btn.il-primario { background: var(--rs-primario); min-width: 132px; font-weight: 700; }
@@ -128,3 +128,11 @@ html.studente .il-box .il-paragrafo {
   .il-lettura :is(.il-ascolto, .il-sfoglia) { gap: 5px; }
   .il-lettura .il-btn.il-primario { min-width: 94px; }
 }
+.il-lettura .il-btn.il-toggle {
+  display: inline-grid;
+  justify-items: center;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+.il-toggle > span { grid-area: 1 / 1; }
+.il-toggle-misura { visibility: hidden; }

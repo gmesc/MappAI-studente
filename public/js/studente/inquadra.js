@@ -34,6 +34,17 @@
         b.addEventListener('click', azione);
         return b;
     }
+    function alterna(testi, azione) {
+        const b = bottone('', azione, 'il-toggle');
+        const corrente = el('span');
+        for (const testo of testi) {
+            const misura = el('span', 'il-toggle-misura', testo);
+            misura.setAttribute('aria-hidden', 'true');
+            b.append(misura);
+        }
+        b.append(corrente);
+        return {bottone:b, mostra:indice => { corrente.textContent = testi[indice]; }};
+    }
     function opzione(testo, acceso, cambia) {
         const r = el('label', 'il-opzione'), c = el('input');
         c.type = 'checkbox';
@@ -88,7 +99,7 @@
         const titolo = t('Inquadra e leggi', 'Scan and read');
         const pagine = [];
         let box, contenuto, avviso, lettore, occupato = false, chiuso = false;
-        const elementi = { t, el, bottone, scelta, opzione, icona };
+        const elementi = { t, el, bottone, alterna, scelta, opzione, icona };
         let biblioteca, volume, modifica = false, sezione = destinazione, salvataggio = false, inUscita = false;
         let progetto = K.nuovo();
         function aggiorna(p) {

@@ -20,13 +20,14 @@
         const stile = preferenze(font);
         let scala = 1, attiva = false, cui, prossimo;
         const aspetto = bottone(t('Aspetto','Appearance'), scegli);
-        const riga = bottone(t('Riga', 'Line guide'), () => {
-            attiva = !attiva;
+        const riga = bottone(t('Riga', 'Line guide'), () => impostaRiga(!attiva));
+        function impostaRiga(v) {
+            attiva = v;
             riga.setAttribute('aria-pressed', String(attiva));
             foto.classList.toggle('il-maschera', attiva);
             if (attiva && !cui) raggiungi(pagina().blocchi[0], 0);
             misura();
-        });
+        }
         riga.setAttribute('aria-pressed', 'false');
         const luce = el('div', 'il-luce');
         luce.hidden = true;
@@ -114,13 +115,16 @@
             }).then(() => { if (scelta) raggiungi(scelta.b, scelta.da, true); });
         }
         return {
+            vista(testoVisibile) {
+                if (!testoVisibile && attiva) impostaRiga(false);
+                riga.disabled = !testoVisibile || !pagina().blocchi.length;
+            },
             pagina() {
                 cui = null;
                 brano.append(luce);
                 const n = pagina().dubbi;
                 verifica.hidden = !n;
                 verifica.replaceChildren(icona('scan-search'), t('Da controllare','Check') + ' · ' + n);
-                riga.disabled = pagina().blocchi.length === 0;
                 applica();
             },
             segui(span) { cui = span; misura(); },

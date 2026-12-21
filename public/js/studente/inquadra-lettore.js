@@ -18,7 +18,7 @@
             area.scrollLeft += r.left - a.left - (a.width - r.width) * .5;
     }
     function monta({ contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna, progetto, aggiorna }) {
-        const { t, el, bottone, icona } = elementi;
+        const { t, el, bottone, alterna, icona } = elementi;
         let pagina, url, punto, vista = 'originale', stato = 'ferma', distrutto = false;
         let promemoria, daRiprendere = false;
         function posizione() {
@@ -51,13 +51,14 @@
         const strumenti = el('div', 'il-strumenti');
         const viste = el('div', 'il-viste');
         const cambiaVista = [
-            ['originale', t('Originale', 'Original')], ['testo', t('Lettura', 'Text')],
-            ['entrambi', t('Affiancata', 'Side by side')]
-        ].map(([id, nome]) => {
-            const b = comando(nome, () => mostra(id));
-            viste.append(b);
-            return { id, b };
+            ['originale', t('Foto', 'Photo')], ['testo', t('Testo', 'Text')], ['entrambi', t('Mista', 'Mixed')]
+        ];
+        const modo = alterna(cambiaVista.map(([,nome]) => nome), () => {
+            const i = cambiaVista.findIndex(([id]) => id === vista);
+            mostra(cambiaVista[(i + 1) % cambiaVista.length][0]);
         });
+        modo.bottone.setAttribute('aria-description', t('Cambia la vista della lettura.', 'Change the reading view.'));
+        viste.append(modo.bottone);
         const consiglio = el('div', 'il-indizio');
         consiglio.setAttribute('role', 'status');
         const pannelli = el('div', 'il-pannelli');
@@ -104,11 +105,11 @@
         const richiamo = el('span');
         const verifica = el('span', 'il-verifica', t('Verifica', 'Test mode'));
         verifica.hidden = !opzioni.verifica;
-        strumenti.append(viste, verifica);
+        strumenti.append(verifica);
         consiglio.append(richiamo);
         ascolto.append(azione, ripeti, rate);
         sfoglia.append(precedente, numero, successiva, altre, rifai);
-        comandi.append(ascolto, sfoglia);
+        comandi.append(viste, ascolto, sfoglia);
         contenuto.append(strumenti, consiglio, pannelli, comandi);
         const voce = window.MappAIInquadraVoce.crea({
             sintesi: window.speechSynthesis,
@@ -132,11 +133,11 @@
             }
         });
         const gesti = window.MappAIInquadraGesti.monta({
-            elementi, foto, brano, strumenti, richiamo, pagina: () => pagina, ascolta,
-            mostraFoto() { if (vista === 'testo') mostra('entrambi'); }, sospendi:voce.pausa
+            elementi, foto, brano, strumenti:viste, richiamo, pagina: () => pagina, ascolta,
+            sospendi:voce.pausa
         });
         const aspetto = window.MappAIInquadraAspetto.monta({
-            elementi, brano, foto, indizio:consiglio, azioni:strumenti.querySelector('.il-gesti'),
+            elementi, brano, foto, indizio:consiglio, azioni:viste.querySelector('.il-gesti'),
             pagina: () => pagina, ferma:voce.pausa, riposiziona:evidenzia,
             raggiungi(b, da, sulFoglio) {
                 punto = Core.punto(pagina, {blocco:b.id, da, a:b.testo.length});
@@ -202,11 +203,12 @@
         }
         function mostra(id) {
             vista = id;
-            if (id === 'testo') gesti.lasciaFoto();
             originale.hidden = vista === 'testo';
             testo.hidden = vista === 'originale';
             pannelli.classList.toggle('il-doppia', vista === 'entrambi');
-            for (const v of cambiaVista) v.b.setAttribute('aria-pressed', String(v.id === id));
+            modo.mostra(cambiaVista.findIndex(([chiave]) => chiave === id));
+            gesti.vista(!originale.hidden);
+            aspetto.vista(!testo.hidden);
             evidenzia();
         }
         function disegnaTesto() {
@@ -253,7 +255,7 @@
             immagine.alt = t('Pagina fotografata ', 'Photographed page ') + (i + 1);
             immagine.src = url;
             const vuota = !pagina.blocchi.length;
-            for (const v of cambiaVista) v.b.disabled = vuota && v.id !== 'originale';
+            modo.bottone.disabled = vuota;
             azione.disabled = rate.disabled = vuota;
             ripeti.disabled = true;
             precedente.disabled = i === 0;

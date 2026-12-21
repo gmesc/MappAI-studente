@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia } = require('../tools/inquadra/banco.cjs');
+const { avvia, vista } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 
 const radice = p => p.locator('.mn-briciole__l--menu').last();
@@ -84,12 +84,45 @@ async function tocca(p, x, y) {
     await p.touchscreen.tap(b.x + b.width * x, b.y + b.height * y);
 }
 
+test('Foto, Testo e Mista mantengono le misure e regolano Zona e Riga', conChrome, async t => {
+    const p = await leggi(t);
+    const cmd = name => pulsante(p,name);
+    const basso = p.locator('.il-comandi');
+    const width = (await basso.getByRole('button',{name:'Foto',exact:true}).boundingBox())?.width;
+    assert.ok(width);
+    assert.equal(await cmd('Zona').isEnabled(),true);
+    assert.equal(await cmd('Riga').isDisabled(),true);
+    await cmd('Foto').tap();
+    assert.equal((await cmd('Testo').boundingBox()).width,width);
+    assert.equal(await p.locator('.il-testo').isVisible(),true);
+    assert.equal(await p.locator('.il-originale').isVisible(),false);
+    assert.equal(await cmd('Zona').isDisabled(),true);
+    assert.equal(await cmd('Riga').isEnabled(),true);
+    await cmd('Testo').tap();
+    assert.equal((await cmd('Mista').boundingBox()).width,width);
+    assert.equal(await p.locator('.il-originale').isVisible(),true);
+    assert.equal(await cmd('Zona').isEnabled(),true);
+    assert.equal(await cmd('Riga').isEnabled(),true);
+    const frasi = basso.getByRole('button',{name:'Frasi',exact:true});
+    const widthFrasi = (await frasi.boundingBox()).width;
+    await frasi.tap();
+    assert.equal((await cmd('Parola').boundingBox()).width,widthFrasi);
+    assert.equal(await cmd('Parola').getAttribute('aria-pressed'),'true');
+    await cmd('Parola').tap();
+    assert.equal(await frasi.getAttribute('aria-pressed'),'false');
+    await cmd('Riga').tap();
+    await cmd('Mista').tap();
+    assert.equal(await cmd('Riga').getAttribute('aria-pressed'),'false');
+    assert.equal(await cmd('Riga').isDisabled(),true);
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Tocco sul foglio, parola in evidenza nelle due viste, pausa, ripresa e ripetizione', conChrome, async t => {
     const p = await leggi(t);
     await tocca(p, .21, .18);
     assert.deepEqual(await voce(p), ['Il vento trasporta i semi leggeri.']);
     await p.evaluate(() => provaFoglio.ultima.onboundary({charIndex: 3, name:'word'}));
-    await pulsante(p, 'Affiancata').tap();
+    await vista(p,'Mista');
     assert.equal(await p.locator('.il-testo [aria-current=true]').innerText(), 'vento');
     const posizione = await p.locator('.il-foto .il-evidenza').boundingBox();
     const pagina = await p.locator('.il-foto img').boundingBox();
@@ -100,7 +133,7 @@ test('Tocco sul foglio, parola in evidenza nelle due viste, pausa, ripresa e rip
     assert.equal((await voce(p)).at(-1), 'vento trasporta i semi leggeri.');
     await pulsante(p, 'Ripeti frase').tap();
     assert.equal((await voce(p)).at(-1), 'Il vento trasporta i semi leggeri.');
-    await pulsante(p, 'Lettura').tap();
+    await vista(p,'Testo');
     await p.locator('.il-testo').getByText('Conta', {exact:true}).tap();
     assert.equal((await voce(p)).at(-1), '6. Conta i frutti sul ramo.');
     assert.deepEqual(p.errori, []);
@@ -155,8 +188,8 @@ test('Una parola con pressione lunga o con tocco semplice. Scorrere non avvia la
     await p.waitForTimeout(570);
     await p.mouse.up();
     assert.deepEqual(await voce(p), ['vento']);
-    await pulsante(p, 'Lettura').tap();
-    await pulsante(p, 'Parola').tap();
+    await vista(p,'Testo');
+    await pulsante(p, 'Frasi').tap();
     await p.locator('.il-parola').getByText('trasporta', {exact:true}).tap();
     assert.deepEqual(await voce(p), ['vento','trasporta']);
     await pulsante(p, 'Parola').tap();
@@ -192,7 +225,7 @@ test('La riga segue la voce e le preferenze di carattere, spaziatura, zoom e con
     const p = await leggi(t, {scelte:['Più pagine'],width:820,height:1180});
     const foto = p.locator('.il-foto img');
     const w = (await foto.boundingBox()).width;
-    await pulsante(p, 'Affiancata').tap();
+    await vista(p,'Mista');
     await pulsante(p, 'Aspetto').tap();
     await p.getByRole('combobox', {name:'Carattere del testo', exact:true}).selectOption('atkinson');
     await p.getByRole('combobox', {name:'Dimensione del testo', exact:true}).selectOption('32');
@@ -222,7 +255,7 @@ test('La riga segue la voce e le preferenze di carattere, spaziatura, zoom e con
 
 test('Un dubbio mostra il ritaglio originale accanto al testo e permette di ritrovarlo sul foglio', conChrome, async t => {
     const p = await leggi(t, {caso:'dubbio'});
-    await pulsante(p, 'Lettura').tap();
+    await vista(p,'Testo');
     await pulsante(p, 'Da controllare · 1').tap();
     const confronto = p.locator('.il-confronto');
     assert.ok(await confronto.locator('img').isVisible());

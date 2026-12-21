@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia } = require('../tools/inquadra/banco.cjs');
+const { avvia, vista } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 const pulsante = (p, name) => p.getByRole('button',{name,exact:true}).last();
 const premi = (p, name) => pulsante(p,name).tap();
@@ -34,7 +34,7 @@ async function salva(p,nome) {
 
 test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapertura e la correzione OCR', conChrome, async t => {
     const p = await lettura(t,{width:820,height:1180});
-    await premi(p,'Affiancata');
+    await vista(p,'Mista');
     await premi(p,'Evidenzia');
     await nuovaArea(p,'Economia','Verde');
     const b = await p.locator('.il-foto img').boundingBox();
@@ -78,7 +78,7 @@ test('La parola senza area si assegna nell’elenco e dal secondo foglio si può
     const p = await lettura(t,{scelte:['Più pagine']});
     for (const i of [1,2]) {
         if (i === 2) await premi(p,'Pagina successiva');
-        await premi(p,'Lettura');
+        await vista(p,'Testo');
         await premi(p,'Evidenzia');
         await tocca(p,'vento');
         await premi(p,'Aggiungi parola');
@@ -94,7 +94,7 @@ test('La parola senza area si assegna nell’elenco e dal secondo foglio si può
     await premi(p,'Mostra vento a pagina 1');
     await p.locator('.il-foto img').waitFor();
     await p.locator('.il-box .mn-briciole').getByText('Pagina 1').waitFor();
-    await premi(p,'Affiancata');
+    await vista(p,'Mista');
     assert.equal(await p.locator('.il-parola[aria-current]').innerText(),'vento');
     assert.deepEqual(p.errori,[]);
 });
@@ -111,7 +111,7 @@ test('Né verifica né interruttore spento permettono di prendere appunti', conC
 
 test('Un’attivazione senza coordinate raccoglie la parola puntata o quella scelta con le frecce', conChrome,async t=>{
     const p=await lettura(t);
-    await premi(p,'Lettura');
+    await vista(p,'Testo');
     await premi(p,'Evidenzia');
     const v=p.locator('.il-parola').getByText('vento',{exact:true}).first();
     await v.evaluate(n=>n.click());
@@ -137,7 +137,7 @@ test('Un’attivazione senza coordinate raccoglie la parola puntata o quella sce
 test('Una parola molto lunga resta leggibile nella conferma e nel ripristino prima della mappa', conChrome, async t=>{
     const p=await lettura(t,{width:768,height:1024});
     const nome='DOCUMENTO'.repeat(13);
-    await premi(p,'Lettura');
+    await vista(p,'Testo');
     await premi(p,'Evidenzia');
     await tocca(p,'vento');
     await campo(p,'Parola chiave').fill(nome);
