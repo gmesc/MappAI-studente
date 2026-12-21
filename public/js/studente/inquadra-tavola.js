@@ -155,7 +155,9 @@
         function ridimensiona() {
             if (!dati || !tavola.clientWidth) return;
             const fit = Math.min(1,tavola.clientWidth/dati.larghezza,tavola.clientHeight/dati.altezza);
-            scala = Math.max(.82,fit);
+            // All'80% le etichette dei nodi restano sopra i 15 px.
+            // Per le mappe più estese il resto si raggiunge scorrendo.
+            scala = Math.max(.8,fit);
             piano.style.transform = 'scale('+scala+')';
             piano.style.setProperty('--il-tocco', Math.ceil(44/scala)+'px');
             lineeTra();

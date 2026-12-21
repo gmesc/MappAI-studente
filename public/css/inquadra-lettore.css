@@ -3,6 +3,7 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
 /* Foto, testo e tavola sono le superfici bianche dentro la console. */
 html.studente.manifesto .mm-box--console.il-lettura .mm-console__area {
   --mnc-area-pad-x: 0px;
+  --mnc-max: 100%;
   background: transparent;
   padding: 0;
 }

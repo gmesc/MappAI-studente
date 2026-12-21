@@ -463,7 +463,7 @@ test('Una sola riga sotto la mappa, comandi del nodo a sinistra e condivisione a
     assert.deepEqual(p.errori,[]);
 });
 
-test('Cinque parole affiancate entrano su iPad Pro verticale e si possono scorrere con la colonna aperta',conChrome,async t=>{
+test('Cinque parole su iPad Pro entrano in orizzontale e scorrono solo in verticale con la colonna aperta',conChrome,async t=>{
     const p = await lettura(t,{width:1024,height:1366});
     await vista(p,'Testo');
     await avanza(p,'Leggi');
@@ -481,8 +481,17 @@ test('Cinque parole affiancate entrano su iPad Pro verticale e si possono scorre
     await premi(p,'Centra');
     assert.equal(await eccedenza(),0);
     await maniglia.tap();
-    await premi(p,'Centra');
-    assert.ok(await eccedenza()>0);
+    for (const [width,height] of [[1366,1024],[1024,1366]]) {
+        await p.setViewportSize({width,height});
+        await premi(p,'Centra');
+        if (width>height) assert.equal(await eccedenza(),0);
+        else assert.ok(await eccedenza()>0);
+        const misure = await tavola.locator('button').evaluateAll(tasti=>tasti.map(b=>{
+            const r = b.getBoundingClientRect();
+            return Math.min(r.width,r.height);
+        }));
+        assert.ok(misure.every(m=>m>=43.99),JSON.stringify(misure));
+    }
     // Partire dal primo nodo e scorrere a sinistra sullo sfondo libero.
     const primo = nodo(p,'vento');
     await primo.tap();

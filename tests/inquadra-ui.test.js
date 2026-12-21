@@ -169,7 +169,9 @@ test('Foto e testo arrivano al grigio senza bordo, anche in Mista ed Evidenzia',
     async function verifica(n) {
         const misure = await pannelli.evaluate(el=>{
             const rett = el.getBoundingClientRect();
-            const grigio = getComputedStyle(el.closest('.mm-body')).backgroundColor;
+            const corpo = el.closest('.mm-body');
+            const grigio = getComputedStyle(corpo).backgroundColor;
+            const box = corpo.getBoundingClientRect();
             function sfondo(x,y) {
                 let nodo = document.elementFromPoint(x,y);
                 while (nodo && getComputedStyle(nodo).backgroundColor==='rgba(0, 0, 0, 0)') nodo=nodo.parentElement;
@@ -183,12 +185,13 @@ test('Foto e testo arrivano al grigio senza bordo, anche in Mista ed Evidenzia',
                 const a=aree[0].getBoundingClientRect(), b=aree[1].getBoundingClientRect();
                 colori.push(sfondo((a.right+b.left)/2,(a.bottom+b.top)/2));
             }
-            return {grigio,bordi,colori};
+            return {grigio,bordi,colori,lato:box.right-rett.right,base:box.bottom-rett.bottom};
         });
         assert.deepEqual(misure.bordi,Array(n).fill('0px'));
         assert.ok(misure.colori.every(c=>c===misure.grigio),JSON.stringify(misure));
+        assert.ok(Math.abs(misure.lato-misure.base)<1,JSON.stringify(misure));
     }
-    for (const [width,height] of [[1180,820],[820,1180]]) {
+    for (const [width,height] of [[1366,1024],[1180,820],[820,1180]]) {
         await p.setViewportSize({width,height});
         for (const nome of ['Foto','Testo','Mista']) {
             await vista(p,nome);
