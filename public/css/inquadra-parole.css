@@ -61,6 +61,8 @@
 .il-finestra .il-tinta input { width: 20px; height: 20px; accent-color: var(--rs-hover); }
 .il-finestra .il-esito { color: #8a3309; margin: 6px 0; font-size: 16px; }
 .il-finestra .il-raccolta { display: grid; gap: 12px; min-width: 0; }
+.il-finestra :is(.il-assistente,.il-raccolta) { grid-template-columns: minmax(0, 1fr); }
+.il-finestra .il-assistente, .il-finestra .il-raccolta > .il-btn { overflow-wrap: anywhere; }
 .il-finestra .il-filtri, .il-finestra .il-termine-testa { flex-wrap: wrap; }
 .il-finestra .il-filtri { gap: 12px; padding: 4px; }
 .il-finestra .il-coppia { gap: 2px; max-width: 100%; }

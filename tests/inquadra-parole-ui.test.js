@@ -133,3 +133,34 @@ test('Un’attivazione senza coordinate raccoglie la parola puntata o quella sce
     assert.equal(await p.locator('.il-nodo-parola').count(),1);
     assert.deepEqual(p.errori,[]);
 });
+
+test('Una parola molto lunga resta leggibile nella conferma e nel ripristino prima della mappa', conChrome, async t=>{
+    const p=await lettura(t,{width:768,height:1024});
+    const nome='DOCUMENTO'.repeat(13);
+    await premi(p,'Lettura');
+    await premi(p,'Evidenzia');
+    await tocca(p,'vento');
+    await campo(p,'Parola chiave').fill(nome);
+    await premi(p,'Aggiungi parola');
+    await premi(p,'Fine');
+    await premi(p,'Parole · 1');
+    await premi(p,'Rinomina '+nome);
+    await premi(p,'Togli parola');
+    const senzaTagli = async () => {
+        const finestra = p.locator('.il-finestra .mm-body').last();
+        assert.equal(await finestra.evaluate(b=>b.scrollWidth<=b.clientWidth+1),true);
+    };
+    await campo(p,'Scrivi la parola esatta').waitFor();
+    await senzaTagli();
+    await campo(p,'Scrivi la parola esatta').fill(nome);
+    await premi(p,'Togli');
+    await pulsante(p,'Ripristina '+nome).waitFor();
+    await senzaTagli();
+    await p.keyboard.press('Escape');
+    await premi(p,'Parole · 0');
+    await premi(p,'Ripristina '+nome);
+    assert.equal(await p.locator('.il-termine').count(),1);
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('.il-tratto').count(),1);
+    assert.deepEqual(p.errori,[]);
+});

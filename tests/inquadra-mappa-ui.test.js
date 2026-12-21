@@ -326,3 +326,40 @@ test('Correggere una selezione richiede il nome esatto. Ripristina recupera paro
     assert.equal(await p.locator('.il-tratto').count(),2);
     assert.deepEqual(p.errori,[]);
 });
+
+test('Annulla da tastiera durante la scrittura lascia da salvare il nuovo stato della mappa', conChrome,async t=>{
+    const p=await prepara(t);
+    await disegna(p,true);
+    await salva(p,'In viaggio');
+    await nodo(p,'semi').tap();
+    await premi(p,'Descrivi');
+    await campo(p,'Descrizione').fill('Non ancora salvata');
+    await premi(p,'Conferma');
+    // Ritarda solo la notifica di completamento, dopo la scrittura reale in IndexedDB.
+    await p.evaluate(()=>{
+        const proto=Object.getOwnPropertyDescriptor(IDBTransaction.prototype,'oncomplete');
+        Object.defineProperty(IDBTransaction.prototype,'oncomplete',{
+            ...proto, set(fn) {
+                if (!this.objectStoreNames.contains('fogli') || this.mode!=='readwrite') return proto.set.call(this,fn);
+                Object.defineProperty(IDBTransaction.prototype,'oncomplete',proto);
+                proto.set.call(this,e=>{window.scritturaFinita=()=>fn(e);});
+            }
+        });
+    });
+    await premi(p,'Salva');
+    await p.waitForFunction(()=>!!window.scritturaFinita);
+    await pulsante(p,'Annulla ultima modifica').press('Enter');
+    await p.evaluate(()=>scritturaFinita());
+    await p.locator('.il-contenuto[aria-busy=true]').waitFor({state:'detached'});
+    assert.equal(await p.locator('.il-salvata').count(),0);
+    await premi(p,'Salva');
+    await p.locator('.il-salvata').waitFor();
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('In viaggio').tap();
+    await premi(p,'Mappa');
+    await nodo(p,'semi').tap();
+    await premi(p,'Descrivi');
+    assert.equal(await campo(p,'Descrizione').inputValue(),'');
+    assert.deepEqual(p.errori,[]);
+});
