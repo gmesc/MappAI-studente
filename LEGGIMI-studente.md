@@ -45,6 +45,8 @@ Se hai evidenziato per sbaglio, in **Parole** tocca la matita accanto alla voce 
 7. Trascina **Livelli** per vedere meno rami. I concetti senza livello restano visibili. Se scegli nella colonna una parola nascosta, si riaprono i livelli. Sotto la mappa trovi **Aree**, **Parole**, **Rivedi** ed **Esporta**.
 8. Tocca **Salva** per conservare il lavoro insieme alla lettura. Quando vedi **Salvata**, la copia in Biblioteca è aggiornata. Passare da una vista all'altra non salva le modifiche. Tocca **Mappa** in alto per tornare a **Leggi**. Funziona anche prima di confermare il concetto centrale. In quel caso ritrovi il nome in bozza al giro successivo. Confermalo con **Avanti** prima di salvare.
 
+Per scegliere come riconoscere le aree sui nodi, apri la **Cabina** di Leggi o di Biblioteca e cerca **Nodi della mappa**. All'inizio è attivo **Solo colore**. Puoi scegliere **Solo simboli** o **Colore e simboli**. L'iPad ricorda la scelta per tutte le letture. Gli evidenziatori e la colonna delle parole restano uguali.
+
 Per dettare tocca il microfono del campo. Al primo uso l'iPad può chiedere il permesso per il microfono e il riconoscimento vocale. Puoi rifiutare e continuare con la tastiera. MappAI avvia la dettatura solo se è disponibile sul dispositivo. Quando leggi **Parla ora**, detta e tocca **Fine**. Controlla prima di confermare. Con **Annulla dettatura** torna il testo precedente.
 
 ## Dare la mappa al docente

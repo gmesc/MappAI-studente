@@ -371,6 +371,51 @@ test('L’interruzione della dettatura scarta solo il provvisorio. La chiusura s
     assert.deepEqual(p.errori,[]);
 });
 
+test('La Cabina cambia i segni delle aree solo sui nodi e ricorda la scelta alla riapertura',conChrome,async t=>{
+    const p = await prepara(t,{width:820,height:1180});
+    await disegna(p,true);
+    const area = nodo(p,'Trasporto'), parola = nodo(p,'vento');
+    const chip = pulsante(p,'Modifica vento');
+    const selettore = p.getByRole('combobox',{name:'Nodi della mappa',exact:true});
+    const sfondo = b => b.evaluate(n=>getComputedStyle(n).backgroundColor);
+    const bordo = b => b.evaluate(n=>getComputedStyle(n).borderTopColor);
+    const verde = await sfondo(chip);
+    const simbolo = b => b.locator('svg.lucide-circle').isVisible();
+    async function aspetto(colore,segno) {
+        assert.equal((await sfondo(area))===verde,colore);
+        assert.equal((await bordo(parola))===verde,colore);
+        assert.equal(await simbolo(area),segno);
+        assert.equal(await simbolo(parola),segno);
+        assert.equal(await sfondo(chip),verde);
+        assert.ok(await simbolo(chip));
+        await verificaNodoCollegato(p,'Trasporto','Trasporto · Livello 1');
+    }
+    await aspetto(true,false);
+    await parola.tap();
+    await premi(p,'Descrivi');
+    await campo(p,'Descrizione').fill('Sposta i semi.');
+    await premi(p,'Conferma');
+    await salva(p,'Il trasporto');
+    for (const [scelta,colore,segno] of [
+        ['Colore e simboli',true,true], ['Solo colore',true,false], ['Solo simboli',false,true]
+    ]) {
+        await premi(p,'Apri la Cabina di Biblioteca');
+        await selettore.selectOption({label:scelta});
+        await premi(p,'Fatto');
+        await aspetto(colore,segno);
+        assert.ok(await parola.locator('.lucide-notebook-text').isVisible());
+        assert.equal(await parola.getAttribute('aria-pressed'),'true');
+        assert.ok(await p.getByText('Salvata',{exact:true}).isVisible());
+    }
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('Il trasporto',{exact:true}).tap();
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
+    await aspetto(false,true);
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrova anche un nodo nascosto',conChrome,async t=>{
     const p = await prepara(t);
     await disegna(p,true);
@@ -479,6 +524,13 @@ test('Una mappa breve entra in orizzontale e la rotazione conserva in vista la p
 test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con più aree',conChrome,async t=>{
     const p = await avvia(t,{lingua:'en',width:768,height:1024});
     await scegli(p,'Read');
+    await premi(p,'Open Read settings');
+    const nodi = p.getByRole('combobox',{name:'Map nodes',exact:true});
+    assert.deepEqual(await nodi.getByRole('option').allTextContents(),['Color only','Symbols only','Color and symbols']);
+    assert.equal(await nodi.locator('option:checked').innerText(),'Color only');
+    await nodi.press('s');
+    assert.equal(await nodi.locator('option:checked').innerText(),'Symbols only');
+    await premi(p,'Done');
     await premi(p,'Take a photo');
     await premi(p,'Photo');
     await avanza(p,'Read');
@@ -498,6 +550,8 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     assert.deepEqual(await indice.getByRole('button').allInnerTexts(),['vento','p.1','','semi','p.1','']);
     assert.equal(await indice.getByRole('group').count(),2);
     assert.equal(await p.getByRole('slider',{name:'Levels'}).isDisabled(),true);
+    assert.ok(await nodo(p,'vento').locator('svg.lucide-circle').isVisible());
+    assert.ok(await nodo(p,'semi').locator('svg.lucide-triangle').isVisible());
     const comandi = p.getByRole('group',{name:'Map view',exact:true});
     assert.deepEqual(await comandi.getByRole('button').allInnerTexts(),['','']);
     await pulsante(p,'Arrange').press('Enter');

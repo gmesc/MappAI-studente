@@ -249,7 +249,6 @@
                 b.style.setProperty('--evidenziatore',colore.hex);
                 const titolo = el('strong','',n.label);
                 const info = el('span','il-livello');
-                if (n.area) info.append(icona(colore.icona));
                 const lv = n.id===M.RADICE ? t('Centro','Center') :
                     n.level===null && conLegame.has(n.id) ? t('Senza livello','No level') :
                     n.level===null ? (n.tipo==='area' ? t('Area','Area') : t('Libera','Unlinked')) :
@@ -259,6 +258,13 @@
                 b.title = n.label;
                 b.setAttribute('aria-label',[n.label, K.tema(p,n.area)?.nome !== n.label && K.tema(p,n.area)?.nome, lv].filter(Boolean).join(' · '));
                 b.append(titolo);
+                if (n.area) {
+                    const simbolo = icona(colore.icona);
+                    simbolo.classList.add('il-simbolo-nodo');
+                    // Quando è l'unico segno lo si può nascondere senza lasciare una riga vuota.
+                    if (info.hasChildNodes()) info.prepend(simbolo);
+                    else b.append(simbolo);
+                }
                 if (info.hasChildNodes()) b.append(info);
                 posiziona(b,n.x,n.y);
                 b.addEventListener('pointerdown',e => avvia(e,n,b));

@@ -140,6 +140,13 @@
 .il-laboratorio .il-livello svg { width: 15px; height: 15px; }
 .il-laboratorio .il-nodo-area { background: var(--evidenziatore); border: 2px solid transparent; }
 .il-laboratorio .il-nodo-centro { background: var(--rs-hover); color: #fff; border: 0; border-radius: 28px; }
+.il-laboratorio .il-nodo .il-simbolo-nodo { width: 18px; height: 18px; flex: none; }
+[data-nodi="colore"] .il-laboratorio .il-simbolo-nodo { display: none; }
+[data-nodi="simboli"] .il-laboratorio .il-nodo {
+  background: #fff;
+  color: #202835;
+  border: 2px solid #c0cbd7;
+}
 .il-laboratorio .il-nodo[aria-pressed=true] { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #4338ca; }
 .il-laboratorio .il-nodo.il-volante { opacity: .65; z-index: 1; }
 .il-laboratorio .il-nodo.il-destinazione { outline: 5px solid #312e81; outline-offset: 4px; }

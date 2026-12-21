@@ -12,6 +12,7 @@
             dimensione: formati.includes(scelte.dimensione) ? scelte.dimensione : 24,
             font: font.some(f => f.id === scelte.font) ? scelte.font : '',
             zoom: zoom.includes(scelte.zoom) ? scelte.zoom : 1,
+            nodi: ['simboli','entrambi'].includes(scelte.nodi) ? scelte.nodi : 'colore',
             ampio: scelte.ampio === true, contrasto: scelte.contrasto === true
         };
     }
@@ -34,7 +35,12 @@
                 opzione(t('Spaziatura ampia','Wide spacing'), stile.ampio, aggiorna('ampio')),
                 scelta(t('Zoom della foto','Photo zoom'), livelli.map(n => [String(n), Math.round(n * 100) + '%']),
                     scala, aggiorna('zoom', Number)),
-                opzione(t('Contrasto della foto','Photo contrast'), stile.contrasto, aggiorna('contrasto'))
+                opzione(t('Contrasto della foto','Photo contrast'), stile.contrasto, aggiorna('contrasto')),
+                scelta(t('Nodi della mappa','Map nodes'), [
+                    ['colore',t('Solo colore','Color only')],
+                    ['simboli',t('Solo simboli','Symbols only')],
+                    ['entrambi',t('Colore e simboli','Color and symbols')]
+                ], stile.nodi, aggiorna('nodi'))
             );
             return window.MappAIModal.open({
                 titolo, icona:'sliders-horizontal', taglia:'m',
@@ -45,7 +51,7 @@
         }
         return {stile, apri};
     }
-    function monta({ elementi, preferenzeLettura, brano, foto, azioni, indizio, pagina, ferma, riposiziona, raggiungi }) {
+    function monta({ elementi, preferenzeLettura, contenuto, brano, foto, azioni, indizio, pagina, ferma, riposiziona, raggiungi }) {
         const { el, t, bottone, icona } = elementi;
         const {stile} = preferenzeLettura;
         let scala = stile.zoom, attiva = false, cui, prossimo;
@@ -79,6 +85,7 @@
         osserva.observe(foto);
         function dimensiona() { foto.style.setProperty('--il-scala-foto', String(scala)); }
         function applica() {
+            contenuto.dataset.nodi = stile.nodi;
             brano.style.fontFamily = window.MappAIFont?.stack(stile.font) || 'inherit';
             brano.style.fontSize = stile.dimensione + 'px';
             brano.classList.toggle('il-ampio', stile.ampio);
