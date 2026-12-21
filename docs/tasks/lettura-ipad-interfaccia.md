@@ -38,6 +38,8 @@ Parole apre il pannello Parole chiave, più largo del 30% in orizzontale entro i
 
 Per la testata prevalgono queste indicazioni. Un solo comando a larghezza fissa indica la vista attuale e scorre in ordine Leggi, Evidenzia, Mappa, Leggi. Sostituisce anche l'ingresso separato Mappa e il ritorno Foglio. Il chevron precede la Cabina. Dove manca la colonna il pulsante resta in posizione, disattivato e senza icona. Nella Cabina del documento aperto si trovano Rifai foto e Aggiungi pagina, insieme ai comandi di aspetto. Togliere dai tre stati le istruzioni iniziali indicate in chat e recuperare il loro spazio. Mantenere i messaggi di errore e i controlli legati a una selezione, il ritorno alle fonti e lo stato della lettura.
 
+Ulteriore correzione chiesta da Giacomo sulla stessa interfaccia in Codex. Nelle tre viste del documento i comandi inferiori vanno dopo il riquadro grigio della console. La barra di Mappa conserva i due gruppi e il controllo dei livelli rimane sulla mappa. In Leggi ed Evidenzia le aree di scorrimento della foto e del testo confinano direttamente con il grigio senza bordi. Verificare lo scorrimento di mappe che entrano nello spazio disponibile e di quelle più larghe. Togliere l'avviso visivo permanente «Salvata» conservando lo stato accessibile previsto dall'ADR 0044, il comando Salva in presenza di modifiche e gli errori. Restano invariati i momenti della scrittura.
+
 ## 5. Vincoli
 
 GUIDA §3. Riusare i componenti grafici locali e coordinare la testata con ADMIN restyle. Conservare modalità verifica temporanea, separazione dal Vault e controlli da tastiera. Nessun cambiamento a Docente o formato di esportazione.
@@ -51,9 +53,10 @@ Comandi reali del lettore e dei menu nel banco iPad. Studia, Leggi e Biblioteca,
 - [x] Interfaccia del lettore e Parole verificata in verticale e orizzontale — In `4ddffee` i toggle e i comandi in basso. In `85c44b2` Cabina della sezione, comandi in testata, Evidenzia e pinch. In `63342db` menu delle aree e larghezza orizzontale. Verificati tocco, tastiera e focus, colori, bersagli da almeno 44 px e viste Chrome a 820 × 1180 e 1180 × 820. Gesto a due dita verificato con eventi tattili nel browser.
 - [x] Salvataggio e navigazione verificati anche se il disco rifiuta la scrittura — `758016d` salva prima del cambio di sezione e lascia la pagina aperta se l'archivio non accetta la scrittura. Riaperti prima scansione, pagina aggiunta e mappa con descrizione. Verifica resta temporanea. Suite Studente 257/257 con Chrome, 179 copie condivise identiche e perimetro controllato con Git.
 - [x] Correzioni del 21 dicembre in anteprima iPad — `417c0e1` allinea i riquadri da 44 px nelle tre sezioni e sposta le azioni sulla pagina nella Cabina. `2132003` conserva il punto di ascolto, lascia libero il passaggio Leggi → Evidenzia → Mappa → Leggi fin dal primo giro e rimuove Foglio e le tre istruzioni. Verificati con titolo lungo i margini effettivi di 10 px da 564 a 1366 px. `ffe765b` mantiene visibile anche una selezione sul bordo inferiore della foto al 125%. Banco locale con Chrome e fogli sintetici, 273 prove passate su 273, comprese le fonti dopo la riapertura, il ritorno da Mappa, l'arresto della dettatura e l'esportazione. `npm run verifica` conta 179 copie condivise identiche. Verificato il ciclo nell'anteprima iPad Pro di Codex.
+- [x] Barra esterna e contenuto senza cornice — `beeaa46`, `e155efa` e `b138780`. In entrambi gli orientamenti su iPad Pro simulato con iPadOS 26.5 e WKWebView, verificati Foto, Testo, Mista ed Evidenzia, gli otto comandi della mappa con bersagli da almeno 44 px e la riapertura della mappa dopo averla riordinata. Controllati Salva, uscita dalle briciole ed errore di scrittura. Su cinque parole affiancate si scorre solo in verticale con la colonna aperta. Superate 281 prove su 281 con Chrome e controllate 179 copie condivise identiche.
 - [ ] Collaudo sul dispositivo con Giacomo — aspetta Giacomo.
 
-> Contabilità chiusa da «contabile» il 21/12/2026: 3 con prova · 1 aspettano Giacomo · 0 non verificabili.
+> Contabilità chiusa da «contabile» il 21/12/2026: 4 con prova · 1 aspettano Giacomo · 0 non verificabili.
 
 ## 8. Condizioni di stop
 
