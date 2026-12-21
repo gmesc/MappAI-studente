@@ -1,0 +1,4 @@
+# La cartella ios del plugin contiene i sorgenti. Solo il progetto Capacitor è generato.
+!ios/
+.swiftpm/
+.build/
