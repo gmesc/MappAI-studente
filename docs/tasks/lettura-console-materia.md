@@ -1,10 +1,10 @@
 # Studente · La console di Leggi e Biblioteca
 
-Stato — proposto il 21 dicembre 2026 dopo il collaudo di 1.1 (8). Base `fdc37f1`. Percorsi nel Reader.
+Stato — approvato da Giacomo in chat il 21 dicembre 2026 dopo la prova di 1.1 (8). Prima la console con ADR 0045, poi la mappa. Base `fdc37f1`. Percorsi nel Reader.
 
 ## 1. Obiettivo unico
 
-Dare a Leggi e Biblioteca la stessa cornice di Studia e una sidebar adatta alla fase di lavoro. Usare il filtro Materia di Biblioteca secondo la proposta ADR 0045.
+Dare a Leggi e Biblioteca la stessa cornice di Studia e una sidebar adatta alla fase di lavoro. Usare il filtro Materia di Biblioteca secondo l’ADR 0045.
 
 ## 2. File consentiti
 

@@ -1,6 +1,6 @@
 # Studente · Parole e livelli nella mappa
 
-Stato — proposto il 21 dicembre 2026 dopo il collaudo di 1.1 (8). Base `fdc37f1`. Percorsi nel Reader.
+Stato — approvato da Giacomo in chat il 21 dicembre 2026 dopo la prova di 1.1 (8). Prima la console con ADR 0045, poi la mappa. Base `fdc37f1`. Percorsi nel Reader.
 
 ## 1. Obiettivo unico
 
@@ -31,7 +31,7 @@ Modificare la mappa della lettura dalla stessa console, mantenendo il legame tra
 
 Mappa usa la colonna con le parole raggruppate per area, senza titoletti o citazioni. Ogni voce ha testo, pagina in forma p.N e simbolo su fondo colorato a destra. Il simbolo apre Modifica con parola, scelta o creazione dell'area. Conservare tutte le fonti, la selezione del nodo, l'assistente iniziale e i collegamenti.
 
-Dentro la mappa un solo gruppo per Centra, Vista e parole dei legami come in Studia, Riordina alternato dall'alto e da sinistra e cursore dei livelli. Niente più o meno. I concetti liberi restano raggiungibili. Sotto la mappa Aree, Parole, Rivedi, Esporta. Conservare ritorno al foglio e Annulla.
+Dentro la mappa, secondo la precisazione di Giacomo, un solo gruppo con Centra, Riordina alternato dall’alto e da sinistra e il cursore dei livelli. Niente più o meno. I concetti liberi restano raggiungibili. Sotto la mappa Aree, Parole, Rivedi, Esporta. Conservare ritorno al foglio e Annulla.
 
 ## 5. Vincoli
 
