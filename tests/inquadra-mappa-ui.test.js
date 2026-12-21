@@ -419,15 +419,18 @@ test('La Cabina cambia i segni delle aree solo sui nodi e ricorda la scelta alla
     assert.deepEqual(p.errori,[]);
 });
 
-test('Una sola riga sotto la mappa, comandi del nodo a sinistra e condivisione a destra',conChrome,async t=>{
+test('Una sola riga sotto la mappa con la vista centrata fra le azioni del nodo e della mappa',conChrome,async t=>{
     const p = await prepara(t);
     await disegna(p,true);
     const barra = p.locator('.il-barra-mappa');
-    const comandi = barra.getByRole('button');
+    const comandi = barra.locator('.il-pannello-nodo, .il-azioni-mappa').getByRole('button');
+    const chip = barra.getByRole('group',{name:'Vista mappa'});
+    assert.ok(await chip.isVisible());
+    assert.doesNotMatch(await chip.innerText(),/Livelli/);
     const foto = () => p.locator('.il-quadro-mappa').boundingBox();
     const altezza = (await foto()).height;
     await nodo(p,'vento').tap();
-    assert.deepEqual(await comandi.allInnerTexts(),['Descrivi','Collega','Sposta','Fonte','Aree','Parole','Rivedi · 3','']);
+    assert.deepEqual(await comandi.allInnerTexts(),['Descrivi','Collega','Fonte','Sposta','Aree','Parole','Rivedi · 3','']);
     assert.doesNotMatch(await barra.innerText(),/vento/);
     assert.equal(await pulsante(p,'Deseleziona').count(),0);
     assert.equal((await foto()).height,altezza);
@@ -441,6 +444,11 @@ test('Una sola riga sotto la mappa, comandi del nodo a sinistra e condivisione a
         assert.equal(await barra.evaluate(n=>n.scrollWidth-n.clientWidth),0);
         const pos = await comandi.evaluateAll(el=>el.map(b=>b.getBoundingClientRect().toJSON()));
         assert.equal(pos.length,8);
+        const centro = await chip.boundingBox();
+        assert.ok(Math.abs(centro.x+centro.width/2-width/2)<1,JSON.stringify({width,centro}));
+        assert.ok(pos[3].right<=centro.x && centro.x+centro.width<=pos[4].left,JSON.stringify({width,centro,pos}));
+        assert.ok(Math.abs(centro.y+centro.height/2-pos[0].top-pos[0].height/2)<1);
+        assert.ok(await chip.locator('button,input').evaluateAll(bs=>bs.every(b=>b.offsetWidth>=44 && b.offsetHeight>=44)));
         assert.equal(await comandi.evaluateAll(bs=>bs.filter(b=>
             !b.querySelector('svg')?.getBoundingClientRect().width && !(b.querySelector('span')?.offsetWidth>1)).length),0);
         assert.ok(pos.every(b=>Math.abs(b.top-pos[0].top)<1 && b.width>=44 && b.height>=44),String(width));
@@ -460,6 +468,41 @@ test('Una sola riga sotto la mappa, comandi del nodo a sinistra e condivisione a
     assert.equal(await pulsante(p,'Fonte').count(),0);
     await nodo(p,'Trasporto').tap();
     assert.equal(await comandi.count(),4);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Spegnere le etichette conserva tratti, parole, selezione e stato di salvataggio',conChrome,async t=>{
+    const p=await prepara(t);
+    await disegna(p,true);
+    await trascina(p,'vento','Trasporto');
+    await campo(p,'Parole del collegamento').fill('avviene con il');
+    await premi(p,'Collega');
+    await salva(p,'Ventoso');
+    const etichette = pulsante(p,'Parole dei legami');
+    assert.ok(await etichette.isVisible());
+    assert.equal(await etichette.getAttribute('aria-pressed'),'true');
+    const tratti = ()=>p.locator('.il-linee > path').evaluateAll(linee=>linee.map(l=>l.getAttribute('d')));
+    const prima = await tratti();
+    assert.equal(prima.length,2);
+    await nodo(p,'semi').tap();
+    await etichette.tap();
+    assert.equal(await etichette.getAttribute('aria-pressed'),'false');
+    assert.equal(await p.getByRole('button',{name:/^Collegamento /}).count(),0);
+    assert.equal(await p.locator('.il-arco:visible').count(),0);
+    assert.equal(await nodo(p,'semi').getAttribute('aria-pressed'),'true');
+    assert.deepEqual(await tratti(),prima);
+    await p.getByRole('slider',{name:'Livelli'}).press('ArrowLeft');
+    assert.equal(await p.locator('.il-arco:visible').count(),0);
+    await p.getByRole('slider',{name:'Livelli'}).press('End');
+    await avanza(p,'Mappa');
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
+    assert.equal(await p.locator('.il-arco:visible').count(),0);
+    await etichette.press('Enter');
+    assert.equal(await p.locator('.il-arco:visible').count(),2);
+    assert.equal(await pulsante(p,'Salva').count(),0);
+    await p.locator('.il-arco').getByText('avviene con il').tap();
+    assert.equal(await campo(p,'Parole del collegamento').inputValue(),'avviene con il');
     assert.deepEqual(p.errori,[]);
 });
 
@@ -510,20 +553,23 @@ test('Cinque parole su iPad Pro entrano in orizzontale e scorrono solo in vertic
     assert.deepEqual(p.errori,[]);
 });
 
-test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrova anche un nodo nascosto',conChrome,async t=>{
+test('I comandi della vista restano sotto la mappa. La colonna ritrova anche un nodo nascosto',conChrome,async t=>{
     const p = await prepara(t);
     await disegna(p,true);
     const zona = p.getByRole('region',{name:'Mappa dei concetti'});
-    const vista = zona.getByRole('group',{name:'Vista mappa'});
+    const vista = p.getByRole('group',{name:'Vista mappa'});
+    assert.equal(await zona.getByRole('group',{name:'Vista mappa'}).count(),0);
     const livelli = vista.getByRole('slider',{name:'Livelli'});
     const centra = vista.getByRole('button',{name:'Centra',exact:true});
     const riordina = vista.getByRole('button',{name:'Riordina',exact:true});
-    assert.deepEqual(await vista.getByRole('button').allInnerTexts(),['','']);
+    assert.deepEqual(await vista.getByRole('button').allInnerTexts(),['','','']);
+    const etichette = vista.getByRole('button',{name:'Parole dei legami',exact:true});
+    assert.ok(await etichette.locator('.lucide-tag').isVisible());
     assert.equal(await livelli.getAttribute('max'),'1');
     assert.equal(await livelli.inputValue(),'1');
     assert.equal(await p.getByRole('button',{name:/^(Riduci|Ingrandisci|Vista iniziale)$/}).count(),0);
     const sotto = p.locator('.il-barra-mappa');
-    assert.deepEqual(await sotto.getByRole('button').allInnerTexts(),['Aree','Parole','Rivedi · 3','']);
+    assert.deepEqual(await sotto.getByRole('group',{name:'Azioni della mappa'}).getByRole('button').allInnerTexts(),['Aree','Parole','Rivedi · 3','']);
     assert.ok(await sotto.getByRole('button',{name:'Esporta'}).locator('.lucide-share').isVisible());
     for (const [width,height] of [[1180,820],[820,1180],[768,1024]]) {
         await p.setViewportSize({width,height});
@@ -532,8 +578,8 @@ test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrov
         await centra.tap();
         const area = await zona.boundingBox(), gruppo = await vista.boundingBox();
         assert.ok(area.height > 300);
-        assert.ok(gruppo.x>=area.x && gruppo.x+gruppo.width<=area.x+area.width);
-        assert.ok(gruppo.y>=area.y && gruppo.y+gruppo.height<=area.y+area.height);
+        assert.ok(Math.abs(gruppo.x+gruppo.width/2-width/2)<1);
+        assert.ok(gruppo.y>area.y+area.height);
         assert.ok((await sotto.boundingBox()).y>=area.y+area.height-1);
         for (const el of await vista.locator('input,button').all()) {
             const r = await el.boundingBox();
@@ -650,7 +696,8 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     assert.ok(await nodo(p,'vento').locator('svg.lucide-circle').isVisible());
     assert.ok(await nodo(p,'semi').locator('svg.lucide-triangle').isVisible());
     const comandi = p.getByRole('group',{name:'Map view',exact:true});
-    assert.deepEqual(await comandi.getByRole('button').allInnerTexts(),['','']);
+    assert.deepEqual(await comandi.getByRole('button').allInnerTexts(),['','','']);
+    assert.ok(await pulsante(p,'Linking words').isVisible());
     await pulsante(p,'Arrange').press('Enter');
     assert.ok(await pulsante(p,'Arrange').locator('svg.lucide-arrow-down').isVisible());
     await pulsante(p,'Center').press('Enter');

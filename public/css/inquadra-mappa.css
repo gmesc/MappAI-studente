@@ -32,17 +32,33 @@
   min-height: 0;
   position: relative;
 }
-.il-laboratorio .il-vista-mappa, .il-assistente .il-filtri {
+.il-assistente .il-filtri {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
 }
-.il-piede :is(.il-barra-mappa,.il-pannello-nodo,.il-azioni-mappa) {
+.il-piede :is(.il-pannello-nodo,.il-azioni-mappa) {
   display: flex; align-items: center; gap: 8px; flex: none;
 }
 .il-piede .il-barra-mappa {
-  overflow-x: auto; overscroll-behavior-x: contain;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: 8px;
+}
+.il-piede .il-pannello-nodo { grid-column: 1; justify-self: start; }
+.il-piede .il-azioni-mappa { grid-column: 3; justify-self: end; }
+.il-piede .il-vista-mappa {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 344px;
+  border-radius: 26px;
+  border: 1px solid var(--rs-bordo);
+  background: var(--rs-pieno);
+  padding: 4px;
+  box-shadow: 0 2px 6px #27354b12;
 }
 .il-piede .il-barra-mappa .il-btn:focus-visible { outline-offset: -3px; }
-.il-piede .il-azioni-mappa { margin-inline-start: auto; }
 .il-piede .il-barra-mappa .il-btn {
   min-width: 44px; min-height: 46px; padding-inline: 10px; white-space: nowrap;
 }
@@ -71,33 +87,17 @@
   background-size: 22px 22px;
   border-radius: var(--rs-scheda);
 }
-.il-laboratorio .il-vista-mappa {
-  align-self: center;
-  flex: none;
-  margin: 6px auto;
-  padding: 5px;
-  border-radius: 24px;
-  border: 1px solid var(--rs-bordo);
-  background: var(--rs-pieno);
-  box-shadow: 0 2px 8px #27354b14;
-  max-width: calc(100% - 8px);
-  justify-content: center;
+.il-piede .il-vista-mappa .il-btn[aria-label] {
+  width: 44px; height: 46px; padding: 0; border-radius: 18px;
 }
-.il-laboratorio .il-vista-mappa .il-btn {
-  width: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-radius: 18px;
+.il-piede .il-livelli {
+  display: flex; align-items: center; flex: 1; min-width: 0; gap: 6px; padding-inline: 4px 8px; font-size: 16px;
 }
-.il-laboratorio .il-livelli {
-  display: flex; align-items: center; gap: 8px; padding-inline: 6px 10px; font-size: 16px;
+.il-piede .il-livelli input {
+  height: 44px; width: 100%; min-width: 44px; margin: 0; cursor: pointer; accent-color: var(--rs-hover);
 }
-.il-laboratorio .il-livelli input {
-  height: 44px; width: clamp(90px,18cqi,160px); margin: 0; cursor: pointer; accent-color: var(--rs-hover);
-}
-.il-laboratorio .il-livelli input:disabled { cursor: default; }
-.il-laboratorio .il-livelli span { min-width: 3ch; text-align: center; font-variant-numeric: tabular-nums; }
+.il-piede .il-livelli input:disabled { cursor: default; }
+.il-piede .il-livelli span { text-align: center; font-variant-numeric: tabular-nums; }
 .il-laboratorio .il-tavola {
   display: flex;
   flex: 1;
@@ -158,6 +158,8 @@
 .il-laboratorio .il-nodo[aria-pressed=true] { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #4338ca; }
 .il-laboratorio .il-nodo.il-volante { opacity: .65; z-index: 1; }
 .il-laboratorio .il-nodo.il-destinazione { outline: 5px solid #312e81; outline-offset: 4px; }
+/* Conservare l'ingombro delle etichette evita che cambino percorso le frecce. */
+.il-laboratorio.il-senza-etichette .il-arco { visibility: hidden; }
 .il-laboratorio .il-arco {
   display: flex; align-items: center; justify-content: center; gap: 5px;
   width: max-content; min-width: max(52px,var(--il-tocco)); min-height: max(48px,var(--il-tocco)); max-width: 182px;
@@ -169,7 +171,7 @@
 .il-laboratorio .il-arco span { overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .il-laboratorio .il-arco.il-trasversale { background: #f1edff; border-style: dashed; color: #403195; }
 .il-laboratorio .il-indicazione {
-  background: #232d40; color: white; position: absolute; bottom: 80px;
+  background: #232d40; color: white; position: absolute; bottom: 16px;
   border-radius: var(--rs-raggio); left: 50%; transform: translateX(-50%);
   padding: 10px 20px; margin: 0; max-width: 90%; line-height: 1.4; width: max-content;
   pointer-events: none;
@@ -204,28 +206,40 @@
 .il-finestra .il-rivedi h3 { font-size: 20px; font-weight: 600; margin: 8px 0 0; }
 .il-finestra .il-rivedi .il-btn { text-align: start; justify-content: start; overflow-wrap: anywhere; }
 .il-finestra .il-scelta-legame select { max-width: 60%; }
-@container (max-width: 725px) {
+@container (max-width: 1050px) {
   .il-piede :is(.il-barra-mappa,.il-pannello-nodo,.il-azioni-mappa) { gap: 4px; }
   .il-piede .il-barra-mappa .il-btn { font-size: 16px; padding-inline: 6px; }
+  .il-piede .il-vista-mappa { width: 288px; }
+}
+@container (max-width: 900px) {
+  .il-piede .il-pannello-nodo .il-azione-barra svg { display: block; }
+  .il-piede .il-pannello-nodo .il-azione-barra span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+}
+@container (max-width: 800px) {
+  .il-piede .il-azioni-mappa .il-azione-barra svg { display: block; }
+  .il-piede .il-azioni-mappa .il-azione-barra span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .il-piede .il-vista-mappa { width: clamp(182px, calc(100cqi - 388px), 270px); gap: 2px; }
+}
+@container (max-width: 640px) {
+  .il-piede .il-livelli span { display: none; }
+  .il-piede .il-livelli { padding: 0; }
+  .il-piede :is(.il-barra-mappa,.il-pannello-nodo,.il-azioni-mappa) { gap: 0; }
+  .il-piede .il-vista-mappa { padding: 2px; gap: 0; }
 }
 @container (max-width: 600px) {
-  .il-laboratorio .il-vista-mappa { gap: 5px; }
   .il-laboratorio .il-btn { padding-inline: 9px; font-size: 16px; }
   .il-laboratorio .il-centro-mappa .il-btn.il-primario { min-width: 0; }
-  .il-laboratorio .il-livelli { padding-inline: 3px 5px; gap: 6px; }
 }
-@container (max-width: 540px) {
-  .il-pannello-nodo .il-azione-barra svg { display: block; }
-  .il-pannello-nodo .il-azione-barra span {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
-  }
+@container (max-width: 760px) {
+  .il-piede .il-pannello-nodo:has(:nth-child(5)) { flex-wrap: wrap; justify-self: stretch; }
 }
-@container (max-width: 454px) {
-  .il-pannello-nodo:not(:empty) + .il-azioni-mappa .il-azione-barra svg { display: block; }
-  .il-pannello-nodo:not(:empty) + .il-azioni-mappa .il-azione-barra span {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
-  }
-}
-@container (max-width: 419px) {
-  .il-laboratorio .il-livelli input { width: 74px; }
+@container (max-width: 535px) {
+  .il-piede .il-barra-mappa { grid-template-columns: 1fr 1fr; row-gap: 4px; }
+  .il-piede .il-vista-mappa { grid-area: 1 / 1 / 2 / -1; justify-self: center; width: min(100%,288px); }
+  .il-piede .il-azioni-mappa { grid-column: 2; }
+  .il-piede :is(.il-pannello-nodo,.il-azioni-mappa) { grid-row: 2; flex-wrap: wrap; }
 }

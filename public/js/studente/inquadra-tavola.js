@@ -50,7 +50,7 @@
         return {...b,x:Math.max(b.w/2+8,x),y:sy};
     }
 
-    function crea({elementi,progetto,cambia,scegli,aggancia,modifica,anteprima}) {
+    function crea({elementi,progetto,cambia,etichette,scegli,aggancia,modifica,anteprima}) {
         const {el,t,icona,bottone} = elementi;
         const quadro = el('div','il-quadro-mappa');
         quadro.setAttribute('role','region');
@@ -79,9 +79,9 @@
         cursore.setAttribute('aria-label',t('Livelli','Levels'));
         const numero = el('span');
         numero.setAttribute('aria-hidden','true');
-        livelli.append(t('Livelli','Levels'),cursore,numero);
-        vista.append(centra,riordina,livelli);
-        quadro.append(tavola,vista);
+        livelli.append(cursore,numero);
+        vista.append(centra,riordina,etichette,livelli);
+        quadro.append(tavola);
         // Il cursore non modifica il progetto né la cronologia.
         let limite = Infinity;
         cursore.addEventListener('input',()=>{
@@ -288,7 +288,7 @@
             if (prima) ricentra();
             else ridimensiona();
         }
-        return {quadro, disegna, seleziona, trova, nodo:id=>perId.get(id), chiudi:()=>osserva.disconnect()};
+        return {quadro, vista, disegna, seleziona, trova, nodo:id=>perId.get(id), chiudi:()=>osserva.disconnect()};
     }
     window.MappAIInquadraTavola = {crea, arco, spazio};
 })();

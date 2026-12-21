@@ -13,6 +13,12 @@
             raccolta.dipingi();
             disegna();
         });
+        const etichette = comando(t('Parole dei legami','Linking words'),'tag',()=>{
+            const visibili = etichette.getAttribute('aria-pressed') !== 'true';
+            etichette.setAttribute('aria-pressed',String(visibili));
+            editor.classList.toggle('il-senza-etichette',!visibili);
+        });
+        etichette.setAttribute('aria-pressed','true');
         function sospendi() { centro?.sospendi(); }
         const indice = window.MappAIInquadraIndice.crea({elementi,progetto,cambia,aree,seleziona,raggiungi,sospendi});
         function comando(nome, simbolo, azione) {
@@ -65,6 +71,7 @@
             avvisa('');
             aperta = true;
             editor = el('section','il-laboratorio');
+            editor.classList.toggle('il-senza-etichette',etichette.getAttribute('aria-pressed')==='false');
             contenuto.classList.add('il-in-mappa');
             contenuto.append(editor);
             testata();
@@ -122,11 +129,10 @@
             pannello = el('div','il-pannello-nodo');
             pannello.setAttribute('role','group');
             pannello.setAttribute('aria-label',t('Azioni del nodo','Node actions'));
-            barra.append(pannello,generali);
             indicazione = el('p','il-indicazione');
             indicazione.setAttribute('role','status');
             tavola = window.MappAIInquadraTavola.crea({
-                elementi,progetto,cambia,scegli:seleziona,modifica:legami.modifica,
+                elementi,progetto,cambia,etichette,scegli:seleziona,modifica:legami.modifica,
                 aggancia(n, vicino) {
                     const l = progetto().mappa.legami.find(l=>l.target===n.id && l.source===vicino.id);
                     if (l) return legami.modifica(l);
@@ -140,6 +146,7 @@
                         vicino.label + ' → ' + n.label + lv;
                 }
             });
+            barra.append(pannello,tavola.vista,generali);
             editor.append(tavola.quadro,indicazione);
             indicazione.hidden = true;
             disegna();
@@ -248,12 +255,13 @@
             const descrivi = azioneBarra(t('Descrivi','Describe'),'notebook-pen',()=>legami.descrivi(id));
             const collega = azioneBarra(t('Collega','Link'),'link',()=>legami.collega(id),'il-primario');
             collega.disabled = progetto().aree.length + progetto().voci.length === 0;
-            pannello.replaceChildren(descrivi,collega,azioneBarra(t('Sposta','Move'),'move',()=>sposta(id)));
+            pannello.replaceChildren(descrivi,collega);
             if (n.tipo==='parola') pannello.append(azioneBarra(t('Fonte','Source'),'book-open',()=>{
                 const v = progetto().voci.find(v=>v.id===id);
                 const fonte = v.fonti[0];
                 raggiungi(fonte);
             }));
+            pannello.append(azioneBarra(t('Sposta','Move'),'move',()=>sposta(id)));
             window.safeCreateIcons?.();
         }
         function sposta(id) {
