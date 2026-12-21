@@ -1,0 +1,157 @@
+/* Proposta visiva MappAI: pagina guidata dagli screenshot.
+   Si appoggia ai token di mappai-pagine.css (.mp-*, .mappai-skin); qui solo le aggiunte (.pv-*). */
+
+/* Titolo di sezione + una riga: il testo è poco, le immagini portano il discorso. */
+.pv-lead{font-size:17px;max-width:640px;margin:0 0 30px;color:var(--mp-muted);line-height:1.7}
+
+/* Percorso Crea / Elabora / Insegna: tre schede con lo screenshot in testa. */
+.pv-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pv-step{display:flex;flex-direction:column;background:var(--mp-card);border-radius:var(--mp-radius);overflow:hidden;min-width:0}
+.pv-step figure{margin:0;background:#fff;border-bottom:1px solid var(--mp-border)}
+.pv-step img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:left top}
+.pv-step-body{padding:22px 24px 26px}
+.pv-step-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.pv-step-tag b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mp-accent);color:#404040;font-size:11px}
+.pv-step:nth-child(2) .pv-step-tag b{background:#ac72fe}
+.pv-step:nth-child(3) .pv-step-tag b{background:#404040;color:#fff}
+.pv-step h3{font-size:22px;letter-spacing:-.04em;margin:0 0 8px}
+.pv-step p{font-size:14px;color:var(--mp-muted);line-height:1.65;margin:0}
+
+/* Griglie di screenshot con didascalia numerata. */
+.pv-shots{display:grid;gap:14px;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));margin-top:14px;align-items:start}
+.pv-shots.pv-first{margin-top:0}
+.pv-shot{margin:0;min-width:0;background:var(--mp-card);border-radius:var(--mp-radius);padding:10px}
+.pv-shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--mp-border);background:#fff}
+.pv-shot figcaption{display:flex;gap:10px;align-items:flex-start;padding:12px 6px 4px;font-size:13px;line-height:1.55;color:var(--mp-ink)}
+.pv-n{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mp-accent);color:#404040;font-size:11px;font-weight:700;font-style:normal}
+.pv-shot figcaption small{display:block;font-size:11px;color:var(--mp-muted)}
+.pv-wide{--cols:1}
+.pv-bento{display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:14px;align-items:start}
+.pv-bento>.pv-shot:nth-child(1){grid-column:span 3}
+.pv-bento>.pv-shot:nth-child(2){grid-column:span 3}
+.pv-bento>.pv-shot:nth-child(3){grid-column:span 6}
+
+/* Pillole: i dettagli che prima erano frasi. */
+.pv-chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.pv-chips li{padding:8px 13px;border-radius:999px;background:var(--mp-card);font-size:12px;font-weight:700;line-height:1.3}
+.pv-chips li.pv-g{background:var(--mp-accent);color:#404040}
+.pv-chips li.pv-v{background:#ac72fe;color:#292929}
+.mp-review .pv-chips li{background:#4c4c4c;color:#fff}
+.mp-review .pv-chips li.pv-g{background:var(--mp-accent);color:#404040}
+
+/* Slideshow accanto al testo breve: lo schermo prende più spazio del solito. */
+.pv-split{display:grid;grid-template-columns:1.55fr 1fr;gap:34px;align-items:center;margin-top:30px}
+.pv-split.pv-rev{grid-template-columns:1fr 1.55fr}
+.pv-split .mp-slideshow,.pv-split .pv-shot{min-width:0}
+.pv-split h3{font-size:22px;letter-spacing:-.04em;line-height:1.35;margin:0 0 12px}
+.pv-split p{font-size:14px;color:var(--mp-muted);line-height:1.7}
+
+/* Tre carte UDL, una riga ciascuna. */
+.pv-udl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.pv-udl article{padding:20px 22px;background:var(--mp-card);border-radius:var(--mp-radius);display:grid;grid-template-columns:44px 1fr;gap:0 16px;align-items:center}
+.pv-udl .mp-icon{margin:0;grid-row:span 2}
+.pv-udl h3{font-size:16px;margin:0 0 3px;letter-spacing:-.03em}
+.pv-udl p{font-size:12px;margin:0;color:var(--mp-muted);line-height:1.5}
+
+/* Le quattro mosse dell'AI. */
+.pv-moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px;counter-reset:mossa}
+.pv-moves article{padding:22px;background:var(--mp-card);border-radius:var(--mp-radius);counter-increment:mossa}
+.pv-moves article::before{content:counter(mossa);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mp-accent);color:#404040;font-size:12px;font-weight:700;margin-bottom:16px}
+.pv-moves h3{font-size:15px;margin:0 0 8px;letter-spacing:-.03em}
+.pv-moves p{font-size:12px;color:var(--mp-muted);line-height:1.6;margin:0}
+
+/* Nelle sezioni con più immagini il testo corre meno largo. */
+.pv-tight .mp-section-head{margin-bottom:14px}
+
+@media(max-width:1000px){
+  .pv-flow,.pv-udl{grid-template-columns:1fr}
+  .pv-split,.pv-split.pv-rev{grid-template-columns:1fr;gap:24px}
+  .pv-moves{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pv-bento{grid-template-columns:1fr}
+  .pv-bento>.pv-shot:nth-child(n){grid-column:auto}
+}
+@media(max-width:650px){
+  .pv-shots{grid-template-columns:1fr!important}
+  .pv-moves{grid-template-columns:1fr}
+  .pv-lead{font-size:15px}
+  .pv-step-body{padding:18px 18px 22px}
+}
+
+/* Slideshow: stessa proporzione per tutte le immagini, così l'altezza non salta e i comandi restano vicini. */
+.mp-slideshow .mp-slide img{width:100%;aspect-ratio:var(--ratio,3/2);object-fit:contain;background:#fff}
+.pv-shot a{display:block}
+/* Nella sezione scura il testo dei riquadri a scomparsa resta leggibile. */
+.mp-review .mp-details{color:#fff;border-color:#737373}
+.mp-review .mp-details a{color:#fff}
+
+/* Navigazione a puntini: un pallino verde per sezione, come i numeratori dei capitoli.
+   Al passaggio (o con la tastiera) il pallino si ingrandisce, mostra il numero e compare il titolo. */
+.pv-dots{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:0}
+.pv-dots a{position:relative;display:flex;align-items:center;height:28px;text-decoration:none;color:#404040}
+.pv-dots .s{flex:0 0 30px;display:grid;place-items:center}
+.pv-dots .c{display:grid;place-items:center;width:11px;height:11px;border-radius:50%;background:var(--man-verde,#41e6aa);font-size:11px;font-weight:700;line-height:1;color:transparent;transition:width .16s,height .16s,color .12s,background .16s}
+.pv-dots a[aria-current=true] .c{width:15px;height:15px;background:#26c78c}
+.pv-dots a:hover,.pv-dots a:focus-visible{z-index:2;outline:0}
+.pv-dots a:hover .c,.pv-dots a:focus-visible .c{width:30px;height:30px;color:#404040;background:var(--man-verde,#41e6aa);box-shadow:0 3px 12px rgba(64,64,64,.22)}
+.pv-dots a:focus-visible .c{box-shadow:0 0 0 3px #8100f4}
+.pv-dots .t{position:absolute;left:34px;top:50%;transform:translate(-4px,-50%);opacity:0;pointer-events:none;white-space:nowrap;background:#fff;color:#404040;font-size:12px;font-weight:700;padding:7px 13px;border-radius:999px;box-shadow:0 4px 18px rgba(64,64,64,.2);transition:opacity .16s,transform .16s}
+.pv-dots a:hover .t,.pv-dots a:focus-visible .t{opacity:1;transform:translate(0,-50%)}
+@media(max-width:900px),print{.pv-dots{display:none}}
+@media(prefers-reduced-motion:reduce){.pv-dots .c,.pv-dots .t{transition:none}}
+
+/* Avviso «beta»: ben visibile ma senza allarme (testo deciso da Giacomo, 13/10). */
+.pv-beta{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:start;margin:26px 0 0;padding:16px 18px;max-width:640px;background:var(--mp-card,#f1f4f8);border-radius:12px;border-left:4px solid var(--man-viola,#ac72fe)}
+.pv-beta-tag{display:inline-block;margin-top:3px;padding:4px 10px;border-radius:999px;background:var(--man-viola,#ac72fe);color:#292929;font-family:var(--at-mono,inherit);font-size:12px;font-weight:700;letter-spacing:.14em;line-height:1.2}
+.mappai-skin .mp-page .pv-beta p{margin:0;font-size:15.5px;line-height:1.55;color:var(--mp-ink)}
+.mp-download .pv-beta{margin:0 0 20px;max-width:none;background:#fff}
+@media(max-width:650px){.pv-beta{grid-template-columns:1fr;gap:8px;padding:14px 16px}.pv-beta-tag{justify-self:start}}
+
+/* Sezione 1: le tre schede mostrano la finestra intera, tutte con la cornice A (1470/956). */
+.pv-step img{aspect-ratio:1470/956}
+
+/* Sezione 2 (CREA): un blocco per ogni Output, con che cosa nasce e per che allenamento. */
+.pv-split.pv-intro{grid-template-columns:1.25fr 1fr}
+.pv-split.pv-d{grid-template-columns:1fr minmax(0,452px)}
+.pv-small{font-size:14px;color:var(--mp-muted);margin-top:14px}
+.pv-out{margin-top:52px;padding-top:32px;border-top:1px solid var(--mp-border)}
+.pv-out-head{display:flex;gap:16px;align-items:center;margin-bottom:24px}
+.pv-out-n{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--man-verde,#41e6aa);color:#404040;font-family:var(--at-mono,inherit);font-size:14px;font-weight:700}
+.pv-out:nth-of-type(2) .pv-out-n{background:var(--man-viola,#ac72fe)}
+.pv-out:nth-of-type(3) .pv-out-n{background:#404040;color:#fff}
+.pv-out-head h3{margin:0;font-size:32px;line-height:1.1}
+.mappai-skin .mp-page .pv-out-sub{margin:3px 0 0;color:var(--mp-muted);font-size:15.5px}
+.pv-out-body{display:grid;grid-template-columns:1.3fr 1fr;gap:36px;align-items:start}
+.pv-out-body .pv-shot{margin:0}
+.mappai-skin .mp-page .pv-out-what{margin:0 0 20px;font-size:19px;font-weight:350;line-height:1.5;color:var(--mp-ink)}
+.pv-facts{margin:0}
+.pv-facts dt{margin-top:14px;padding-top:14px;border-top:1px solid var(--mp-border);font-family:var(--at-mono,inherit);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mp-muted)}
+.pv-facts dt:first-child{margin-top:0;border-top:0;padding-top:0}
+.pv-facts dd{margin:6px 0 0;font-size:15.5px;line-height:1.55}
+.pv-todo-fig{padding:10px}
+.pv-todo{aspect-ratio:1470/956;display:grid;place-content:center;gap:10px;padding:28px;border:2px dashed var(--man-viola,#ac72fe);border-radius:10px;text-align:center;background:#fff}
+.pv-todo span{font-family:var(--at-mono,inherit);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8100f4}
+.mappai-skin .mp-page .pv-todo p{margin:0;font-size:15px;line-height:1.5;color:var(--mp-muted)}
+@media(max-width:1000px){
+  .pv-out-body,.pv-split.pv-intro,.pv-split.pv-d{grid-template-columns:1fr}
+  .pv-out-head h3{font-size:26px}
+}
+.mappai-skin .pv-split p.pv-lead{font-size:21px;font-weight:350;line-height:1.5;margin:0 0 18px}
+
+/* Blocchi Output senza screenshot (finché non ci sono le foto dal main): solo testo, in una colonna. */
+.pv-out-body.pv-solo{grid-template-columns:1fr}
+.pv-out-body.pv-solo .pv-out-text{max-width:820px}
+
+/* Pagina privacy: testo di un documento, in colonna di lettura. */
+.mp-hero.pv-doc{padding:48px 0 40px}
+.mappai-skin .mp-hero.pv-doc h1{font-size:clamp(38px,4.6vw,64px)}
+.mp-hero.pv-doc .mp-hero-copy{max-width:640px}
+.pv-brief{max-width:760px;margin:28px 0 0;padding:18px 22px;background:var(--mp-card,#f1f4f8);border-radius:12px;border-left:4px solid var(--man-verde,#41e6aa)}
+.pv-brief strong{display:block;margin-bottom:6px;font-size:18px}
+.mappai-skin .mp-page .pv-brief p{margin:0;font-size:17px;line-height:1.6;color:var(--mp-ink)}
+.pv-list{list-style:none;margin:0;padding:0;max-width:760px}
+.pv-list li{position:relative;padding:12px 0 12px 36px;border-top:1px solid var(--mp-border);font-size:17px;line-height:1.55}
+.pv-list li:last-child{border-bottom:1px solid var(--mp-border)}
+.pv-list li::before{content:"✓";position:absolute;left:0;top:13px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--man-verde,#41e6aa);color:#404040;font-size:13px;font-weight:700}
+.pv-duo-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:900px}
+.mp-prose a{color:inherit}
+@media(max-width:1000px){.pv-duo-cards{grid-template-columns:1fr}}
