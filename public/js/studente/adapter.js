@@ -269,7 +269,19 @@
             }
             return leggiTesto(folderPath + '/links.json');
         }).then(function (lk) {
-            if (lk) { try { map.links = JSON.parse(lk).map(function (l) { return { source: l.source, target: l.target, rel: l.rel || 'include', isCross: !!l.isCross }; }); } catch (e) { } }
+            if (lk) {
+                try {
+                    map.links = JSON.parse(lk).map(function (l) {
+                        var vuoto = l.relNone === true && l.rel === '';
+                        var arco = { source:l.source, target:l.target, rel:vuoto ? '' : l.rel || 'include', isCross:!!l.isCross };
+                        if (vuoto) arco.relNone = true;
+                        if (l.id != null) arco.id = l.id;
+                        if (l.bidirectional != null) arco.bidirectional = !!l.bidirectional;
+                        if (typeof l.explanation === 'string' && l.explanation.trim()) arco.explanation = l.explanation;
+                        return arco;
+                    });
+                } catch (e) { /* una vecchia cartella può avere links.json vuoto */ }
+            }
             return walkMd(folderPath + '/Nodi');
         }).then(function (mds) {
             return Promise.all(mds.map(leggiTesto)).then(function (testi) {

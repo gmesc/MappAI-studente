@@ -96,7 +96,9 @@
                 raccolta.dipingi();
                 disegna();
             });
-            barra.append(foglio,macro,parole,rivedi,annulla);
+            const copia = bottone(t('Esporta','Export'),()=>esporta(copia));
+            copia.prepend(icona('folder-output'));
+            barra.append(foglio,macro,parole,rivedi,copia,annulla);
             const scala = el('div','il-zoom-mappa');
             scala.append(comando(t('Riduci','Zoom out'),'minus',()=>tavola.zoom(-.15)),
                 comando(t('Vista iniziale','Initial view'),'scan',()=>tavola.zoom(0)),
@@ -125,6 +127,33 @@
             indicazione.hidden = true;
             disegna();
             foglio.focus({preventScroll:true});
+        }
+        async function esporta(comando) {
+            const p = progetto(), v = M.rivedi(p);
+            const corpo = el('div','il-assistente');
+            corpo.append(el('strong','',p.mappa.centro),
+                el('p','',t('Concetti · ','Concepts · ') + (1+p.aree.length+p.voci.length) +
+                    t('     Legami · ','     Links · ') + p.mappa.legami.length),
+                el('p','',t('La copia contiene i concetti, le descrizioni e i collegamenti con le tue spiegazioni. Le foto, la pagina di testo e l’audio restano esclusi.',
+                    'The copy contains concepts, descriptions, links and your explanations. Photos, page text and audio are excluded.')));
+            const incompleti = new Set([...v.senzaParole,...v.senzaSpiegazione]).size;
+            if (v.libere.length || incompleti) corpo.append(el('p','il-aiuto',
+                t('Parole libere · ','Unlinked words · ') + v.libere.length +
+                t('     Legami da completare · ','     Incomplete links · ') + incompleti +
+                t('. Puoi tornare a Rivedi o esportare così.', '. You can go back to Review or export as is.')));
+            corpo.append(el('p','',t('Scegli una posizione in File. Il docente può aprire la cartella con «Importa dal Vault».',
+                'Choose a location in Files. Your teacher can open the folder with Import from Vault.')));
+            const r = await aree.finestra(t('Esporta la mappa','Export map'),'folder-output',corpo,
+                {conferma:t('Esporta cartella','Export folder')});
+            if (r?.azione !== 'ok' || !aperta) return;
+            comando.disabled = true;
+            try {
+                const fatto = await window.MappAIInquadraEsporta.esporta(window.MappAIStudenteFS.plugin('Inquadra'),p);
+                if (fatto && aperta) window.showToast?.(t('Cartella esportata','Folder exported'),'success');
+            } catch (_) {
+                if (aperta) avvisa(t('Non riesco a esportare la cartella. Riprova su iPad o salva la lettura in Biblioteca.',
+                    'Could not export the folder. Try again on iPad or save the reading to Library.'));
+            } finally { comando.disabled = false; }
         }
         function disegna(id) {
             if (!aperta) return;

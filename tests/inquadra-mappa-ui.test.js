@@ -245,3 +245,41 @@ test('Su iPad verticale restano toccabili anche le parole dei legami fra due nod
     assert.equal(await campo(p,'Parole del collegamento').inputValue(),'viaggiano con il');
     assert.deepEqual(p.errori,[]);
 });
+
+test('L’esportazione richiede conferma. Rileggendo la copia il Reader conserva parole, legami vuoti e spiegazioni', conChrome,async t=>{
+    const p = await prepara(t);
+    await disegna(p,true);
+    await nodo(p,'vento').tap();
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await campo(p,'Parole del collegamento').fill('avviene con il');
+    const spiegazione = '<b>Il vento</b> sposta i semi.';
+    await campo(p,'Spiegazione del legame').fill(spiegazione);
+    await premi(p,'Collega');
+    await premi(p,'Esporta');
+    await p.getByText(/foto.*audio/i).waitFor();
+    await premi(p,'Annulla');
+    assert.equal(await p.evaluate(()=>!!provaFoglio.cartella),false);
+    await p.evaluate(()=>{provaFoglio.caso='annullaCartella';});
+    await premi(p,'Esporta');
+    await premi(p,'Esporta cartella');
+    assert.equal(await p.evaluate(()=>!!provaFoglio.cartella),false);
+    await p.evaluate(()=>{provaFoglio.caso='';});
+    await premi(p,'Esporta');
+    await premi(p,'Esporta cartella');
+    const copia = await p.evaluate(async ()=>{
+        const dir='Documents/Prova';
+        for (const [rel,v] of Object.entries(provaFoglio.cartella)) {
+            await MappAIStudenteFS.scriviRicevuto(dir,rel,btoa(unescape(encodeURIComponent(v))));
+        }
+        return electronAPI.loadVault(dir);
+    });
+    assert.equal(copia.success,true);
+    assert.equal(copia.data.nodes.length,4);
+    assert.equal(copia.data.links[0].rel,'');
+    assert.equal(copia.data.links[0].relNone,true);
+    assert.equal(copia.data.links[1].explanation,spiegazione);
+    assert.equal(copia.data.links[1].rel,'avviene con il');
+    assert.deepEqual(p.esterne,[]);
+    assert.deepEqual(p.errori,[]);
+});

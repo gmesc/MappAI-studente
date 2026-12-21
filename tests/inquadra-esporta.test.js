@@ -1,0 +1,64 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const K = require('../public/js/studente/inquadra-parole-core.js');
+const M = require('../public/js/studente/inquadra-mappa-core.js');
+const E = require('../public/js/studente/inquadra-esporta.js');
+function esempio() {
+    let p = K.area(K.nuovo(),{nome:'Economia',colore:'verde'});
+    p = K.area(p,{nome:'Politica',colore:'giallo'});
+    for (const titolo of ['Tributi','Strade','Senato']) {
+        const fonte = {pagina:0,parti:[{blocco:0,da:0,a:7}],testo:'testo privato dell’OCR'};
+        p = K.aggiungi(p,{titolo,area:titolo==='Senato'?'a2':'a1',fonte});
+    }
+    p = M.rami(M.centro(p,'Roma «antica» e "nuova" · città'));
+    p = M.descrivi(p,'p3','Si pagano in denaro.\n\n## Fonti\n---\nUna nota dell’allievo.');
+    p = M.collega(p,{source:'a1',target:'p3',rel:'comprende',explanation:'Esempio\n<testo> & "virgolette"'});
+    p = M.collega(p,{source:'p3',target:'p4',isCross:true,rel:'finanziano',explanation:'Per costruirle servono risorse.'});
+    return p;
+}
+
+test('La cartella è una copia dei soli concetti, testi e legami, compresi i nodi senza gerarchia',()=>{
+    const p = esempio();
+    p.mappa.legami[2].appunto = 'campo privato';
+    p.mappa.foto = 'foto privata';
+    p.voci[0].audio = 'audio privato';
+    const file = E.cartella(p);
+    assert.deepEqual(Object.keys(file).sort(),['index.yaml','links.json',...['r0','a1','a2','p3','p4','p5'].map(id=>'Nodi/'+id+'.md')].sort());
+    assert.doesNotMatch(JSON.stringify(file),/privat|\.jpg|\.m4a|fonti":|pagina":|appunto|parti":/i);
+    const archi = JSON.parse(file['links.json']);
+    assert.equal(archi.length,4);
+    assert.deepEqual(archi[0],{id:'l1',source:'r0',target:'a1',rel:'',relNone:true,isCross:false});
+    assert.equal(archi[2].explanation,p.mappa.legami[2].explanation);
+    assert.equal(archi[3].isCross,true);
+    assert.ok(file['Nodi/p3.md'].includes(p.mappa.descrizioni.p3));
+    const meta = id=>JSON.parse(file['Nodi/'+id+'.md'].match(/^reviewMeta: (.*)$/m)[1]);
+    assert.deepEqual(meta('p3').fields,{group:1,level:2,parent:'a1'});
+    assert.equal(meta('p4').fields.level,null);
+    assert.equal(meta('p5').fields.level,null);
+    assert.equal(meta('p5').fields.parent,undefined);
+    assert.deepEqual(meta('p3').chunks,[]);
+    assert.match(file['index.yaml'],/#89edb7/);
+    assert.match(file['index.yaml'],/#ffe66b/);
+    assert.equal(JSON.parse(file['index.yaml'].match(/^rootNodeLabel: (.*)$/m)[1]),p.mappa.centro);
+    assert.throws(()=>E.cartella(K.nuovo()));
+});
+
+test('I titoli non diventano percorsi. La cartella viene letta una volta, solo dalla sessione attiva',async()=>{
+    const p=M.centro(esempio(),'../../Idea: #1');
+    let id;
+    const esito = await E.esporta({async esportaMappa(opzioni) {
+        assert.deepEqual(Object.keys(opzioni),['sessione']);
+        id = opzioni.sessione;
+        assert.equal(E.preleva('estraneo'),null);
+        assert.deepEqual(E.preleva(id),E.cartella(p));
+        assert.equal(E.preleva(id),null);
+        return {annullata:true};
+    }},p);
+    assert.equal(esito,false);
+    assert.equal(E.preleva(id),null);
+    await assert.rejects(()=>E.esporta(null,p),{code:'ASSENTE'});
+    await assert.rejects(()=>E.esporta({async esportaMappa({sessione}){ id=sessione; throw Error('errore'); }},p));
+    assert.equal(E.preleva(id),null);
+    p.voci[2].id='../falso';
+    assert.throws(()=>E.cartella(p));
+});

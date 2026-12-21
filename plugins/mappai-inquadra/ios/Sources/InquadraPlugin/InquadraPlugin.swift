@@ -9,6 +9,7 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "InquadraPlugin"
     public let jsName = "Inquadra"
     public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "esportaMappa", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "detta", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fineDettatura", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scatta", returnType: CAPPluginReturnPromise),
@@ -18,11 +19,32 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
     private var richiesta: CAPPluginCall?
     private weak var camera: ScattoController?
     private var microfono: Dettatura?
+    private var esportazione: Esportazione?
+
+    @objc func esportaMappa(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, self.paginaLocale, self.richiesta == nil,
+                  self.microfono == nil, self.esportazione == nil,
+                  let web = self.bridge?.webView, let host = self.bridge?.viewController,
+                  host.presentedViewController == nil,
+                  let id = call.getString("sessione"), !id.isEmpty, id.count < 80 else {
+                call.reject("Esportazione non disponibile", "OCCUPATA"); return
+            }
+            let e = Esportazione()
+            self.esportazione = e
+            e.completata = { [weak self] annullata, errore in
+                self?.esportazione = nil
+                if errore { call.reject("Cartella non disponibile", "CARTELLA") }
+                else { call.resolve(["annullata": annullata]) }
+            }
+            e.avvia(id: id, web: web, host: host)
+        }
+    }
 
     @objc func detta(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { call.reject("Dettatura interrotta", "INTERROTTA"); return }
-            guard self.paginaLocale, self.richiesta == nil, self.microfono == nil,
+            guard self.paginaLocale, self.richiesta == nil, self.microfono == nil, self.esportazione == nil,
                   self.bridge?.viewController?.presentedViewController == nil,
                   let id = call.getString("sessione"), !id.isEmpty, id.count < 80 else {
                 call.reject("Dettatura non disponibile", "OCCUPATA"); return
@@ -58,7 +80,9 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func scatta(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            guard self.richiesta == nil, self.microfono == nil else { call.reject("Fotocamera in uso", "OCCUPATA"); return }
+            guard self.richiesta == nil, self.microfono == nil, self.esportazione == nil else {
+                call.reject("Fotocamera in uso", "OCCUPATA"); return
+            }
             guard let id = call.getString("sessione"), !id.isEmpty, id.count <= 80,
                   self.paginaLocale, self.bridge?.viewController?.presentedViewController == nil else {
                 call.reject("Lettore non disponibile", "ASSENTE"); return

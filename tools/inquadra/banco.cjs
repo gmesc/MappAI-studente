@@ -38,6 +38,13 @@ function installa({ caso, nativa, spento, lingua }) {
     window.Capacitor = {
         isNativePlatform: () => true,
         Plugins: { Inquadra: {
+            async esportaMappa({sessione}) {
+                const file = window.MappAIInquadraEsporta.preleva(sessione);
+                if (!file) throw Error('Nessuna cartella');
+                if (prova.caso === 'annullaCartella') return {annullata:true};
+                prova.cartella = file;
+                return {annullata:false};
+            },
             async detta({sessione}) {
                 if (prova.caso === 'microfono') throw {code:'MICROFONO'};
                 let versione = 0;
