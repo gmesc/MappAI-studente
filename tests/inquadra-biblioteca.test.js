@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia, vista } = require('../tools/inquadra/banco.cjs');
+const { avvia, vista, azioneFoto } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 const pulsante = (p, name) => p.getByRole('button',{name, exact:true}).last();
 const premi = (p, name) => pulsante(p,name).tap();
@@ -82,7 +82,7 @@ test('La materia si può inserire, correggere e filtrare con le letture salvate 
     await dialogo.getByLabel('Materia',{exact:true}).fill('  Scienze   naturali ');
     await premi(p,'Salva sul dispositivo');
     await p.locator('.il-salvata').waitFor();
-    await premi(p,'Aggiungi pagina');
+    await azioneFoto(p,'Aggiungi pagina');
     await p.getByText('Pagina 2',{exact:true}).waitFor();
     await scegli(p,'Leggi');
     await premi(p,'Fotografa');
@@ -95,6 +95,7 @@ test('La materia si può inserire, correggere e filtrare con le letture salvate 
     await premi(p,'Modifica titolo e materia di I semi in viaggio');
     await dialogo.getByLabel('Materia',{exact:true}).fill('Geografia');
     await premi(p,'Salva modifiche');
+    await p.locator('.il-libro').getByText(/^Geografia ·/).waitFor();
     await materia.selectOption({label:'Scienze naturali'});
     assert.deepEqual(await visibili(),['Le piante']);
     assert.match(await p.locator('.il-libro:visible').innerText(),/2 pagine/);
@@ -118,7 +119,7 @@ test('La materia si può inserire, correggere e filtrare con le letture salvate 
     await p.locator('.il-libro').getByText('Le piante',{exact:true}).tap();
     await p.locator('.il-foto img').waitFor();
     assert.equal(await barra.count(),0);
-    assert.equal(await p.locator('.il-box .mm-console__man').isVisible(),false);
+    assert.ok(await p.locator('.il-box .mm-console__man').isDisabled());
     assert.deepEqual(p.errori,[]);
     assert.deepEqual(p.esterne,[]);
 });
@@ -186,7 +187,7 @@ test('La prima scansione si salva passando a Studia e si riapre dalla Biblioteca
 test('Il ritorno all’elenco della Biblioteca salva la pagina aggiunta sullo stesso documento', conChrome, async t => {
     const p = await crea(t);
     await salva(p, 'Scienze');
-    await premi(p,'Aggiungi pagina');
+    await azioneFoto(p,'Aggiungi pagina');
     await pulsante(p,'Salva').waitFor();
     assert.equal((await p.evaluate(() => MappAIInquadraArchivio.crea().lista()))[0].totale, 1);
     await scegli(p, 'Biblioteca');

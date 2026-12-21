@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia, vista } = require('../tools/inquadra/banco.cjs');
+const { avvia, vista, azioneFoto } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 const pulsante = (p, name) => p.getByRole('button',{name,exact:true}).last();
 const premi = (p, name) => pulsante(p,name).tap();
@@ -119,7 +119,7 @@ test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapert
     await premi(p,'Mostra Trasporto a pagina 1');
     await p.locator('.il-evidenza').waitFor();
     assert.equal(await tratti.count(),2);
-    await premi(p,'Rifai foto');
+    await azioneFoto(p,'Rifai foto');
     await p.getByText(/conservare la fonte/).waitFor();
     await premi(p,'Tieni questa pagina');
     assert.deepEqual(p.errori,[]);

@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia, vista } = require('../tools/inquadra/banco.cjs');
+const { avvia, vista, azioneFoto } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 
 const radice = p => p.locator('.mn-briciole__l--menu').last();
@@ -29,24 +29,29 @@ test('Leggi e Biblioteca usano la cornice di Studia, con colonna richiudibile in
     const p = await avvia(t);
     const attuale = p.locator('.mm-box').last();
     const misura = () => attuale.evaluate(box => {
-        const campi = ['.mm-head', '.mm-body', 'aside', 'main'];
+        const campi = ['.mm-head', '.mm-body', 'aside', 'main', '.mm-console__man', '.mm-head__ico', '.mn-briciole'];
         return campi.map(s => {
             const n = box.querySelector(s);
             if (!n) return null;
             const r = n.getBoundingClientRect();
-            return [Math.round(r.x),Math.round(r.y),Math.round(r.width),getComputedStyle(n).borderRadius];
+            return [Math.round(r.x),Math.round(r.y),s === '.mn-briciole' ? null : Math.round(r.width),getComputedStyle(n).borderRadius];
         });
     });
     for (const [width,height] of [[1180,820],[820,1180]]) {
         await p.setViewportSize({width,height});
         const studia = await misura();
+        assert.ok(studia[4][0]+44 <= studia[5][0] && studia[5][0]+44 <= studia[6][0]);
         for (const sezione of ['Leggi','Biblioteca']) {
             await scegli(p,sezione);
             assert.deepEqual(await misura(),studia);
             const barra = attuale.getByRole('complementary');
             const maniglia = attuale.getByRole('button',{name:'Mostra o nascondi la navigazione'});
             const b = await maniglia.boundingBox();
-            assert.ok(b.x < width/3 && b.y < 50 && b.width >= 44 && b.height >= 44);
+            assert.ok(b.y < 50 && b.width === 44 && b.height === 44);
+            assert.ok(await maniglia.locator('svg').isVisible());
+            await maniglia.focus();
+            await p.keyboard.press('Tab');
+            assert.ok(await attuale.locator('.il-cabina').evaluate(n => document.activeElement === n));
             assert.equal(await maniglia.getAttribute('aria-expanded'),'true');
             await maniglia.tap();
             await barra.waitFor({state:'hidden'});
@@ -135,7 +140,7 @@ test('In orizzontale e verticale la voce è in fondo a destra e le due azioni su
         assert.equal(foto.y, ascolta.y);
         assert.ok(Math.abs(barra.x + barra.width - ascolta.x - ascolta.width) < 1);
         for (const azione of ['Aggiungi pagina','Rifai foto']) {
-            assert.equal(await pulsante(p,azione).innerText(),azione);
+            assert.equal(await pulsante(p,azione).count(),0);
         }
     }
     await pulsante(p,'Evidenzia').tap();
@@ -144,6 +149,44 @@ test('In orizzontale e verticale la voce è in fondo a destra e le due azioni su
     assert.ok(await pulsante(p,'Nuova area').isVisible());
     await pulsante(p,'Lettura').tap();
     assert.ok(await pulsante(p,'Ascolta').isVisible());
+    assert.deepEqual(p.errori,[]);
+});
+
+test('La Cabina agisce sulla pagina aperta in Biblioteca e il chevron vuoto conserva la posizione', conChrome, async t => {
+    const p = await avvia(t);
+    await scegli(p,'Leggi');
+    const chevron = p.locator('.il-box .mm-console__man');
+    const cabina = p.locator('.il-box .il-cabina');
+    const posto = await chevron.boundingBox();
+    const cerchio = await cabina.boundingBox();
+    await pulsante(p,'Fotografa').tap();
+    assert.ok(await chevron.isDisabled());
+    assert.equal(await chevron.locator('svg').isVisible(),false);
+    assert.deepEqual(await chevron.boundingBox(),posto);
+    assert.deepEqual(await cabina.boundingBox(),cerchio);
+    assert.equal(await p.locator('.il-indizio').isVisible(),false);
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').waitFor();
+    assert.ok(await chevron.isEnabled());
+    await cabina.tap();
+    assert.equal(await pulsante(p,'Aggiungi pagina').count(),0);
+    assert.equal(await pulsante(p,'Rifai foto').count(),0);
+    await pulsante(p,'Fatto').tap();
+    await p.locator('.il-libro .il-titolo').tap();
+    await p.locator('.il-foto img').waitFor();
+    assert.deepEqual(await chevron.boundingBox(),posto);
+    assert.deepEqual(await cabina.boundingBox(),cerchio);
+    assert.ok(await chevron.isDisabled());
+    assert.equal(await chevron.getAttribute('aria-expanded'),'false');
+    assert.equal(await chevron.locator('svg').isVisible(),false);
+    assert.equal(await p.locator('.il-sfoglia').isVisible(),false);
+    assert.equal(await pulsante(p,'Rifai foto').count(),0);
+    assert.equal(await pulsante(p,'Aggiungi pagina').count(),0);
+    await azioneFoto(p,'Rifai foto');
+    await pulsante(p,'Tieni questa pagina').tap();
+    await azioneFoto(p,'Aggiungi pagina');
+    await p.getByText('Pagina 2',{exact:true}).waitFor();
+    assert.ok(await pulsante(p,'Pagina precedente').isEnabled());
     assert.deepEqual(p.errori,[]);
 });
 
@@ -335,7 +378,7 @@ test('Una pagina senza testo conserva la foto e si può rifare', conChrome, asyn
     assert.ok(await p.locator('.il-foto img').isVisible());
     assert.ok(await pulsante(p, 'Ascolta').isDisabled());
     await p.evaluate(() => { provaFoglio.caso = 'buona'; });
-    await pulsante(p, 'Rifai foto').tap();
+    await azioneFoto(p,'Rifai foto');
     await pulsante(p, 'Ascolta').tap();
     assert.equal((await voce(p)).at(-1), 'I semi in viaggio');
     assert.equal(await p.locator('.il-foto img').count(), 1);
@@ -439,11 +482,11 @@ test('Una nuova foto non sostituisce una pagina leggibile se si annulla, anche d
     const p = await leggi(t, {scelte:['Più pagine']});
     await pulsante(p, 'Pagina successiva').tap();
     await p.setViewportSize({width:768, height:1024});
-    await pulsante(p, 'Rifai foto').tap();
+    await azioneFoto(p,'Rifai foto');
     await pulsante(p, 'Tieni questa pagina').tap();
     assert.equal(await p.evaluate(() => provaFoglio.opzioni.length), 1);
     await p.evaluate(() => { provaFoglio.caso = 'annulla'; });
-    await pulsante(p, 'Rifai foto').tap();
+    await azioneFoto(p,'Rifai foto');
     await pulsante(p, 'Fotografa di nuovo').tap();
     assert.equal(await p.evaluate(() => provaFoglio.opzioni.length), 2);
     await pulsante(p, 'Ascolta').tap();

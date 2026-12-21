@@ -26,10 +26,11 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
   padding-block: 12px 0;
 }
 .il-lettura .il-sfoglia { justify-content: center; }
-.il-lettura .il-ascolto { justify-content: end; }
+.il-lettura .il-ascolto { grid-column: -2; justify-content: end; }
+.il-lettura .il-comandi:not(:has(> :not([hidden]))) { display: none; }
 .il-lettura .il-comandi:has(.il-viste[hidden]) { grid-template-columns: 1fr; }
 .il-lettura .il-sfoglia .il-btn { padding-inline: 10px; gap: 6px; }
-@container (max-width: 1060px) {
+@container (max-width: 810px) {
   .il-lettura .il-comandi { grid-template-columns: minmax(0,1fr) auto; }
   .il-lettura .il-sfoglia { grid-row: 1; grid-column: 1 / -1; }
 }
@@ -38,11 +39,11 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
   .il-lettura .il-sfoglia { gap: 5px; }
 }
 @container (max-width: 460px) {
-  .il-lettura .il-sfoglia .il-btn:not([aria-label]) svg { display: none; }
   .il-lettura .il-sfoglia .il-numero { min-width: 2.6em; }
 }
 
 .il-lettura .il-indizio { color: var(--rs-secondario); font-size: 16px; min-height: 44px; padding: 4px; }
+.il-lettura .il-indizio:has(> span:empty):has(.il-dubbi[hidden]) { display: none; }
 .il-lettura .il-viste { gap: 8px; }
 .il-lettura .il-btn { min-height: 46px; background: var(--rs-azione); }
 .il-lettura .il-btn[aria-label] { padding: 8px 12px; }

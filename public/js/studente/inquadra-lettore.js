@@ -101,17 +101,21 @@
         const precedente = comando(t('Pagina precedente','Previous page'), () => paginaA(indice - 1), 'chevron-left');
         const successiva = comando(t('Pagina successiva','Next page'), () => paginaA(indice + 1), 'chevron-right');
         const numero = el('span', 'il-numero');
-        const altre = bottone(t('Aggiungi pagina', 'Add page'), () => acquisisci());
-        altre.prepend(icona('file-plus-2'));
-        const rifai = bottone(t('Rifai foto', 'Retake photo'), () => acquisisci('rifai'));
-        rifai.prepend(icona('camera'));
+        async function apriCabina(titolo) {
+            const scelta = await aspetto.apri(titolo, [
+                {id:'rifai', etichetta:t('Rifai foto','Retake photo'), icona:'camera'},
+                {id:'aggiungi', etichetta:t('Aggiungi pagina','Add page'), icona:'file-plus-2'}
+            ]);
+            if (!distrutto && (scelta?.azione === 'rifai' || scelta?.azione === 'aggiungi'))
+                return acquisisci(scelta.azione);
+        }
         const richiamo = el('span');
         const verifica = el('span', 'il-verifica', t('Verifica', 'Test mode'));
         verifica.hidden = !opzioni.verifica;
         strumenti.append(verifica);
         consiglio.append(richiamo);
         ascolto.append(rate, ripeti, azione);
-        sfoglia.append(precedente, numero, successiva, altre, rifai);
+        sfoglia.append(precedente, numero, successiva);
         comandi.append(viste, sfoglia, ascolto);
         contenuto.append(strumenti, consiglio, pannelli, comandi);
         const voce = window.MappAIInquadraVoce.crea({
@@ -273,7 +277,7 @@
             ripeti.disabled = true;
             precedente.disabled = i === 0;
             successiva.disabled = i + 1 === pagine.length;
-            precedente.hidden = numero.hidden = successiva.hidden = pagine.length === 1;
+            sfoglia.hidden = pagine.length === 1;
             numero.textContent = (i + 1) + ' / ' + pagine.length;
             gesti.azzera();
             if (vuota) richiamo.textContent = t('Non riconosco il testo. Prova con più luce e avvicina l’iPad.', 'No text found. Move closer and try with more light.');
@@ -296,13 +300,13 @@
         scriviVelocita();
         paginaA(indice, ripresa);
         document.addEventListener('visibilitychange', sospendi);
-        (azione.disabled ? rifai : azione).focus({preventScroll:true});
+        (azione.disabled ? originale : azione).focus({preventScroll:true});
         return {
             indice: () => indice, posizione,
             indietro: () => mappa?.chiudi(),
             ferma: voce.ferma,
             pausa: voce.pausa,
-            apriCabina: aspetto.apri,
+            apriCabina,
             distruggi() {
                 if (distrutto) return;
                 distrutto = true;

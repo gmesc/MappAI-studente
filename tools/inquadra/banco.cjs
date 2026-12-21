@@ -114,4 +114,8 @@ async function vista(pagina, nome) {
     }
     throw Error('Non è comparsa la vista ' + nome);
 }
-module.exports = { avvia, installa, vista };
+async function azioneFoto(pagina, nome) {
+    await pagina.locator('.il-lettura .il-cabina').tap();
+    await pagina.getByRole('dialog').last().getByRole('button',{name:nome,exact:true}).tap();
+}
+module.exports = { avvia, installa, vista, azioneFoto };

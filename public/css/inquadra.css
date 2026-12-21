@@ -2,15 +2,18 @@
 /* Il benvenuto delle mappe dimostrative al primo avvio copriva i comandi
    del lettore. Qui gli avvisi sono interni e rimangono visibili. */
 html.studente body.il-aperto #toast-container { visibility: hidden; }
-/* La console è quella di Studia. La maniglia affianca la Cabina
-   perché a destra si trovano le azioni della lettura. */
-html.studente.manifesto .mm-box--piena.mm-box--console.il-box > .mm-head {
+/* La posizione della Cabina è identica in Studia, Leggi e Biblioteca,
+   anche quando il documento non ha una colonna laterale. */
+html.studente.manifesto .mm-box--piena.mm-box--console.il-percorso > .mm-head {
   padding-inline-end: var(--rs-margine) !important;
 }
-html.studente.manifesto.mn-bento-app .mm-box--piena.mm-box--console.il-box .mm-console__man {
+html.studente.manifesto.mn-bento-app .mm-box--piena.mm-box--console.il-percorso .mm-console__man {
   position: static;
-  order: 2;
+  order: 0;
+  flex: none;
 }
+.il-percorso .mm-console__man:disabled { cursor: default; }
+.il-percorso .mm-console__man:disabled svg { visibility: hidden; }
 html.studente.manifesto .il-box.mm-box--console .mm-head button.il-cabina {
   display: grid;
   place-items: center;

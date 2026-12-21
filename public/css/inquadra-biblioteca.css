@@ -81,7 +81,7 @@ html.studente .il-box .mn-briciole .mn-briciole__l:last-child { flex-shrink: 0; 
 /* Si accorcia solo il titolo del documento. La sezione e la pagina
    restano leggibili anche con la colonna degli evidenziatori aperta. */
 @media (max-width: 960px) {
-  html.studente.manifesto .mm-box--piena.il-lettura > .mm-head { gap: 8px; }
+  html.studente.manifesto .mm-box--piena.il-percorso > .mm-head { gap: 8px; }
   html.studente .il-lettura .mm-head .il-salva { min-width: 84px; font-size: 16px; padding-inline: 8px; gap: 5px; }
   html.studente .il-lettura .mn-briciole { --mn-tit-fs: 25px; --mn-bric-scale: .64; gap: 4px; }
 }

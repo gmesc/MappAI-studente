@@ -34,6 +34,10 @@ I comandi di lettura sono in basso a sinistra. Un comando cicla Foto, Testo e Mi
 
 Parole apre il pannello Parole chiave, più largo del 30% in orizzontale entro i bordi dello schermo. Sotto «Area tematica» un menu a bolla mostra Tutte, Da sistemare e le aree con nome, simbolo e sfondo assegnato. Il selettore della singola parola offre colore e simbolo, etichette per VoiceOver e 10 px a destra del chevron. Nuova area e Modifica area seguono il filtro. Modifica area si abilita solo con una delle aree dell'allievo selezionata.
 
+### Correzioni chieste da Giacomo nel collaudo della build 1.1 (9) del 21 dicembre 2026
+
+Per la testata prevalgono queste indicazioni. Un solo comando a larghezza fissa indica la vista attuale e scorre in ordine Leggi, Evidenzia, Mappa, Leggi. Sostituisce anche l'ingresso separato Mappa e il ritorno Foglio. Il chevron precede la Cabina. Dove manca la colonna il pulsante resta in posizione, disattivato e senza icona. Nella Cabina del documento aperto si trovano Rifai foto e Aggiungi pagina, insieme ai comandi di aspetto. Togliere dai tre stati le istruzioni iniziali indicate in chat e recuperare il loro spazio. Mantenere i messaggi di errore e i controlli legati a una selezione, il ritorno alle fonti e lo stato della lettura.
+
 ## 5. Vincoli
 
 GUIDA §3. Riusare i componenti grafici locali e coordinare la testata con ADMIN restyle. Conservare modalità verifica temporanea, separazione dal Vault e controlli da tastiera. Nessun cambiamento a Docente o formato di esportazione.
@@ -46,6 +50,7 @@ Comandi reali del lettore e dei menu nel banco iPad. Studia, Leggi e Biblioteca,
 
 - [x] Interfaccia del lettore e Parole verificata in verticale e orizzontale — In `4ddffee` i toggle e i comandi in basso. In `85c44b2` Cabina della sezione, comandi in testata, Evidenzia e pinch. In `63342db` menu delle aree e larghezza orizzontale. Verificati tocco, tastiera e focus, colori, bersagli da almeno 44 px e viste Chrome a 820 × 1180 e 1180 × 820. Gesto a due dita verificato con eventi tattili nel browser.
 - [x] Salvataggio e navigazione verificati anche se il disco rifiuta la scrittura — `758016d` salva prima del cambio di sezione e lascia la pagina aperta se l'archivio non accetta la scrittura. Riaperti prima scansione, pagina aggiunta e mappa con descrizione. Verifica resta temporanea. Suite Studente 257/257 con Chrome, 179 copie condivise identiche e perimetro controllato con Git.
+- [ ] Correzioni del 21 dicembre in anteprima iPad — verificare il ciclo, geometria e ordine dei pulsanti, la Cabina, le tre viste senza istruzioni, la selezione, la riapertura e la protezione delle fonti.
 - [ ] Collaudo sul dispositivo con Giacomo — aspetta Giacomo.
 
 ## 8. Condizioni di stop

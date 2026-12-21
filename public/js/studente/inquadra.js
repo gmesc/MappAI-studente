@@ -90,6 +90,14 @@
         window.MappAIConsoleBento.montaPercorso(box, {
             livelli: [radice, ...successivi.map(statico => ({ statico }))]
         });
+        // La console comune prepara il chevron. Qui l'ordine di tabulazione
+        // segue quello visivo anche passando da Studia a una lettura.
+        if (!box.classList.contains('il-percorso')) {
+            box.classList.add('il-percorso');
+            window.MappAIConsoleManifesto?.aggiorna();
+            const maniglia = box.querySelector('.mm-console__man');
+            if (maniglia) box.querySelector('.mm-head > .mm-head__ico').before(maniglia);
+        }
         if (indietro) box.querySelector('.mn-briciole button:not(.mn-briciole__l--menu)')?.addEventListener('click', indietro);
     }
     function studia(box, voci, elenco) {
@@ -114,7 +122,8 @@
             nav.replaceChildren(...nodi);
             nav.setAttribute('aria-label', nome || '');
             lato.setAttribute('aria-label', nome || '');
-            lato.hidden = maniglia.hidden = !nome;
+            lato.hidden = !nome;
+            maniglia.disabled = !nome;
             if (cambia) {
                 box.classList.toggle('is-nav-chiusa', !nome);
                 lato.scrollTop = 0;

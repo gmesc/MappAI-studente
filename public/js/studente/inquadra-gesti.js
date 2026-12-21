@@ -76,7 +76,7 @@
             richiamo.textContent = modo === 'parola'
                 ? t('Tocca una parola per ascoltarla.', 'Tap a word to listen.')
                 : modo === 'zona' ? t('Tocca due angoli opposti o trascina sulla foto.', 'Tap opposite corners or drag on the photo.')
-                : t('Tocca un paragrafo. Tieni premuta una parola per ascoltarla.', 'Tap a paragraph. Hold a word to hear it.');
+                : '';
         }
         function cambia(stato) {
             if (modo === stato) return imposta('');
