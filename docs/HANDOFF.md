@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+**21 dicembre 2026 · [Biblioteca letture](tasks/biblioteca-letture.md)**. Commit `a779eb4` e `63ec82d`. Su iPad la prima briciola sceglie Studia, Leggi, Biblioteca. L'archivio IndexedDB `mappai-letture` si apre soltanto su richiesta. Dopo Salva il segnalibro si aggiorna con la lettura. La verifica esclude anche l'accesso alla biblioteca. Suite 216/216 e prova di ripresa dopo riavvio nel simulatore. Verifica su iPad reale da eseguire. Seguono i packet dell'ADR 0042, integrati dall'ADR 0043.
+
 **21 dicembre 2026 · [Inquadra e leggi](tasks/inquadra-e-leggi.md)**. Implementato nel Reader fino a `7fca1e2` dopo l'allineamento con ADMIN restyle. Sul primo livello di Studia si sceglie Leggi senza aprire una mappa. La lettura usa Vision e una voce locale. Verificate 206 prove, 179 copie, build senza firma, lettura nel simulatore con il foglio sintetico. Scatto fisico e ascolto con l'allievo da verificare. Per disattivare la funzione, `mappai_studente_inquadra=0`. Nessun push.
 
 **21 dicembre 2026 · STUDIA e INSEGNA**. Studente riprende la gerarchia di Docente e usa Atkinson Hyperlegible Next salvo preferenze in Cabina. In [STUDIA](tasks/restyle-studente-ipad.md#13-sidebar-e-nomi-dei-materiali) la selezione ha 10 px di rientro per lato e lo stesso grigio della console. Nomi lunghi su una riga con puntini sia nella barra laterale sia nelle tabelle dei materiali. [Allineate tutte le 38 copie](tasks/allineamento-copie-studente.md) e incluso il modulo dei comandi PDF. Verificati 179 file identici a Docente e 178 prove superate su 178 con Chrome attivo.

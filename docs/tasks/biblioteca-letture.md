@@ -46,8 +46,8 @@ GUIDA §3, in particolare 1, 4–7, 11–16, 21. Stesso interruttore della lettu
 
 ## 7. Criterio Done
 
-- [ ] Lettura riaperta al punto corretto, flusso temporaneo protetto — in coda.
-- [ ] Suite e perimetro dei commit documentati — in coda.
+- [x] Il 21/12 la lettura si riapre al punto corretto. Nel simulatore iPad A16 26.5, terminata l'app e rilanciata, ritrovata la parola «Cerchia» del quarto blocco sia sul JPEG di 1557 px sia nel testo, con Riprendi. Scheda sintetica acquisita con Vision su Mac e consegnata al lettore nella sola copia di prova. Verificate in Chrome le uscite da verifica e lettura temporanea, inclusi accesso negato all'archivio e spazio insufficiente.
+- [x] Commit `a779eb4` e `63ec82d`. Suite Reader 216/216 con `MAPPAI_TEST_IPAD=1` e Chrome, 179 copie uguali e nessun file fuori dal §2 fra le modifiche e le aggiunte. Riferimenti per le prove nel [primo packet](inquadra-e-leggi.md#9-ripetere-il-collaudo).
 - [ ] Riapertura su iPad fisico dopo il riavvio dell'app — aspetta Giacomo.
 
 ## 8. Condizioni di stop

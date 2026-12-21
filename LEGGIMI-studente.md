@@ -10,6 +10,12 @@
 
 In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo della verifica spariscono. L'app non blocca le altre funzioni dell'iPad.
 
+## Ritrovare una lettura
+
+1. Per conservare una lettura, tocca **Salva**, controlla il titolo e scegli **Salva sul dispositivo**. Foto e testo restano nell'app e chi usa lo stesso profilo iPad può aprirli. Per una lettura temporanea chiudi senza salvare.
+2. Dal primo nome in alto scegli **Biblioteca**. Cerca il titolo e toccalo. **Riprendi** legge dal punto in cui ti sei fermato. Se aggiungi una foto o rifai una pagina, usa di nuovo **Salva** per conservare la modifica.
+3. Con la matita puoi cambiare il titolo. Per spostare una lettura nel cestino scrivi il titolo esatto. In **Cestino** puoi recuperarla con **Ripristina**.
+
 ## Studiare una mappa del docente
 
 1. Il docente ti dà la **cartella della mappa** (dentro ci sono `index.yaml`, `Nodi`,
