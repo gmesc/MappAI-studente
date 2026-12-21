@@ -8,6 +8,10 @@
 
 ## 0. Dove si riprende
 
+**21 dicembre 2026 · [Aspetto dei nodi](tasks/lettura-sidebar-mappa.md)**. La Cabina di Leggi e di Biblioteca offre Solo colore come scelta iniziale, Solo simboli e Colore e simboli. La scelta resta sul dispositivo insieme alle preferenze di lettura. La copia della mappa, gli evidenziatori e la colonna delle parole restano invariati. Nei nodi le indicazioni Livello N, Centro e Libera rimangono solo nel nome accessibile.
+
+Modifiche in `5f6497c`, `453738d` e `6b9f8f7`. Superate 274 prove su 274 con il banco Chrome e verificate 179 copie condivise identiche. Controllata la mappa riaperta in verticale nell'anteprima iPad di Codex. Il dispositivo fisico resta alla 1.1 (9).
+
 **21 dicembre 2026 · [Comandi della vista mappa](tasks/lettura-sidebar-mappa.md)**. In `c768746` Centra e Riordina mostrano solo le icone. Restano i nomi accessibili, la direzione del prossimo riordino e il cursore Livelli. Verificati 273 test su 273 nel banco Chrome e riapertura della mappa in verticale nell'anteprima di Codex. L'iPad fisico resta alla 1.1 (9).
 
 Salvataggio invariato secondo l'ADR 0044. Con una mappa di prova, dopo Riordina il documento mostrava Salva. Il passaggio tra Leggi, Evidenzia e Mappa conservava in Biblioteca l'ordine precedente. L'uscita dalle briciole ha scritto il nuovo ordine.

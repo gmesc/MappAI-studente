@@ -35,6 +35,12 @@ Dentro la mappa, secondo la precisazione di Giacomo, un solo gruppo con Centra, 
 
 Precisazione di Giacomo durante il collaudo del 21 dicembre 2026. Solo icone per i due pulsanti del gruppo Vista mappa, anche in verticale. Conservare i nomi accessibili, la freccia che indica il prossimo riordino e il cursore Livelli con il conteggio.
 
+Giacomo chiede di togliere dai nodi il testo «Livello N». Conservare simboli e livello nel nome accessibile. Verificare ancora il cambio di genitore e il filtro dei livelli.
+
+Per la stessa vista, Giacomo chiede in Cabina il selettore «Nodi della mappa» con Solo colore come scelta iniziale, Solo simboli e Colore e simboli. Usare le preferenze locali di aspetto. Conservare segnali di descrizione, evidenziatori, colonna, struttura e contenuto della mappa.
+
+Con la precisazione successiva di Giacomo, nascondere anche «Centro» e «Libera» nei riquadri in tutte e tre le viste. Mantenere le informazioni nei nomi accessibili.
+
 ## 5. Vincoli
 
 GUIDA §3, ADR 0041–0044. Riusare i componenti della console e i dati del progetto, conservare le briciole e gli interruttori correnti. Nessun nuovo archivio, modifica di Studia o Docente, accesso al Vault o invio. Verifica resta temporanea. Comandi accessibili al tocco e da tastiera, italiano e inglese.
@@ -49,9 +55,12 @@ Provare parola libera e collegata, più fonti e più aree, cambio di nome e di c
 - [x] Suite e copie condivise — `npm test` con il banco Chrome supera 270 prove su 270, `npm run verifica` restituisce 0 diversi, 0 mancanti, 179 uguali. Build 1.1 (9) con firma di sviluppo verificata, controllo privacy su 292 file, aggiornamento sul posto da 1.1 (8) e avvio riuscito sull'iPad Pro.
 - [x] `git diff --name-only` entro il perimetro — 11 file ammessi da `29b1c64` a `fdc309b` oltre a questo packet e HANDOFF. Nessun file condiviso o sorgente iOS modificato.
 - [x] Icone nel gruppo Vista mappa — `c768746` mantiene i nomi accessibili in italiano e inglese, i bersagli da 44 px e la freccia che cambia direzione. Provati tocco e tastiera, icone a 1180, 820 e 768 px e riapertura della mappa in verticale in Codex. Banco Chrome con 273 prove superate su 273, 179 copie condivise identiche.
+- [x] Nodi senza etichetta numerica — `5f6497c` conserva nome accessibile e testo del concetto ai livelli 1, 2 e 3. Provati cambio di genitore, annullamento, legami trasversali e cursore. Banco Chrome con 273 prove superate su 273.
+- [x] Cabina e nodi — `453738d` aggiunge la scelta locale Solo colore, Solo simboli o Colore e simboli. Banco Chrome con 274 prove superate su 274. Verificati preferenza alla riapertura, icone delle note, nodi selezionati, colonna, stato Salvata e tastiera in inglese.
+- [x] Centro e parole libere — `6b9f8f7` mantiene le diciture nei nomi accessibili e le toglie dai riquadri in tutte e tre le viste. Riaperta in Codex la mappa con nove nodi in verticale. Banco Chrome con 274 prove superate su 274, incluse le etichette in inglese. Copie condivise identiche, 179 su 179. Da `73ffe2b` nove file ammessi incluso HANDOFF, nessuna modifica iOS.
 - [ ] Prova manuale su iPad con Giacomo — aspetta Giacomo.
 
-> Contabilità chiusa da «contabile» il 21/12/2026: 4 con prova · 1 aspettano Giacomo · 0 non verificabili.
+> Contabilità chiusa da «contabile» il 21/12/2026: 7 con prova · 1 aspettano Giacomo · 0 non verificabili.
 
 ## 8. Condizioni di stop
 
