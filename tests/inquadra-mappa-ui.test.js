@@ -51,7 +51,7 @@ async function disegna(p, rami=false) {
     await p.locator('.il-tavola').waitFor();
 }
 const nodo = (p, nome) => p.locator('.il-nodo').filter({has:p.getByText(nome,{exact:true})});
-async function verificaNodoCollegato(p, nome, nomeAccessibile) {
+async function verificaEtichettaNodo(p, nome, nomeAccessibile) {
     const pulsante = p.getByRole('button',{name:nomeAccessibile,exact:true});
     assert.equal((await pulsante.innerText()).trim(),nome);
 }
@@ -172,7 +172,7 @@ test('L’assistente riprende la legenda. La mappa si salva passando a Studia e 
     await nodo(p,'Germinazione').waitFor();
     assert.equal(await p.locator('.il-nodo').count(),5);
     assert.equal(await p.locator('.il-arco').count(),0);
-    assert.match(await nodo(p,'vento').innerText(), /Libera/);
+    await verificaEtichettaNodo(p,'vento','vento · Trasporto · Libera');
     await nodo(p,'vento').tap();
     await premi(p,'Descrivi');
     await campo(p,'Descrizione').fill('Sposta i semi più leggeri.');
@@ -199,7 +199,7 @@ test('Trascinare chiede conferma, il legame si può spiegare, riascoltare e modi
     const p = await prepara(t);
     await disegna(p,true);
     assert.equal(await p.locator('.il-arco').count(),1);
-    await verificaNodoCollegato(p,'Trasporto','Trasporto · Livello 1');
+    await verificaEtichettaNodo(p,'Trasporto','Trasporto · Livello 1');
     await trascina(p,'vento','Trasporto');
     await premi(p,'Annulla');
     assert.equal(await p.locator('.il-arco').count(),1);
@@ -210,13 +210,13 @@ test('Trascinare chiede conferma, il legame si può spiegare, riascoltare e modi
     assert.equal(await p.evaluate(()=>provaFoglio.audio.at(-1)),'Trasporto avviene con il vento');
     await premi(p,'Collega');
     await p.locator('.il-arco').getByText('avviene con il',{exact:true}).waitFor();
-    await verificaNodoCollegato(p,'vento','vento · Trasporto · Livello 2');
+    await verificaEtichettaNodo(p,'vento','vento · Trasporto · Livello 2');
     await nodo(p,'semi').tap();
     await premi(p,'Collega');
     await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'vento'});
     await campo(p,'Parole del collegamento').fill('trasporta');
     await premi(p,'Collega');
-    await verificaNodoCollegato(p,'semi','semi · Trasporto · Livello 3');
+    await verificaEtichettaNodo(p,'semi','semi · Trasporto · Livello 3');
     await p.locator('.il-arco').getByText('avviene con il',{exact:true}).tap();
     assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'Il vento sposta i semi.');
     await premi(p,'Annulla');
@@ -326,15 +326,15 @@ test('Un legame trasversale lascia il livello invariato. Rivedi rende accessibil
     await premi(p,'Collega');
     await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
     await premi(p,'Collega');
-    await verificaNodoCollegato(p,'vento','vento · Trasporto · Livello 2');
+    await verificaEtichettaNodo(p,'vento','vento · Trasporto · Livello 2');
     assert.equal(await p.locator('.il-trasversale').count(),1);
     await premi(p,'Collega');
     assert.equal(await pulsante(p,'Collega').isDisabled(),true);
     await p.getByRole('checkbox',{name:'Confermo il cambio di genitore'}).check();
     await premi(p,'Collega');
-    await verificaNodoCollegato(p,'vento','vento · Trasporto · Livello 1');
+    await verificaEtichettaNodo(p,'vento','vento · Trasporto · Livello 1');
     await premi(p,'Annulla ultima modifica');
-    await verificaNodoCollegato(p,'vento','vento · Trasporto · Livello 2');
+    await verificaEtichettaNodo(p,'vento','vento · Trasporto · Livello 2');
     assert.equal(await p.locator('.il-trasversale').count(),1);
     await nodo(p,'Trasporto').tap();
     await premi(p,'Collega');
@@ -388,7 +388,9 @@ test('La Cabina cambia i segni delle aree solo sui nodi e ricorda la scelta alla
         assert.equal(await simbolo(parola),segno);
         assert.equal(await sfondo(chip),verde);
         assert.ok(await simbolo(chip));
-        await verificaNodoCollegato(p,'Trasporto','Trasporto · Livello 1');
+        await verificaEtichettaNodo(p,'I semi in viaggio','I semi in viaggio · Centro');
+        await verificaEtichettaNodo(p,'Trasporto','Trasporto · Livello 1');
+        await verificaEtichettaNodo(p,'vento','vento · Trasporto · Libera');
     }
     await aspetto(true,false);
     await parola.tap();
@@ -550,6 +552,8 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     assert.deepEqual(await indice.getByRole('button').allInnerTexts(),['vento','p.1','','semi','p.1','']);
     assert.equal(await indice.getByRole('group').count(),2);
     assert.equal(await p.getByRole('slider',{name:'Levels'}).isDisabled(),true);
+    await verificaEtichettaNodo(p,'Seeds','Seeds · Center');
+    await verificaEtichettaNodo(p,'vento','vento · Transport · Unlinked');
     assert.ok(await nodo(p,'vento').locator('svg.lucide-circle').isVisible());
     assert.ok(await nodo(p,'semi').locator('svg.lucide-triangle').isVisible());
     const comandi = p.getByRole('group',{name:'Map view',exact:true});

@@ -253,7 +253,7 @@
                     n.level===null && conLegame.has(n.id) ? t('Senza livello','No level') :
                     n.level===null ? (n.tipo==='area' ? t('Area','Area') : t('Libera','Unlinked')) :
                         t('Livello ','Level ') + n.level;
-                if (n.id===M.RADICE || n.level===null) info.append(lv);
+                if (n.level===null && (n.tipo==='area' || conLegame.has(n.id))) info.append(lv);
                 if (n.desc) info.append(icona('notebook-text'));
                 b.title = n.label;
                 b.setAttribute('aria-label',[n.label, K.tema(p,n.area)?.nome !== n.label && K.tema(p,n.area)?.nome, lv].filter(Boolean).join(' · '));
