@@ -21,6 +21,11 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
     private var microfono: Dettatura?
     private var esportazione: Esportazione?
 
+    public override func load() {
+        super.load()
+        DispatchQueue.global(qos: .utility).async { CartellaMappa.avvia() }
+    }
+
     @objc func esportaMappa(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self, self.paginaLocale, self.richiesta == nil,
