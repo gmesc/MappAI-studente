@@ -1,5 +1,7 @@
 # Inquadra e leggi · lettura in classe su iPad
 
+Approvato in chat il 21 dicembre da Giacomo insieme all’ADR 0041 e alle prove del §6. Primo dei due packet. ADMIN restyle ha riservato il posto accanto a «Ricevi dal docente», con adattamento in verticale, ruoli Regia e bersagli di almeno 44 px. Prima delle modifiche, build di partenza avviata nel simulatore iPad A16 26.5. Nella copia locale di ADMIN dopo il riallineamento, 179 copie identiche e 178 prove superate con Chrome, modifiche ancora fuori da `b24e9fd`.
+
 21 dicembre 2026 · Giacomo ha richiesto in chat di iniziare tutte le funzioni proposte, prima la lettura in classe, concordando le superfici con ADMIN restyle e facendo commit locali. ADR 0041 del progetto madre. Base Reader `b24e9fd`. Il controllo di riuso segnala già 38 copie in corso di allineamento da parte di ADMIN restyle.
 
 ## 1. Obiettivo unico

@@ -1,5 +1,7 @@
 # Biblioteca personale delle letture · iPad
 
+Approvato in chat il 21 dicembre da Giacomo insieme all’ADR 0041 e alle prove del §6. Parte al termine dell’implementazione del primo packet.
+
 21 dicembre 2026 · Secondo passo richiesto da Giacomo dopo la lettura in classe. ADR 0041 del progetto madre. In coda dopo [Inquadra e leggi](inquadra-e-leggi.md).
 
 ## 1. Obiettivo unico
