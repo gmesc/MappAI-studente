@@ -6,14 +6,24 @@ import ImageIO
 
 @main
 enum ProvaFoglio {
-    static func foglio() -> CGImage {
+    static func foglio(citta: Bool = false) -> CGImage {
         let c = CGContext(data: nil, width: 1200, height: 1600, bitsPerComponent: 8,
                           bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                           bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         c.setFillColor(CGColor(gray: 1, alpha: 1))
         c.fill(CGRect(x: 0, y: 0, width: 1200, height: 1600))
         c.setFillColor(CGColor(gray: 0.07, alpha: 1))
-        let righe = [
+        let righe = citta ? [
+            (1435, 66, "La città di Riva"),
+            (1295, 45, "Nel gioco di classe siamo gli abitanti"),
+            (1230, 45, "di una città immaginaria."),
+            (1090, 45, "Al mercato ogni negoziante vende i suoi"),
+            (1025, 45, "prodotti e paga le imposte del comune."),
+            (885, 45, "Il consiglio comunale decide le imposte"),
+            (820, 45, "e sceglie i servizi per i cittadini."),
+            (680, 45, "Con queste entrate la città apre"),
+            (615, 45, "una biblioteca per tutti.")
+        ] : [
             (1400, 62, "I semi in viaggio"),
             (1260, 39, "Il vento trasporta i semi leggeri."),
             (1195, 39, "Ogni seme cerca un terreno adatto."),
@@ -84,6 +94,14 @@ enum ProvaFoglio {
             let dir = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
             try JSONEncoder().encode(p).write(to: dir.appendingPathComponent("pagina.json"))
             try acquisita.jpeg.write(to: dir.appendingPathComponent("pagina.jpg"))
+            if CommandLine.arguments.contains("--aree") {
+                let riva = try Foglio.acquisisci(CIImage(cgImage: foglio(citta: true)), lingua: "it", ritaglia: false)
+                let testo = riva.pagina.lines.map(\.text).joined(separator: " ")
+                precondition(["mercato","imposte","consiglio comunale","servizi"].allSatisfy(testo.contains))
+                try JSONEncoder().encode(riva.pagina).write(to: dir.appendingPathComponent("riva.json"))
+                try riva.jpeg.write(to: dir.appendingPathComponent("riva.jpg"))
+                print("Evidenziatori · \(riva.pagina.lines.count) righe · quattro concetti riconosciuti")
+            }
         }
     }
 }

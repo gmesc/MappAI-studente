@@ -86,3 +86,21 @@ test('In Studia la copia ricevuta apre la spiegazione con un tocco e conserva il
     assert.deepEqual(p.errori,[]);
     assert.deepEqual(p.esterne,[]);
 });
+
+test('Le coordinate esportate usano il centro della vista libera di Docente e rispettano i movimenti',()=>{
+    const p = M.sposta(esempio(),'p5',900,511);
+    const file = E.cartella(p);
+    const punti = M.vista(p).nodi.map(n=>{
+        const md=file['Nodi/'+n.id+'.md'];
+        const numero=k=>JSON.parse(md.split('\n').find(l=>l.startsWith(k+': ')).slice(k.length+2));
+        const x=numero('x'),y=numero('y');
+        assert.equal(x,numero('savedX'));
+        assert.equal(y,numero('savedY'));
+        return {x,y,dx:n.x-x,dy:n.y-y};
+    });
+    for (const asse of ['x','y']) {
+        const v=punti.map(n=>n[asse]);
+        assert.equal(Math.min(...v)+Math.max(...v),0);
+        assert.equal(new Set(punti.map(n=>n['d'+asse])).size,1);
+    }
+});
