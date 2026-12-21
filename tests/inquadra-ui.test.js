@@ -1,0 +1,142 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { avvia } = require('../tools/inquadra/banco.cjs');
+const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
+
+const radice = p => p.locator('.mn-briciole__l--menu').last();
+const pulsante = (p, name) => p.getByRole('button', { name, exact:true }).last();
+async function scegli(p, name) {
+    await radice(p).tap();
+    await p.getByRole('menuitemradio', {name, exact:true}).tap();
+}
+
+test('STUDIA senza una mappa apre la lettura, si può chiudere e il comando QR rimane disponibile', conChrome, async t => {
+    const p = await avvia(t);
+    assert.equal(await p.locator('[data-azione=inquadra]').count(), 0);
+    assert.equal(await radice(p).innerText(), 'Studia');
+    await scegli(p, 'Leggi');
+    assert.equal(await radice(p).innerText(), 'Leggi');
+    await p.getByRole('button', {name:'Fotografa', exact:true}).waitFor();
+    assert.equal(await p.evaluate(() => provaFoglio.opzioni.length), 0);
+    await p.keyboard.press('Escape');
+    await p.locator('[data-mod=ricevi]').getByText('Ricevi dal docente', {exact:true}).tap();
+    assert.equal(await p.locator('[role=dialog]').count(), 2);
+    assert.deepEqual(p.errori, []);
+    assert.deepEqual(p.esterne, []);
+});
+
+test('La briciola conserva la mappa al ritorno da Leggi. Studia sulla mappa torna all’elenco', conChrome, async t => {
+    const p = await avvia(t, {width:820,height:1180});
+    await p.locator('[data-nav]').filter({hasText:'Sistema Albero'}).first().tap();
+    await p.locator('.mn-briciole').getByText('Sistema Albero').waitFor();
+    await scegli(p, 'Leggi');
+    await scegli(p, 'Studia');
+    await p.locator('.mn-briciole').getByText('Sistema Albero').waitFor();
+    await scegli(p, 'Studia');
+    await p.locator('[data-mod=ricevi]').waitFor();
+    assert.equal(await p.locator('[data-azione=inquadra]').count(), 0);
+    assert.deepEqual(p.errori, []);
+});
+
+test('L’interruttore locale ripristina le briciole semplici e non espone la fotocamera', conChrome, async t => {
+    const p = await avvia(t, {spento:true});
+    assert.equal(await radice(p).count(), 0);
+    assert.equal(await p.locator('[data-azione=inquadra]').count(), 0);
+    assert.deepEqual(p.errori, []);
+});
+
+test('Leggi occupa lo schermo e un permesso negato non lascia il lettore bloccato', conChrome, async t => {
+    const p = await avvia(t, {caso:'negata'});
+    await scegli(p, 'Leggi');
+    const rect = await p.locator('.il-box').boundingBox();
+    assert.deepEqual(rect, {x:0, y:0, width:1180, height:820});
+    await pulsante(p, 'Fotografa').tap();
+    assert.match(await p.locator('.il-box [role=alert]').innerText(), /Impostazioni/);
+    await p.evaluate(() => { provaFoglio.caso = 'annulla'; });
+    await pulsante(p, 'Fotografa').tap();
+    assert.equal(await p.locator('.il-box [role=alert]').isVisible(), false);
+    assert.equal(await p.evaluate(() => provaFoglio.opzioni.length), 2);
+    assert.deepEqual(p.errori, []);
+    assert.deepEqual(p.esterne, []);
+});
+
+test('Uscire mentre la camera è in attesa interrompe la sessione una sola volta', conChrome, async t => {
+    const p = await avvia(t, {caso:'attende'});
+    await scegli(p, 'Leggi');
+    await pulsante(p, 'Fotografa').tap();
+    await p.keyboard.press('Escape');
+    assert.equal(await p.evaluate(() => provaFoglio.annullati), 1);
+    assert.equal(await p.locator('.il-box').count(), 0);
+    assert.deepEqual(p.errori, []);
+});
+
+async function leggi(t, opzioni = {}) {
+    const p = await avvia(t, opzioni);
+    await scegli(p, 'Leggi');
+    for (const name of opzioni.scelte || []) await p.getByRole('checkbox', {name}).check();
+    await pulsante(p, 'Fotografa').tap();
+    await p.locator('.il-box .mn-briciole').getByText('Pagina 1').waitFor();
+    return p;
+}
+const voce = p => p.evaluate(() => provaFoglio.audio);
+async function tocca(p, x, y) {
+    const b = await p.locator('.il-foto img').boundingBox();
+    await p.touchscreen.tap(b.x + b.width * x, b.y + b.height * y);
+}
+
+test('Tocco sul foglio, parola in evidenza nelle due viste, pausa, ripresa e ripetizione', conChrome, async t => {
+    const p = await leggi(t);
+    await tocca(p, .21, .18);
+    assert.deepEqual(await voce(p), ['Il vento trasporta i semi leggeri.']);
+    await p.evaluate(() => provaFoglio.ultima.onboundary({charIndex: 3, name:'word'}));
+    await pulsante(p, 'Affiancata').tap();
+    assert.equal(await p.locator('.il-testo [aria-current=true]').innerText(), 'vento');
+    const posizione = await p.locator('.il-foto .il-evidenza').boundingBox();
+    const pagina = await p.locator('.il-foto img').boundingBox();
+    assert.ok(posizione.x > pagina.x + pagina.width * .10 && posizione.x < pagina.x + pagina.width * .18);
+    await pulsante(p, 'Pausa').tap();
+    assert.equal(await p.evaluate(() => provaFoglio.parlando), false);
+    await pulsante(p, 'Riprendi').tap();
+    assert.equal((await voce(p)).at(-1), 'vento trasporta i semi leggeri.');
+    await pulsante(p, 'Ripeti frase').tap();
+    assert.equal((await voce(p)).at(-1), 'Il vento trasporta i semi leggeri.');
+    await pulsante(p, 'Lettura').tap();
+    await p.locator('.il-testo').getByText('Conta', {exact:true}).tap();
+    assert.equal((await voce(p)).at(-1), '6. Conta i frutti sul ramo.');
+    assert.deepEqual(p.errori, []);
+    assert.deepEqual(p.esterne, []);
+});
+
+test('Più pagine, uscita protetta dal menu e chiusura temporanea senza lasciare la voce accesa', conChrome, async t => {
+    const p = await leggi(t, {scelte:['Più pagine','Guida vocale','Modalità verifica']});
+    const op = await p.evaluate(() => provaFoglio.opzioni[0]);
+    assert.ok(op.voce && op.multipla && op.verifica);
+    await pulsante(p, 'Ascolta').tap();
+    assert.equal((await voce(p)).at(-1), 'I semi in viaggio');
+    await pulsante(p, 'Pagina successiva').tap();
+    assert.equal(await p.evaluate(() => provaFoglio.parlando), false);
+    await p.locator('.il-box .mn-briciole').getByText('Pagina 2').waitFor();
+    await pulsante(p, 'Ascolta').tap();
+    assert.equal((await voce(p)).at(-1), 'La germinazione');
+    await scegli(p, 'Studia');
+    await pulsante(p, 'Resta qui').tap();
+    assert.equal(await radice(p).innerText(), 'Leggi');
+    await p.keyboard.press('Escape');
+    await pulsante(p, 'Chiudi lettura').tap();
+    assert.equal(await p.evaluate(() => provaFoglio.parlando), false);
+    assert.equal(await p.locator('.il-box').count(), 0);
+    assert.equal(await radice(p).innerText(), 'Studia');
+    assert.deepEqual(p.errori, []);
+});
+
+test('Una pagina senza testo conserva la foto e si può rifare', conChrome, async t => {
+    const p = await leggi(t, {caso:'vuota'});
+    assert.ok(await p.locator('.il-foto img').isVisible());
+    assert.ok(await pulsante(p, 'Ascolta').isDisabled());
+    await p.evaluate(() => { provaFoglio.caso = 'buona'; });
+    await pulsante(p, 'Rifai foto').tap();
+    await pulsante(p, 'Ascolta').tap();
+    assert.equal((await voce(p)).at(-1), 'I semi in viaggio');
+    assert.equal(await p.locator('.il-foto img').count(), 1);
+    assert.deepEqual(p.errori, []);
+});

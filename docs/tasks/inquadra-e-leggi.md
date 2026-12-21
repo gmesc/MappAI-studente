@@ -4,6 +4,8 @@ Approvato in chat il 21 dicembre da Giacomo insieme all’ADR 0041 e alle prove 
 
 21 dicembre 2026 · Giacomo ha richiesto in chat di iniziare tutte le funzioni proposte, prima la lettura in classe, concordando le superfici con ADMIN restyle e facendo commit locali. ADR 0041 del progetto madre. Base Reader `b24e9fd`. Il controllo di riuso segnala già 38 copie in corso di allineamento da parte di ADMIN restyle.
 
+Decisione di Giacomo in chat, 21 dicembre. La briciola di primo livello è l'unico ingresso. La scelta sostituisce la proposta di ADMIN del pulsante accanto al QR. Usare il percorso Regia esistente, con Studia e Leggi, poi Biblioteca nel secondo packet. Nessun comando rapido, anche a mappa aperta. La scelta non deve far perdere il foglio senza avvertire.
+
 ## 1. Obiettivo unico
 
 Da STUDIA, senza dover aprire una mappa, l'allievo fotografa e ascolta in autonomia una consegna stampata, potendo ritrovarla sulla pagina. Nessun salvataggio in biblioteca in questo passo.

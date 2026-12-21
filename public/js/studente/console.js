@@ -71,18 +71,25 @@
         return C().schema({ vaults: st.vaults, sel: st.sel, sessioni: st.sessioni, materiali: st.materiali, prove: st.prove, chiusi: st.chiusi, t: window.t, scambio: scambioOn(), modo: modoProve(),
             ipad: !!(window.MappAIStudenteFS && window.MappAIStudenteFS.provider === 'ipad') });
     }
-    function briciole() {
-        var CM = window.MappAIConsoleManifesto;
-        if (!CM || !CM.briciole) return;
-        try { CM.briciole(C().briciole({ vaults: st.vaults, sel: st.sel, t: window.t })); } catch (e) { }
+    function briciole(box) {
+        if (!box) return;
+        var percorso = C().briciole({ vaults: st.vaults, sel: st.sel, t: window.t });
+        var lettura = window.MappAIStudenteInquadra;
+        if (lettura && lettura.attivo()) {
+            lettura.studia(box, percorso, function () {
+                document.dispatchEvent(new CustomEvent('mappai-briciola'));
+            });
+        } else if (window.MappAIConsoleManifesto) {
+            window.MappAIConsoleManifesto.briciole(percorso);
+        }
     }
     function scegli(fullPath, ridisegna) {
         st.sel = fullPath;
         try { localStorage.setItem('mappai_studente_sel', fullPath); } catch (e) { }
         st.sessioni = []; st.materiali = null; st.prove = null;
-        ridisegna(schema()); briciole();
+        briciole(ridisegna(schema()));
         Promise.all([leggiSessioni(fullPath), leggiMateriali(fullPath), leggiProve(fullPath)]).then(function (r) {
-            if (st.sel === fullPath) { st.sessioni = r[0]; st.materiali = r[1]; st.prove = r[2]; ridisegna(schema()); briciole(); }
+            if (st.sel === fullPath) { st.sessioni = r[0]; st.materiali = r[1]; st.prove = r[2]; briciole(ridisegna(schema())); }
         });
     }
 
@@ -155,14 +162,15 @@
         function suBriciola() {
             st.sel = ''; st.sessioni = [];
             try { localStorage.removeItem('mappai_studente_sel'); } catch (e) { }
-            if (rid) { rid(schema()); briciole(); }
+            if (rid) { briciole(rid(schema())); }
         }
         document.addEventListener('mappai-briciola', suBriciola);
         s.suApertura = function (box, ridisegna) {
             rid = ridisegna;
+            briciole(box);
             leggi().then(function () {
-                ridisegna(schema()); briciole();
-                if (st.sel) Promise.all([leggiSessioni(st.sel), leggiMateriali(st.sel), leggiProve(st.sel)]).then(function (r) { st.sessioni = r[0]; st.materiali = r[1]; st.prove = r[2]; ridisegna(schema()); briciole(); });
+                briciole(ridisegna(schema()));
+                if (st.sel) Promise.all([leggiSessioni(st.sel), leggiMateriali(st.sel), leggiProve(st.sel)]).then(function (r) { st.sessioni = r[0]; st.materiali = r[1]; st.prove = r[2]; briciole(ridisegna(schema())); });
             });
         };
         s.suAzione = function (ev, box, ridisegna) {
@@ -174,7 +182,7 @@
             if (a === '__campo' && /^modo-(semplice|meta)$/.test(ev.campo || '')) {
                 var m = (ev.valori || {})['modo-meta'] ? 'meta' : 'semplice';
                 try { localStorage.setItem('mappai_studente_prove_modo', m); } catch (e) { }
-                ridisegna(schema()); briciole();
+                briciole(ridisegna(schema()));
                 return;
             }
             if (a === 'apri-cartella') {
@@ -267,6 +275,6 @@
             if (c) scegli(fullPath, rid); else { ridisegna_(); }
         });
     }
-    function ridisegna_() { if (rid) { rid(schema()); briciole(); } }
+    function ridisegna_() { if (rid) { briciole(rid(schema())); } }
     window.MappAIStudente = { apri: apri, torna: torna, apriMappa: apriMappa, apriFlashcard: apriFlashcard, ricarica: ricarica, stato: st };
 }());

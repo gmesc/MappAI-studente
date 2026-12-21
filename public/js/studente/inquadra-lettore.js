@@ -1,0 +1,221 @@
+/* Una pagina alla volta. L'originale e il testo usano le stesse posizioni
+   della pagina riconosciuta. Gli URL delle foto vivono solo finché servono. */
+(function () {
+    'use strict';
+    const Core = window.MappAIInquadraCore;
+
+    function rettangolo(nodo, [x, y, w, h]) {
+        Object.assign(nodo.style, {
+            left: x * 100 + '%', top: y * 100 + '%', width: w * 100 + '%', height: h * 100 + '%'
+        });
+    }
+    function portaInVista(area, nodo) {
+        if (area.hidden || !nodo || !nodo.getClientRects().length) return;
+        const a = area.getBoundingClientRect(), r = nodo.getBoundingClientRect();
+        if (r.top < a.top + 4 || r.bottom > a.bottom - 4)
+            area.scrollTop += r.top - a.top - (a.height - r.height) * .4;
+        if (r.left < a.left || r.right > a.right)
+            area.scrollLeft += r.left - a.left - (a.width - r.width) * .5;
+    }
+    function monta({ contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata }) {
+        const { t, el, bottone, icona } = elementi;
+        let pagina, url, punto, vista = 'originale', stato = 'ferma', distrutto = false;
+        const velocita = window.MappAITTS?._speeds || [.75, 1, 1.25, 1.5];
+        let ritmo = 1;
+        try { ritmo = velocita[parseInt(localStorage.getItem('mappai_tts_rate_idx'), 10)] || 1; } catch (_) {}
+        function comando(nome, azione, simbolo, classe = '') {
+            const b = bottone(simbolo ? '' : nome, azione, classe);
+            if (simbolo) {
+                b.append(icona(simbolo));
+                b.title = nome;
+                b.setAttribute('aria-label', nome);
+            }
+            return b;
+        }
+
+        const strumenti = el('div', 'il-strumenti');
+        const viste = el('div', 'il-viste');
+        const cambiaVista = [
+            ['originale', t('Originale', 'Original')], ['testo', t('Lettura', 'Text')],
+            ['entrambi', t('Affiancata', 'Side by side')]
+        ].map(([id, nome]) => {
+            const b = comando(nome, () => mostra(id));
+            viste.append(b);
+            return { id, b };
+        });
+        const consiglio = el('div', 'il-indizio');
+        consiglio.setAttribute('role', 'status');
+        const pannelli = el('div', 'il-pannelli');
+        const originale = el('div', 'il-originale');
+        const foto = el('div', 'il-foto');
+        const immagine = el('img');
+        immagine.draggable = false;
+        const riga = el('div', 'il-riga-foto'), evidenza = el('div', 'il-evidenza');
+        foto.append(immagine, riga, evidenza);
+        originale.append(foto);
+        const testo = el('div', 'il-testo');
+        const brano = el('div', 'il-brano');
+        const parole = new Map();
+        testo.append(brano);
+        for (const [area, nome] of [[originale, t('Fotografia', 'Photograph')], [testo, t('Testo riconosciuto', 'Recognized text')]]) {
+            area.tabIndex = 0;
+            area.setAttribute('role', 'region');
+            area.setAttribute('aria-label', nome);
+        }
+        pannelli.append(originale, testo);
+        const comandi = el('div', 'il-comandi'), ascolto = el('div', 'il-ascolto'), sfoglia = el('div', 'il-sfoglia');
+        const azione = comando('', () => {
+            if (stato === 'legge') voce.pausa();
+            else if (stato === 'pausa') voce.riprendi();
+            else ascolta();
+        }, null, 'il-primario il-play');
+        const ripeti = comando(t('Ripeti frase', 'Repeat sentence'), () => voce.ripeti(), 'repeat-1');
+        const rate = comando('', () => {
+            ritmo = velocita[(velocita.indexOf(ritmo) + 1) % velocita.length];
+            try { localStorage.setItem('mappai_tts_rate_idx', String(velocita.indexOf(ritmo))); } catch (_) {}
+            voce.velocita(ritmo);
+            scriviVelocita();
+        });
+        function scriviVelocita() {
+            rate.textContent = '×' + ritmo;
+            rate.setAttribute('aria-label', t('Velocità di lettura ', 'Reading speed ') + rate.textContent);
+        }
+        const precedente = comando(t('Pagina precedente','Previous page'), () => paginaA(indice - 1), 'chevron-left');
+        const successiva = comando(t('Pagina successiva','Next page'), () => paginaA(indice + 1), 'chevron-right');
+        const numero = el('span', 'il-numero');
+        const altre = comando(t('Aggiungi pagina', 'Add page'), () => acquisisci(), 'file-plus-2');
+        const rifai = comando(t('Rifai foto', 'Retake photo'), () => acquisisci('rifai'), 'camera');
+        const richiamo = el('span');
+        const verifica = el('span', 'il-verifica', t('Verifica', 'Test mode'));
+        verifica.hidden = !opzioni.verifica;
+        strumenti.append(viste, verifica);
+        consiglio.append(richiamo);
+        ascolto.append(azione, ripeti, rate);
+        sfoglia.append(precedente, numero, successiva, altre, rifai);
+        comandi.append(ascolto, sfoglia);
+        contenuto.append(strumenti, consiglio, pannelli, comandi);
+        const voce = window.MappAIInquadraVoce.crea({
+            sintesi: window.speechSynthesis,
+            Pronuncia: window.SpeechSynthesisUtterance,
+            segui(frase, da) {
+                punto = Core.punto(pagina, frase, da);
+                ripeti.disabled = false;
+                evidenzia();
+            },
+            stato(s) {
+                stato = s;
+                azione.textContent = s === 'legge' ? t('Pausa', 'Pause') :
+                    s === 'pausa' ? t('Riprendi', 'Resume') : t('Ascolta', 'Listen');
+            },
+            errore() {
+                avvisa(t('Non riesco a usare una voce locale per questa lingua. Controlla le voci in Accessibilità nelle impostazioni dell’iPad.',
+                    'A local voice for this language is unavailable. Check the voices in iPad Accessibility settings.'));
+            }
+        });
+        function ascolta(parti) {
+            avvisa('');
+            voce.ascolta(Core.frasi(pagina, parti, opzioni.lingua), opzioni.lingua, ritmo);
+        }
+        function paragrafo(b) {
+            ascolta([{blocco:b.id, da:0, a:b.testo.length}]);
+        }
+        function evidenzia() {
+            const ultima = brano.querySelector('[aria-current]');
+            ultima?.removeAttribute('aria-current');
+            ultima?.closest('.il-riga')?.classList.remove('il-corrente');
+            riga.hidden = evidenza.hidden = !punto;
+            if (!punto) return;
+            rettangolo(riga, punto.riga.box);
+            rettangolo(evidenza, punto.parola.box);
+            const nodo = parole.get(punto.parola);
+            nodo.setAttribute('aria-current', 'true');
+            nodo.closest('.il-riga').classList.add('il-corrente');
+            portaInVista(originale, evidenza);
+            portaInVista(testo, nodo);
+        }
+        function mostra(id) {
+            vista = id;
+            originale.hidden = vista === 'testo';
+            testo.hidden = vista === 'originale';
+            pannelli.classList.toggle('il-doppia', vista === 'entrambi');
+            for (const v of cambiaVista) v.b.setAttribute('aria-pressed', String(v.id === id));
+            evidenzia();
+        }
+        function disegnaTesto() {
+            brano.replaceChildren();
+            brano.lang = opzioni.lingua;
+            parole.clear();
+            for (const b of pagina.blocchi) {
+                const par = bottone('', () => paragrafo(b));
+                par.className = 'il-paragrafo';
+                for (const r of b.righe) {
+                    const linea = el('span', 'il-riga');
+                    if (r.incerta) linea.classList.add('il-incerta');
+                    for (const v of r.parole) {
+                        const span = el('span', 'il-parola', v.testo);
+                        parole.set(v, span);
+                        if (linea.firstChild) linea.append(' ');
+                        linea.append(span);
+                    }
+                    if (par.firstChild) par.append(' ');
+                    par.append(linea);
+                }
+                brano.append(par);
+            }
+        }
+        foto.addEventListener('click', e => {
+            const r = foto.getBoundingClientRect();
+            const b = Core.alTocco(pagina, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+            if (b) paragrafo(b);
+        });
+        function paginaA(i) {
+            if (!pagine[i]) return;
+            voce.ferma();
+            avvisa('');
+            indice = i;
+            punto = null;
+            pagina = pagine[i].pagina;
+            testata(i);
+            if (url) URL.revokeObjectURL(url);
+            url = URL.createObjectURL(pagine[i].foto);
+            immagine.width = pagina.width;
+            immagine.height = pagina.height;
+            immagine.alt = t('Pagina fotografata ', 'Photographed page ') + (i + 1);
+            immagine.src = url;
+            const vuota = !pagina.blocchi.length;
+            for (const v of cambiaVista) v.b.disabled = vuota && v.id !== 'originale';
+            azione.disabled = rate.disabled = vuota;
+            ripeti.disabled = true;
+            precedente.disabled = i === 0;
+            successiva.disabled = i + 1 === pagine.length;
+            precedente.hidden = numero.hidden = successiva.hidden = pagine.length === 1;
+            numero.textContent = (i + 1) + ' / ' + pagine.length;
+            richiamo.textContent = vuota
+                ? t('Non riconosco il testo. Prova con più luce e avvicina l’iPad.', 'No text found. Move closer and try with more light.')
+                : t('Tocca un paragrafo per ascoltarlo.', 'Tap a paragraph to hear it.');
+            disegnaTesto();
+            mostra(vuota ? 'originale' : vista);
+            originale.scrollTop = testo.scrollTop = originale.scrollLeft = 0;
+            window.safeCreateIcons?.();
+        }
+        function sospendi() { if (document.hidden) voce.pausa(); }
+        scriviVelocita();
+        paginaA(indice);
+        document.addEventListener('visibilitychange', sospendi);
+        (azione.disabled ? rifai : azione).focus({preventScroll:true});
+        return {
+            indice: () => indice,
+            ferma: voce.ferma,
+            pausa: voce.pausa,
+            distruggi() {
+                if (distrutto) return;
+                distrutto = true;
+                voce.ferma();
+                document.removeEventListener('visibilitychange', sospendi);
+                URL.revokeObjectURL(url);
+                parole.clear();
+            }
+        };
+    }
+    window.MappAIInquadraLettore = { monta };
+})();
