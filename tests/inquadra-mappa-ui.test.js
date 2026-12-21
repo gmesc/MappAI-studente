@@ -372,7 +372,9 @@ test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrov
     const zona = p.getByRole('region',{name:'Mappa dei concetti'});
     const vista = zona.getByRole('group',{name:'Vista mappa'});
     const livelli = vista.getByRole('slider',{name:'Livelli'});
-    assert.deepEqual(await vista.getByRole('button').allInnerTexts(),['Centra','Riordina']);
+    const centra = vista.getByRole('button',{name:'Centra',exact:true});
+    const riordina = vista.getByRole('button',{name:'Riordina',exact:true});
+    assert.deepEqual(await vista.getByRole('button').allInnerTexts(),['','']);
     assert.equal(await livelli.getAttribute('max'),'1');
     assert.equal(await livelli.inputValue(),'1');
     assert.equal(await p.getByRole('button',{name:/^(Riduci|Ingrandisci|Vista iniziale)$/}).count(),0);
@@ -380,7 +382,9 @@ test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrov
     assert.deepEqual(await sotto.getByRole('button').allInnerTexts(),['Aree','Parole','Rivedi · 3','Esporta']);
     for (const [width,height] of [[1180,820],[820,1180],[768,1024]]) {
         await p.setViewportSize({width,height});
-        await premi(p,'Centra');
+        assert.ok(await centra.locator('svg.lucide-scan').isVisible());
+        assert.ok(await riordina.locator('svg.lucide-arrow-right').isVisible());
+        await centra.tap();
         const area = await zona.boundingBox(), gruppo = await vista.boundingBox();
         assert.ok(area.height > 300);
         assert.ok(gruppo.x>=area.x && gruppo.x+gruppo.width<=area.x+area.width);
@@ -396,10 +400,15 @@ test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrov
         return Math.abs(area.x-centro.x)>Math.abs(area.y-centro.y) ? 'destra':'basso';
     };
     assert.equal(await direzione(),'basso');
-    await premi(p,'Riordina');
+    await riordina.tap();
     assert.equal(await direzione(),'destra');
-    await premi(p,'Riordina');
+    assert.equal(await riordina.innerText(),'');
+    assert.ok(await riordina.locator('svg.lucide-arrow-down').isVisible());
+    assert.equal(await riordina.getAttribute('aria-description'),'Riordina dall’alto');
+    await riordina.press('Enter');
     assert.equal(await direzione(),'basso');
+    assert.ok(await riordina.locator('svg.lucide-arrow-right').isVisible());
+    assert.equal(await riordina.getAttribute('aria-description'),'Riordina da sinistra');
     await premi(p,'Annulla ultima modifica');
     assert.equal(await direzione(),'destra');
     await indiceParole(p).getByRole('button',{name:'vento',exact:true}).tap();
@@ -484,7 +493,10 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     assert.deepEqual(await indice.getByRole('button').allInnerTexts(),['vento','p.1','','semi','p.1','']);
     assert.equal(await indice.getByRole('group').count(),2);
     assert.equal(await p.getByRole('slider',{name:'Levels'}).isDisabled(),true);
+    const comandi = p.getByRole('group',{name:'Map view',exact:true});
+    assert.deepEqual(await comandi.getByRole('button').allInnerTexts(),['','']);
     await pulsante(p,'Arrange').press('Enter');
+    assert.ok(await pulsante(p,'Arrange').locator('svg.lucide-arrow-down').isVisible());
     await pulsante(p,'Center').press('Enter');
     await pulsante(p,'Edit semi').press('Enter');
     await pulsante(p,'Area for semi: Seeds').press('ArrowDown');

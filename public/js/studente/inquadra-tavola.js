@@ -62,12 +62,15 @@
         const vista = el('div','il-vista-mappa');
         vista.setAttribute('role','group');
         vista.setAttribute('aria-label',t('Vista mappa','Map view'));
-        const centra = bottone(t('Centra','Center'),ricentra);
-        centra.prepend(icona('scan'));
-        const riordina = bottone(t('Riordina','Arrange'),()=>{
+        const centra = bottone('',ricentra);
+        centra.title = t('Centra','Center');
+        centra.setAttribute('aria-label',centra.title);
+        centra.append(icona('scan'));
+        const riordina = bottone('',()=>{
             cambia(M.riordina(progetto()),selezione);
             ricentra();
         });
+        riordina.setAttribute('aria-label',t('Riordina','Arrange'));
         const livelli = el('label','il-livelli');
         const cursore = el('input');
         cursore.type = 'range';
@@ -101,7 +104,7 @@
             riordina.title = orizzontale ? t('Riordina dall’alto','Arrange top to bottom') :
                 t('Riordina da sinistra','Arrange left to right');
             riordina.setAttribute('aria-description',riordina.title);
-            riordina.replaceChildren(icona(orizzontale ? 'arrow-down' : 'arrow-right'),t('Riordina','Arrange'));
+            riordina.replaceChildren(icona(orizzontale ? 'arrow-down' : 'arrow-right'));
         }
         const foglio = el('div','il-spazio');
         const piano = el('div','il-piano');

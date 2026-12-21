@@ -75,7 +75,13 @@
   max-width: calc(100% - 8px);
   justify-content: center;
 }
-.il-laboratorio .il-vista-mappa .il-btn { min-height: 44px; padding-inline: 12px; gap: 6px; border-radius: 18px; }
+.il-laboratorio .il-vista-mappa .il-btn {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 18px;
+}
 .il-laboratorio .il-livelli {
   display: flex; align-items: center; gap: 8px; padding-inline: 6px 10px; font-size: 16px;
 }
@@ -173,11 +179,9 @@
   .il-laboratorio :is(.il-barra-mappa,.il-vista-mappa,.il-pannello-nodo) { gap: 5px; }
   .il-laboratorio .il-btn { padding-inline: 9px; font-size: 16px; }
   .il-laboratorio .il-btn.il-primario { min-width: 0; }
-  .il-laboratorio .il-vista-mappa .il-btn { padding-inline: 9px; }
   .il-laboratorio .il-livelli { padding-inline: 3px 5px; gap: 6px; }
 }
 @container (max-width: 500px) {
-  .il-laboratorio .il-vista-mappa .il-btn svg { display: none; }
   .il-laboratorio .il-pannello-nodo strong { flex-basis: 100%; max-width: 100%; text-align: center; }
   .il-laboratorio .il-pannello-nodo .il-btn[aria-label] { padding-inline: 6px; }
 }
