@@ -17,17 +17,10 @@ async function crea(t, opzioni = {}) {
     await p.locator('.il-box .mn-briciole').getByText('Pagina 1').waitFor();
     return p;
 }
-async function salva(p, nome) {
-    await premi(p, 'Salva');
-    await p.getByRole('textbox', {name:'Titolo della lettura'}).fill(nome);
-    await premi(p, 'Salva sul dispositivo');
-    await p.locator('.il-box .mn-briciole').getByText(nome, {exact:true}).waitFor();
-}
-
 test('Solo il primo livello apre la Biblioteca. La verifica non offre archivio o salvataggio', conChrome, async t => {
     const p = await avvia(t);
     await scegli(p,'Biblioteca');
-    await p.getByText('Qui troverai le letture che decidi di salvare.').waitFor();
+    await p.getByText('Qui troverai le letture salvate su questo iPad.').waitFor();
     assert.equal(await pulsante(p,'Leggi').count(), 0);
     assert.ok(await pulsante(p,'Condividi').isDisabled());
     await scegli(p,'Leggi');
@@ -44,12 +37,19 @@ test('Solo il primo livello apre la Biblioteca. La verifica non offre archivio o
     assert.deepEqual(p.errori, []);
 });
 
-test('Salva solo su conferma, riapre dopo il riavvio alla parola ascoltata e ricorda la pagina', conChrome, async t => {
+test('La scansione è già in Biblioteca al primo caricamento, anche senza uscire da Leggi', conChrome, async t => {
     const p = await crea(t,{scelte:['Più pagine']});
-    await premi(p,'Salva');
-    await premi(p,'Annulla');
-    assert.deepEqual(await p.evaluate(() => MappAIInquadraArchivio.crea().lista()),[]);
-    await salva(p,'I semi in viaggio');
+    assert.equal(await pulsante(p,'Salva').count(),0);
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
+    await p.locator('.il-foto img').waitFor();
+    assert.ok(await pulsante(p,'Pagina successiva').isEnabled());
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Riapre dopo il riavvio alla parola ascoltata e ricorda la pagina', conChrome, async t => {
+    const p = await crea(t,{scelte:['Più pagine']});
     await premi(p,'Pagina successiva');
     await vista(p,'Testo');
     await p.locator('.il-parola').getByText('vento',{exact:true}).tap();
@@ -77,13 +77,14 @@ test('Salva solo su conferma, riapre dopo il riavvio alla parola ascoltata e ric
 
 test('La materia si può inserire, correggere e filtrare con le letture salvate in automatico', conChrome, async t => {
     const p = await crea(t, {width:820,height:1180});
-    await premi(p,'Salva');
+    await scegli(p,'Biblioteca');
+    await premi(p,'Modifica titolo e materia di I semi in viaggio');
     const dialogo = p.getByRole('dialog').last();
     await dialogo.getByLabel('Titolo della lettura').fill('Le piante');
     assert.ok(await dialogo.getByText('Materia',{exact:true}).isVisible());
     await dialogo.getByLabel('Materia',{exact:true}).fill('  Scienze   naturali ');
-    await premi(p,'Salva sul dispositivo');
-    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
+    await premi(p,'Fatto');
+    await p.locator('.il-libro').getByText('Le piante',{exact:true}).tap();
     await azioneFoto(p,'Aggiungi pagina');
     await p.getByText('Pagina 2',{exact:true}).waitFor();
     await scegli(p,'Leggi');
@@ -96,7 +97,7 @@ test('La materia si può inserire, correggere e filtrare con le letture salvate 
     assert.deepEqual(await visibili(),['I semi in viaggio']);
     await premi(p,'Modifica titolo e materia di I semi in viaggio');
     await dialogo.getByLabel('Materia',{exact:true}).fill('Geografia');
-    await premi(p,'Salva modifiche');
+    await premi(p,'Fatto');
     await p.locator('.il-libro').getByText(/^Geografia ·/).waitFor();
     await materia.selectOption({label:'Scienze naturali'});
     assert.deepEqual(await visibili(),['Le piante']);
@@ -128,12 +129,11 @@ test('La materia si può inserire, correggere e filtrare con le letture salvate 
 
 test('Si può rinominare e recuperare una lettura, nel cestino solo dopo il nome esatto', conChrome, async t => {
     const p = await crea(t,{width:820,height:1180});
-    await salva(p,'Pagina uno');
     await scegli(p,'Biblioteca');
-    await premi(p,'Modifica titolo e materia di Pagina uno');
+    await premi(p,'Modifica titolo e materia di I semi in viaggio');
     const nome = 'Scienze <em>piante</em>';
     await p.getByRole('textbox',{name:'Titolo della lettura'}).fill(nome);
-    await premi(p,'Salva modifiche');
+    await premi(p,'Fatto');
     await p.locator('.il-libro').getByText(nome).waitFor();
     assert.equal(await p.locator('.il-libro em').count(),0);
     await premi(p,'Sposta nel cestino ' + nome);
@@ -153,7 +153,8 @@ test('Si può rinominare e recuperare una lettura, nel cestino solo dopo il nome
 });
 
 test('Se manca spazio il documento resta leggibile e si può ritentare', conChrome, async t => {
-    const p = await crea(t);
+    const p = await avvia(t);
+    await scegli(p,'Leggi');
     await p.evaluate(() => {
         const put = IDBObjectStore.prototype.put;
         IDBObjectStore.prototype.put = function (...a) {
@@ -162,19 +163,20 @@ test('Se manca spazio il documento resta leggibile e si può ritentare', conChro
         };
         window.riprendiProva = () => { IDBObjectStore.prototype.put = put; };
     });
-    await premi(p,'Salva');
-    await premi(p,'Salva sul dispositivo');
+    await premi(p,'Fotografa');
     await p.locator('.il-box [role=alert]').getByText(/spazio/i).or(p.locator('.il-avviso').filter({hasText:/spazio/i})).first().waitFor();
     assert.ok(await p.locator('.il-foto img').isVisible());
     assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),0);
-    assert.ok(await p.getByRole('button',{name:'Salva',exact:true}).isVisible());
+    assert.equal(await pulsante(p,'Salva').count(),0);
     await p.evaluate(() => riprendiProva());
-    await salva(p,'Secondo tentativo');
+    await premi(p,'Riprova');
+    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
+    assert.equal(await pulsante(p,'Riprova').count(),0);
     assert.equal((await p.evaluate(() => MappAIInquadraArchivio.crea().lista())).length,1);
     assert.deepEqual(p.errori,[]);
 });
 
-test('La prima scansione si salva passando a Studia e si riapre dalla Biblioteca', conChrome, async t => {
+test('La prima scansione rimane salvata passando a Studia e si riapre dalla Biblioteca', conChrome, async t => {
     const p = await crea(t);
     await scegli(p, 'Studia');
     await p.locator('.il-box .il-foto').waitFor({state:'hidden'});
@@ -188,14 +190,14 @@ test('La prima scansione si salva passando a Studia e si riapre dalla Biblioteca
     assert.deepEqual(p.errori, []);
 });
 
-test('Il ritorno all’elenco della Biblioteca salva la pagina aggiunta sullo stesso documento', conChrome, async t => {
+test('Aggiungere una pagina aggiorna lo stesso documento prima di tornare in Biblioteca', conChrome, async t => {
     const p = await crea(t);
-    await salva(p, 'Scienze');
     await azioneFoto(p,'Aggiungi pagina');
-    await pulsante(p,'Salva').waitFor();
-    assert.equal((await p.evaluate(() => MappAIInquadraArchivio.crea().lista()))[0].totale, 1);
+    await p.getByText('Pagina 2',{exact:true}).waitFor();
+    assert.equal(await pulsante(p,'Salva').count(),0);
+    await p.reload();
     await scegli(p, 'Biblioteca');
-    await p.locator('.il-libro').getByText('Scienze').tap();
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
     await p.locator('.il-foto img').waitFor();
     assert.ok(await pulsante(p,'Pagina precedente').isEnabled());
     const letture = await p.evaluate(() => MappAIInquadraArchivio.crea().lista());
@@ -224,7 +226,8 @@ test('Una Biblioteca non disponibile lascia aperta la lettura quando si prova a 
     await scegli(p, 'Studia');
     await p.locator('.il-avviso').filter({hasText:/Biblioteca non è disponibile/i}).waitFor();
     assert.ok(await p.locator('.il-foto img').isVisible());
-    assert.ok(await pulsante(p,'Salva').isVisible());
-    assert.equal(await p.evaluate(() => interrogazioni), 2);
+    assert.ok(await pulsante(p,'Riprova').isVisible());
+    assert.equal(await pulsante(p,'Salva').count(),0);
+    assert.ok(await p.evaluate(() => interrogazioni) >= 2);
     assert.deepEqual(p.errori, []);
 });

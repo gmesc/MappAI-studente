@@ -25,12 +25,6 @@ async function nuovaArea(p,nome,colore) {
     await p.getByRole('radio',{name:colore,exact:true}).check();
     await premi(p,'Crea area');
 }
-async function salva(p,nome) {
-    await premi(p,'Salva');
-    await campo(p,'Titolo della lettura').fill(nome);
-    await premi(p,'Salva sul dispositivo');
-    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
-}
 
 test('Parole chiave filtra e assegna le aree con due menu a bolla', conChrome, async t => {
     const p = await lettura(t);
@@ -110,10 +104,10 @@ test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapert
     await p.keyboard.press('Escape');
     const colore = await tratti.first().evaluate(n=>getComputedStyle(n).backgroundColor);
     assert.equal(colore,'rgb(255, 230, 107)');
-    await salva(p,'Agricoltura');
+    assert.equal(await pulsante(p,'Salva').count(),0);
     await p.reload();
     await scegli(p,'Biblioteca');
-    await p.locator('.il-libro').getByText('Agricoltura').tap();
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
     await premi(p,'Parole');
     assert.ok(await p.locator('.il-raccolta').getByText('Trasporto',{exact:true}).isVisible());
     await premi(p,'Mostra Trasporto a pagina 1');

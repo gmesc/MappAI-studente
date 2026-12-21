@@ -20,7 +20,7 @@ test('Nessun accesso all’archivio per un documento in verifica o senza azione 
     await assert.rejects(db.lista(), {code:'INDISPONIBILE'});
 });
 
-test('L’archivio riapre il JPEG, i dati OCR e il punto corretto solo dopo il salvataggio esplicito', conChrome, async t => {
+test('L’archivio riapre il JPEG, i dati OCR e il punto corretto dopo il salvataggio', conChrome, async t => {
     const p = await avvia(t);
     const salvato = await p.evaluate(async () => {
         const db = MappAIInquadraArchivio.crea();

@@ -3,6 +3,7 @@
     'use strict';
     const Camera = window.MappAIInquadraCamera;
     const Core = window.MappAIInquadraCore;
+    const Archivio = window.MappAIInquadraArchivio;
     const K = window.MappAIInquadraParoleCore;
     function progettoAttivo() {
         try { return localStorage.getItem('mappai_studente_progetto') !== '0'; } catch (_) { return true; }
@@ -112,7 +113,7 @@
         const opzioni = { lingua: inInglese() ? 'en' : 'it', voce: false, multipla: false, verifica: false };
         const titolo = t('Inquadra e leggi', 'Scan and read');
         const pagine = [];
-        let box, contenuto, avviso, lettore, cabina, comandiProgetto, salvaOra, condividi, occupato = false, chiuso = false;
+        let box, contenuto, avviso, lettore, cabina, comandiProgetto, condividi, occupato = false, chiuso = false;
         const elementi = { t, el, bottone, alterna, scelta, opzione, icona, colonna };
         const esitoSalva = el('span', 'il-esito-salva');
         esitoSalva.setAttribute('role', 'status');
@@ -132,13 +133,16 @@
             }
         }
         const preferenzeLettura = window.MappAIInquadraAspetto.crea(elementi);
-        let biblioteca, volume, modifica = false, sezione = destinazione, salvataggio = false, inUscita = false;
-        let progetto = K.nuovo();
+        let biblioteca, volume, modifica = false, sezione = destinazione, salvataggio = null, inUscita = false;
+        let erroreSalva = null, pagineModificate = false;
+        let progetto = K.nuovo(), revisioneAttiva = null;
         function aggiorna(p) {
             if (opzioni.verifica || chiuso || !progettoAttivo()) return;
             progetto = p;
             modifica = true;
+            if (volume && !pagineModificate) Archivio.proteggi(volume, progetto, revisioneAttiva);
             aggiornamento();
+            salva();
         }
         let chiusuraConfermata = false, scrittura = Promise.resolve(), ultimoSegno = '';
         function titoloIniziale() {
@@ -157,39 +161,42 @@
                 }
             });
         }
-        async function salva(automatico = false) {
-            if (salvataggio || occupato || !pagine.length || opzioni.verifica || chiuso) return false;
-            salvataggio = true;
-            lettore.pausa();
-            avvisa('');
+        function salva(punto) {
+            if (salvataggio) return salvataggio;
+            if (!modifica || opzioni.verifica || chiuso) return;
+            salvataggio = scrivi(punto).finally(() => { salvataggio = null; });
+            return salvataggio;
+        }
+        async function scrivi(punto) {
             try {
-                const dati = volume || (automatico ? {titolo:titoloIniziale()} :
-                    await biblioteca.chiedi('nuova', titoloIniziale()));
-                if (!dati?.titolo || chiuso) return false;
-                contenuto.setAttribute('aria-busy','true');
                 await scrittura;
-                const punto = lettore.posizione();
-                // Se durante la scrittura cambia il progetto (per esempio con
-                // Annulla da tastiera), la conferma vale per la sola versione scritta.
-                const versione = progetto;
-                volume = await biblioteca.db.salva({scheda:volume, titolo:dati.titolo, materia:dati.materia,
-                    pagine, punto, progetto:versione,
-                    lingua:opzioni.lingua, verifica:opzioni.verifica});
-                ultimoSegno = JSON.stringify(punto);
-                modifica = progetto !== versione;
-                if (!automatico) {
-                    sezione = 'biblioteca';
-                    testata(lettore.indice());
+                do {
+                    const versione = progetto;
+                    punto ??= lettore.posizione();
+                    revisioneAttiva = Archivio.identificatore();
+                    const dati = {scheda:volume, progetto:versione, punto, verifica:opzioni.verifica, revisione:revisioneAttiva};
+                    volume = pagineModificate
+                        ? await biblioteca.db.salva({...dati, titolo:volume?.titolo || titoloIniziale(), pagine, lingua:opzioni.lingua})
+                        : await biblioteca.db.salvaProgetto(dati);
+                    pagineModificate = false;
+                    ultimoSegno = JSON.stringify(punto);
+                    punto = null;
+                    revisioneAttiva = null;
+                    modifica = progetto !== versione;
+                    if (modifica) Archivio.proteggi(volume, progetto, null);
+                    else Archivio.rimuovi(volume);
+                } while (modifica);
+                if (erroreSalva) {
+                    erroreSalva = null;
+                    avvisa('');
                 }
                 aggiornamento();
-                return !modifica;
+                return true;
             } catch (e) {
-                avvisa(biblioteca.errore(e));
+                revisioneAttiva = null;
+                erroreSalva = e;
+                avvisa('');
                 return false;
-            }
-            finally {
-                contenuto.removeAttribute('aria-busy');
-                salvataggio = false;
             }
         }
         function aggiornaCondividi() {
@@ -198,7 +205,7 @@
                 (contenuto.classList.contains('il-in-mappa') && !progetto.mappa);
         }
         async function esporta() {
-            if (!lettore || condividi.hidden || condividi.disabled || occupato || salvataggio) return;
+            if (!lettore || condividi.hidden || condividi.disabled || occupato) return;
             condividi.setAttribute('aria-busy','true');
             aggiornaCondividi();
             try {
@@ -211,21 +218,22 @@
         function aggiornamento() {
             aggiornaCondividi();
             const archiviabile = pagine.length > 0 && !opzioni.verifica;
-            salvaOra.hidden = !archiviabile || !modifica;
             esitoSalva.textContent = archiviabile && !modifica ? t('Salvata', 'Saved') : '';
         }
         function leggi({scheda, pagine:fogli, progetto:salvato}) {
             const nuove = fogli.map(f => ({...f, pagina: Core.pagina(f.dati)}));
-            progetto = salvato || K.nuovo();
             if (!nuove.length || nuove.some(f => !f.foto?.size)) throw {code:'INCOMPLETA'};
             biblioteca.chiudi();
             avvisa('');
             pagine.push(...nuove);
             volume = scheda;
+            const sospeso = Archivio.recupera(scheda);
+            progetto = sospeso || salvato || K.nuovo();
             ultimoSegno = JSON.stringify(scheda.punto);
             opzioni.lingua = scheda.lingua;
-            modifica = false;
+            modifica = !!sospeso;
             mostraPagina(scheda.punto.indice, scheda.punto);
+            if (modifica) salva();
         }
         async function confermaFineVerifica() {
             lettore?.pausa();
@@ -242,12 +250,12 @@
             if (!lettore?.indietro()) return vai(volume ? 'biblioteca' : 'studia');
         }
         async function vai(id) {
-            if (inUscita || salvataggio || chiuso || (opzioni.verifica && id === 'biblioteca')) return;
+            if (inUscita || occupato || chiuso || (opzioni.verifica && id === 'biblioteca')) return;
             if (sezione === id && !pagine.length && id === 'leggi') return;
             inUscita = true;
             try {
                 if (pagine.length && opzioni.verifica && !await confermaFineVerifica()) return;
-                if (modifica && !opzioni.verifica && !await salva(true)) return;
+                if (modifica && !opzioni.verifica && !await salva()) return;
                 await cambiaSezione(id);
             } finally { inUscita = false; }
         }
@@ -261,6 +269,8 @@
             if (chiuso) return;
             volume = null;
             progetto = K.nuovo();
+            erroreSalva = null;
+            pagineModificate = false;
             pagine.length = 0;
             modifica = false;
             ultimoSegno = '';
@@ -285,8 +295,30 @@
             biblioteca.mostra();
         }
         function avvisa(testo) {
-            avviso.textContent = testo;
-            avviso.hidden = !testo;
+            avviso.hidden = !testo && !erroreSalva;
+            avviso.textContent = erroreSalva ? biblioteca.errore(erroreSalva) : testo;
+            if (!erroreSalva) return;
+            const conflitto = ['CAMBIATA','MANCANTE'].includes(erroreSalva.code);
+            avviso.append(' ', conflitto
+                ? bottone(t('Torna in Biblioteca','Back to Library'), lasciaConflitto)
+                : bottone(t('Riprova','Retry'), () => salva()));
+        }
+        async function lasciaConflitto() {
+            if (inUscita || salvataggio || chiuso) return;
+            inUscita = true;
+            try {
+                const scelta = await window.MappAIModal.open({
+                    titolo:t('Tornare in Biblioteca?', 'Go back to Library?'), icona:'library', taglia:'s',
+                    invio:false, sezioni:[{testo:t(
+                        'Se esci, perdi le modifiche non salvate in questa scheda. La versione in Biblioteca rimane intatta.',
+                        'Leaving discards unsaved changes in this tab. The Library copy stays unchanged.')}],
+                    azioni:[{id:'resta',etichetta:t('Resta qui','Stay here')},
+                        {id:'esci',etichetta:t('Scarta modifiche locali','Discard local changes'),ruolo:'distruttivo'}]
+                });
+                if (scelta?.azione !== 'esci' || chiuso) return;
+                Archivio.rimuovi(volume);
+                await cambiaSezione('biblioteca');
+            } finally { inUscita = false; }
         }
         async function acquisisci(come = 'aggiungi') {
             if (occupato || chiuso || salvataggio) return;
@@ -322,8 +354,9 @@
                 const nuove = foto.map(({dati, foto}) => ({ dati, foto, pagina: Core.pagina(dati) }));
                 const indice = come === 'rifai' ? lettore.indice() : pagine.length;
                 pagine.splice(indice, come === 'rifai' ? 1 : 0, ...nuove);
-                modifica = true;
-                mostraPagina(indice);
+                pagineModificate = modifica = !opzioni.verifica;
+                if (modifica) await salva({indice,blocco:0,da:0});
+                if (!chiuso) mostraPagina(indice);
             } catch (e) {
                 if (!chiuso) avvisa(messaggio(e?.code));
             } finally {
@@ -372,7 +405,7 @@
             function modalita() {
                 nota.textContent = opzioni.verifica
                     ? t('Verifica · Solo lettura. Le pagine si eliminano quando chiudi.', 'Test · Reading only. Pages are discarded when you close.')
-                    : t('Il testo viene riconosciuto su questo iPad.', 'Text recognition happens on this iPad.');
+                    : t('Foto e testo si salvano in Biblioteca su questo iPad.', 'Photos and text are saved in Library on this iPad.');
             }
             nota.setAttribute('role', 'status');
             righe.append(
@@ -413,15 +446,12 @@
                 box.querySelector('.mm-head__ico').replaceWith(cabina);
                 const azioni = el('div', 'il-azioni-lettura');
                 comandiProgetto = el('div', 'il-strumenti-progetto');
-                salvaOra = bottone(t('Salva', 'Save'), () => salva(), 'il-salva il-primario');
-                salvaOra.prepend(icona('bookmark'));
-                salvaOra.hidden = true;
                 condividi = bottone('',esporta,'il-condividi');
                 condividi.title = t('Condividi','Share');
                 condividi.setAttribute('aria-label',condividi.title);
                 condividi.setAttribute('aria-haspopup','dialog');
                 condividi.append(icona('share'));
-                azioni.append(comandiProgetto, salvaOra, condividi);
+                azioni.append(comandiProgetto, condividi);
                 box.append(esitoSalva);
                 box.querySelector('.mm-close').before(azioni);
                 box.querySelector('.mm-close').hidden = true;

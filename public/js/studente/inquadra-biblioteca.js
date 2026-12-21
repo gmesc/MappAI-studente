@@ -23,22 +23,18 @@
         }
         async function chiedi(azione, titolo, materia = '', elenco) {
             const cestino = azione === 'cestino';
-            const nuovo = azione === 'nuova';
-            const comando = nuovo ? t('Salva sul dispositivo','Save on device') :
-                cestino ? t('Sposta nel cestino','Move to trash') : t('Salva modifiche','Save changes');
+            const comando = cestino ? t('Sposta nel cestino','Move to trash') : t('Fatto','Done');
             const campi = [{id:'nome', etichetta:cestino ? t('Scrivi il titolo esatto','Type the exact title') :
                 t('Titolo della lettura','Reading title'), valore:cestino ? '' : titolo}];
             if (!cestino) campi.push({id:'materia', etichetta:t('Materia','Subject'), valore:materia});
-            const suggerimenti = cestino ? [] : materie(elenco || await db.lista());
+            const suggerimenti = cestino ? [] : materie(elenco);
             const risposta = await window.MappAIModal.open({
-                titolo:nuovo ? t('Salva in Biblioteca','Save to Library') :
-                    cestino ? comando : t('Modifica titolo e materia','Edit title and subject'),
-                icona:cestino ? 'trash-2' : nuovo ? 'book-marked' : 'pencil',
+                titolo:cestino ? comando : t('Modifica titolo e materia','Edit title and subject'),
+                icona:cestino ? 'trash-2' : 'pencil',
                 taglia:'m', invio:false, veloChiude:false,
                 sezioni:[{id:'titolo-lettura', etichette:'sopra',
                     testo:cestino ? t('Puoi recuperare la lettura dal cestino. Conferma scrivendo «','To confirm, type “') + titolo + t('».','”.') :
-                        nuovo ? t('Foto e testo resteranno nell’app su questo iPad. Chi usa lo stesso profilo potrà aprirli.',
-                            'Photos and text will stay on this iPad. Anyone using the same profile can open them.') : '',
+                        '',
                     campi}],
                 azioni:[{id:'annulla', etichetta:t('Annulla','Cancel')},
                     {id:'conferma', etichetta:comando, ruolo:cestino ? 'distruttivo' : 'primario'}],
@@ -214,14 +210,14 @@
                 const vuoto = el('div', 'il-vuoto');
                 vuoto.append(icona(cestino ? 'trash-2' : 'book-open'),
                     el('p','',cestino ? t('Il cestino è vuoto.', 'Trash is empty.') :
-                        t('Qui troverai le letture che decidi di salvare.', 'Readings you save will appear here.')));
+                        t('Qui troverai le letture salvate su questo iPad.', 'Readings saved on this iPad will appear here.')));
                 if (!cestino) vuoto.append(el('p','il-nota',t('Per fotografare un foglio scegli Leggi dal menu in alto.',
                     'Choose Read in the top menu to take a photo.')));
                 lista.append(vuoto);
             }
             window.safeCreateIcons?.();
         }
-        return { mostra, chiudi, chiedi, errore, db };
+        return { mostra, chiudi, errore, db };
     }
     window.MappAIInquadraBiblioteca = { crea };
 })();

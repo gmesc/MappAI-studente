@@ -1,10 +1,10 @@
-# Studente · Salvare la mappa dopo ogni modifica
+# Studente · Salvare la lettura e la mappa dopo ogni modifica
 
-Proposto il 22 dicembre 2026 con ADR 0047, da 6eef0ae. Percorsi del Reader.
+Approvato da Giacomo il 22 dicembre 2026 con ADR 0047 e prove, da 6eef0ae. Percorsi del Reader.
 
 ## 1. Obiettivo unico
 
-Alla riapertura dopo una ricarica ritrovare tutte le modifiche confermate in Mappa senza premere Salva.
+Alla riapertura dopo una ricarica ritrovare tutte le modifiche confermate in Leggi, Evidenzia e Mappa senza premere Salva.
 
 ## 2. File consentiti
 
@@ -29,7 +29,7 @@ Alla riapertura dopo una ricarica ritrovare tutte le modifiche confermate in Map
 
 ## 4. Input e output
 
-Nella vista Mappa ogni modifica del progetto, incluso Annulla, avvia il salvataggio in Biblioteca. Proteggere il passaggio fra modifica e conferma anche dopo una ricarica. Togliere Salva dalla sola Mappa. Conservare la condivisione. In caso di errore indicare cosa è successo e offrire Riprova.
+La prima scansione, le pagine aggiunte o rifatte e ogni modifica del progetto, incluso Annulla, avviano il salvataggio in Biblioteca. Proteggere il passaggio fra modifica e conferma anche dopo una ricarica. Come precisato da Giacomo, togliere Salva dalle tre viste. Mantenere la modifica del titolo e della materia in Biblioteca. Conservare la condivisione. In caso di errore indicare cosa è successo e offrire Riprova.
 
 ## 5. Vincoli
 
@@ -41,7 +41,7 @@ Interfacce pubbliche del lettore e della Biblioteca. Ricarica immediata sui coll
 
 ## 7. Criterio Done
 
-- [ ] Riapertura da Biblioteca con tutti i collegamenti, modifiche e annullamenti senza Salva in Mappa.
+- [ ] Riapertura da Biblioteca con tutti i collegamenti, modifiche e annullamenti senza Salva nelle tre viste.
 - [ ] Errori, ripresa, integrità del documento e regressioni verificati.
 - [ ] Prova su iPad fisico — aspetta Giacomo.
 

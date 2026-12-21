@@ -25,11 +25,16 @@ async function nuovaArea(p,nome,colore) {
     await p.getByRole('radio',{name:colore,exact:true}).check();
     await premi(p,'Crea area');
 }
-async function salva(p,nome) {
-    await premi(p,'Salva');
-    await campo(p,'Titolo della lettura').fill(nome);
-    await premi(p,'Salva sul dispositivo');
+async function archiviata(p) {
+    assert.equal(await pulsante(p,'Salva').count(),0);
     await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
+}
+async function riapriMappa(p) {
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
 }
 async function prepara(t, opzioni={}) {
     const p = await lettura(t,opzioni);
@@ -142,11 +147,11 @@ test('Modifica dal simbolo cambia titolo e area in un passo conservando legame, 
     await premi(p,'Aggiorna');
     assert.equal(await indice.getByRole('group',{name:'Da sistemare'}).getByText('Brezza').count(),1);
     await premi(p,'Annulla ultima modifica');
-    await salva(p,'Vento e semi');
+    await archiviata(p);
     await scegli(p,'Studia');
     await p.reload();
     await scegli(p,'Biblioteca');
-    await p.locator('.il-libro').getByText('Vento e semi',{exact:true}).tap();
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
     await avanza(p,'Leggi');
     await avanza(p,'Evidenzia');
     assert.equal(await pulsante(p,'Collegamento Trasporto con il Brezza').count(),1);
@@ -398,11 +403,11 @@ test('La Cabina cambia i segni delle aree solo sui nodi e ricorda la scelta alla
     await premi(p,'Descrivi');
     await campo(p,'Descrizione').fill('Sposta i semi.');
     await premi(p,'Conferma');
-    await salva(p,'Il trasporto');
+    await archiviata(p);
     for (const [scelta,colore,segno] of [
         ['Colore e simboli',true,true], ['Solo colore',true,false], ['Solo simboli',false,true]
     ]) {
-        await premi(p,'Apri la Cabina di Biblioteca');
+        await premi(p,'Apri la Cabina di Leggi');
         await selettore.selectOption({label:scelta});
         await premi(p,'Fatto');
         await aspetto(colore,segno);
@@ -413,7 +418,7 @@ test('La Cabina cambia i segni delle aree solo sui nodi e ricorda la scelta alla
     }
     await p.reload();
     await scegli(p,'Biblioteca');
-    await p.locator('.il-libro').getByText('Il trasporto',{exact:true}).tap();
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
     await avanza(p,'Leggi');
     await avanza(p,'Evidenzia');
     await aspetto(false,true);
@@ -478,7 +483,7 @@ test('Spegnere le etichette conserva tratti, parole, selezione e stato di salvat
     await trascina(p,'vento','Trasporto');
     await campo(p,'Parole del collegamento').fill('avviene con il');
     await premi(p,'Collega');
-    await salva(p,'Ventoso');
+    await archiviata(p);
     const etichette = pulsante(p,'Parole dei legami');
     assert.ok(await etichette.isVisible());
     assert.equal(await etichette.getAttribute('aria-pressed'),'true');
@@ -642,7 +647,7 @@ test('I comandi della vista restano sotto la mappa. La colonna ritrova anche un 
     await premi(p,'Collega');
     assert.equal(await livelli.getAttribute('max'),'2');
     assert.equal(await livelli.inputValue(),'2');
-    await salva(p,'Il viaggio');
+    await archiviata(p);
     await livelli.press('ArrowLeft');
     assert.equal(await nodo(p,'vento').count(),0);
     assert.equal(await nodo(p,'semi').count(),1);
@@ -749,12 +754,14 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     await avanza(p,'Map');
     assert.equal(await p.getByRole('complementary',{name:'Highlighters'}).count(),0);
     assert.ok(await pulsante(p,'Read').locator('.lucide-glasses').isVisible());
-    await premi(p,'Save');
-    await campo(p,'Subject').fill('Science');
-    await premi(p,'Save on device');
+    assert.equal(await pulsante(p,'Save').count(),0);
     await p.getByRole('status').filter({hasText:/^Saved$/}).waitFor();
     assert.doesNotMatch(await p.locator('.il-lettura > .mm-head').innerText(),/Saved/);
     await scegli(p,'Library');
+    await premi(p,'Edit title and subject of I semi in viaggio');
+    await campo(p,'Subject').fill('Science');
+    await premi(p,'Done');
+    await p.locator('.il-libro').getByText(/^Science ·/).waitFor();
     const filtro = p.getByRole('combobox',{name:'Subject'});
     await filtro.selectOption({label:'Science'});
     await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).waitFor();
@@ -797,19 +804,20 @@ test('Su iPad verticale restano toccabili anche le parole dei legami fra due nod
     assert.deepEqual(p.errori,[]);
 });
 
-test('Condividi resta a destra di Salva e propone solo il PDF dell’attività corrente',conChrome,async t=>{
+test('Condividi resta a destra senza Salva e propone solo il PDF dell’attività corrente',conChrome,async t=>{
     const p = await prepara(t);
     const testa = p.locator('.il-lettura > .mm-head');
     const condividi = testa.getByRole('button',{name:'Condividi',exact:true});
     assert.ok(await condividi.isVisible());
     assert.ok(await condividi.isDisabled(),'Il concetto centrale è ancora da confermare');
     await disegna(p,true);
-    const salvaOra = await pulsante(p,'Salva').boundingBox(), posto = await condividi.boundingBox();
-    assert.ok(posto.x>salvaOra.x+salvaOra.width && posto.width>=44 && posto.height>=44);
+    const corpo = await p.locator('.il-lettura > .mm-body').boundingBox(), posto = await condividi.boundingBox();
+    assert.ok(Math.abs(corpo.x+corpo.width-posto.x-posto.width)<1 && posto.width>=44 && posto.height>=44);
     assert.equal(await condividi.innerText(),'');
     assert.ok(await condividi.locator('.lucide-share').isVisible());
-    await salva(p,'Natura');
+    await archiviata(p);
     for (const vista of ['Mappa','Leggi','Evidenzia','Mappa']) {
+        assert.equal(await pulsante(p,'Salva').count(),0);
         assert.deepEqual(await condividi.boundingBox(),posto);
         await condividi.press('Enter');
         const finestra = p.getByRole('dialog').last();
@@ -838,7 +846,7 @@ test('Correggere una selezione richiede il nome esatto. Ripristina recupera paro
     await campo(p,'Parole del collegamento').fill('grazie al');
     await campo(p,'Spiegazione del legame').fill('Il vento sposta i semi.');
     await premi(p,'Collega');
-    await salva(p,'Vento e semi');
+    await archiviata(p);
     await premi(p,'Parole');
     async function togli() {
         await premi(p,'Rinomina vento');
@@ -873,14 +881,59 @@ test('Correggere una selezione richiede il nome esatto. Ripristina recupera paro
     assert.deepEqual(p.errori,[]);
 });
 
-test('Annulla da tastiera durante la scrittura lascia da salvare il nuovo stato della mappa', conChrome,async t=>{
-    const p=await prepara(t);
+test('La mappa salva i rami e le spiegazioni senza riscrivere i fogli fotografati', conChrome,async t=>{
+    const p = await prepara(t);
     await disegna(p,true);
-    await salva(p,'In viaggio');
-    await nodo(p,'semi').tap();
-    await premi(p,'Descrivi');
-    await campo(p,'Descrizione').fill('Non ancora salvata');
-    await premi(p,'Conferma');
+    await p.evaluate(()=>{
+        const put = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = function (dati,...args) {
+            if (dati.pagine) throw new DOMException('Nessuno spazio per altre foto','QuotaExceededError');
+            return put.call(this,dati,...args);
+        };
+    });
+    await nodo(p,'vento').tap();
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await campo(p,'Parole del collegamento').fill('con il');
+    await campo(p,'Spiegazione del legame').fill('I semi viaggiano nel vento.');
+    await premi(p,'Collega');
+    await archiviata(p);
+    await riapriMappa(p);
+    await premi(p,'Collegamento Trasporto con il vento');
+    assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'I semi viaggiano nel vento.');
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Un’altra scheda ha già aggiornato il documento. Si può restare o tornare alla versione in Biblioteca',conChrome,async t=>{
+    const p = await prepara(t);
+    await disegna(p,true);
+    await archiviata(p);
+    await p.evaluate(async()=>{
+        const db = MappAIInquadraArchivio.crea();
+        const [lettura] = await db.lista();
+        await db.rinomina(lettura, 'Versione più recente', 'Scienze');
+    });
+    await nodo(p,'vento').tap();
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await premi(p,'Collega');
+    await p.getByRole('alert').filter({hasText:/lettura è cambiata/}).waitFor();
+    assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),0);
+    await premi(p,'Torna in Biblioteca');
+    await premi(p,'Resta qui');
+    assert.equal(await pulsante(p,'Collegamento Trasporto vento').count(),1);
+    await premi(p,'Torna in Biblioteca');
+    await premi(p,'Scarta modifiche locali');
+    await p.locator('.il-libro').getByText('Versione più recente',{exact:true}).tap();
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
+    assert.equal(await pulsante(p,'Collegamento Trasporto vento').count(),0);
+    assert.equal(await p.locator('.il-arco').count(),1);
+    await archiviata(p);
+    assert.deepEqual(p.errori,[]);
+});
+
+async function rallentaConferma(p) {
     // Ritarda solo la notifica di completamento, dopo la scrittura reale in IndexedDB.
     await p.evaluate(()=>{
         const proto=Object.getOwnPropertyDescriptor(IDBTransaction.prototype,'oncomplete');
@@ -892,19 +945,46 @@ test('Annulla da tastiera durante la scrittura lascia da salvare il nuovo stato 
             }
         });
     });
-    await premi(p,'Salva');
+}
+test('Ricarica immediata con un secondo collegamento mentre il primo è in scrittura',conChrome,async t=>{
+    const p=await prepara(t);
+    await disegna(p,true);
+    await archiviata(p);
+    await rallentaConferma(p);
+    for (const [figlio,padre] of [['vento','Trasporto'],['semi','vento']]) {
+        await nodo(p,figlio).tap();
+        await premi(p,'Collega');
+        await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:padre});
+        await premi(p,'Collega');
+        if (figlio==='vento') await p.waitForFunction(()=>!!window.scritturaFinita);
+    }
+    assert.equal(await p.locator('.il-arco').count(),3);
+    assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),0);
+    await riapriMappa(p);
+    assert.equal(await pulsante(p,'Collegamento Trasporto vento').count(),1);
+    assert.equal(await pulsante(p,'Collegamento vento semi').count(),1);
+    await archiviata(p);
+    await riapriMappa(p);
+    await verificaEtichettaNodo(p,'semi','semi · Trasporto · Livello 3');
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Annulla da tastiera durante la scrittura conserva la nuova versione anche all’uscita', conChrome,async t=>{
+    const p=await prepara(t);
+    await disegna(p,true);
+    await archiviata(p);
+    await nodo(p,'semi').tap();
+    await premi(p,'Descrivi');
+    await campo(p,'Descrizione').fill('Descrizione da annullare');
+    await rallentaConferma(p);
+    await premi(p,'Conferma');
     await p.waitForFunction(()=>!!window.scritturaFinita);
     await pulsante(p,'Annulla ultima modifica').press('Enter');
-    await p.evaluate(()=>scritturaFinita());
-    await p.locator('.il-contenuto[aria-busy=true]').waitFor({state:'detached'});
     assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),0);
-    await premi(p,'Salva');
-    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
-    await p.reload();
-    await scegli(p,'Biblioteca');
-    await p.locator('.il-libro').getByText('In viaggio').tap();
-    await avanza(p,'Leggi');
-    await avanza(p,'Evidenzia');
+    await scegli(p,'Studia');
+    await p.evaluate(()=>scritturaFinita());
+    await p.locator('.il-box').waitFor({state:'detached'});
+    await riapriMappa(p);
     await nodo(p,'semi').tap();
     await premi(p,'Descrivi');
     assert.equal(await campo(p,'Descrizione').inputValue(),'');

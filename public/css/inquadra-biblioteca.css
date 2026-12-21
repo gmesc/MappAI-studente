@@ -73,14 +73,12 @@ html.studente .il-archivio .il-materia select.mn-filtro__v {
   text-align: center;
 }
 .il-biblioteca .il-vuoto svg { color: var(--rs-hover); width: 52px; height: 52px; }
-.il-box .mm-head .il-salva { display: inline-flex; align-items: center; flex: none; gap: 8px; font-size: 17px; }
 html.studente .il-box .mm-head__testi { min-width: 0; flex: 1; }
 html.studente .il-box .mn-briciole .mn-briciole__l:last-child { flex-shrink: 0; }
 /* Si accorcia solo il titolo del documento. La sezione e la pagina
    restano leggibili anche con la colonna degli evidenziatori aperta. */
 @media (max-width: 960px) {
   html.studente.manifesto .mm-box--piena.il-percorso > .mm-head { gap: 8px; }
-  html.studente .il-lettura .mm-head .il-salva { min-width: 100px; font-size: 16px; padding-inline: 8px; gap: 5px; }
   html.studente .il-lettura .mn-briciole { --mn-tit-fs: 25px; --mn-bric-scale: .64; gap: 4px; }
 }
 @media (max-width: 760px) {
@@ -93,7 +91,6 @@ html.studente .il-box .mn-briciole .mn-briciole__l:last-child { flex-shrink: 0; 
   html.studente.manifesto .il-lettura .mm-head .mm-head__testi { flex: 1 1 0; }
   .il-box .il-azioni-lettura { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; }
   html.studente .mm-box.il-box .mn-briciole { --mn-tit-fs: 24px; --mn-bric-scale: .67; gap: 5px; }
-  .il-box .mm-head .il-salva svg { flex-shrink: 0; }
   .il-biblioteca .il-libro { padding: 8px; gap: 6px; }
   .il-biblioteca .il-libro .il-titolo { padding-inline: 8px; }
   .il-biblioteca .il-libro .il-titolo svg { display: none; }

@@ -285,7 +285,7 @@ test('La testata cambia icona e apre la Cabina della sezione con gli stessi cont
     await p.getByRole('combobox',{name:'Dimensione del testo'}).selectOption('32');
     await pulsante(p,'Fatto').tap();
     assert.deepEqual(await testata.locator('.il-azioni-lettura').getByRole('button').allInnerTexts(),
-        ['Leggi','Parole','Salva','']);
+        ['Leggi','Parole','']);
     assert.equal(await testata.locator('.mm-close').isVisible(),false);
     await scegli(p,'Biblioteca');
     const cabinaBiblioteca = p.getByRole('button',{name:'Apri la Cabina di Biblioteca'});
@@ -309,9 +309,6 @@ test('La testata cambia icona e apre la Cabina della sezione con gli stessi cont
     await p.locator('.il-foto img').waitFor();
     await tocca(p,.19,.18);
     await pulsante(p,'Aggiungi parola').tap();
-    assert.ok(await pulsante(p,'Salva').isVisible());
-    assert.equal(await salvata.count(),0);
-    await pulsante(p,'Salva').tap();
     await salvata.waitFor();
     assert.equal(await pulsante(p,'Salva').count(),0);
     assert.doesNotMatch(await testata.innerText(),/Salvata/);
@@ -398,9 +395,12 @@ test('Lo stesso pulsante indica Leggi, Evidenzia e Mappa e torna al punto di let
 
 test('Con una lettura dal titolo lungo la pagina e i comandi restano visibili anche in finestra stretta', conChrome, async t => {
     const p = await leggi(t);
-    await pulsante(p,'Salva').tap();
-    await p.getByLabel('Titolo della lettura').fill('Storia delle antiche civiltà del Mediterraneo e dell’Asia Minore');
-    await pulsante(p,'Salva sul dispositivo').tap();
+    await scegli(p,'Biblioteca');
+    await pulsante(p,'Modifica titolo e materia di I semi in viaggio').tap();
+    const titolo='Storia delle antiche civiltà del Mediterraneo e dell’Asia Minore';
+    await p.getByLabel('Titolo della lettura').fill(titolo);
+    await pulsante(p,'Fatto').tap();
+    await p.locator('.il-libro').getByText(titolo,{exact:true}).tap();
     await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
     for (const width of [1366,1194,1024,961,820,768,564]) {
         await p.setViewportSize({width,height:1024});

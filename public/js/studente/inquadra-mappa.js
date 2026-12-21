@@ -1,5 +1,5 @@
-/* Editor nel progetto della lettura. Le modifiche tornano allo stesso
-   comando Salva della pagina. Il disegno non cambia i dati delle fonti. */
+/* L’editor modifica il progetto della lettura. Il lettore conserva ogni
+   modifica confermata insieme alle parole e ai rimandi alla fonte. */
 (function () {
     'use strict';
     const M = window.MappAIInquadraMappaCore;
