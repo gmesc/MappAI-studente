@@ -433,6 +433,52 @@ test('Una mappa breve entra in orizzontale e la rotazione conserva in vista la p
     assert.deepEqual(p.errori,[]);
 });
 
+test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con più aree',conChrome,async t=>{
+    const p = await avvia(t,{lingua:'en',width:768,height:1024});
+    await scegli(p,'Read');
+    await premi(p,'Take a photo');
+    await premi(p,'Photo');
+    await premi(p,'Highlight');
+    for (const [area,colore,parola] of [['Transport','Green','vento'],['Seeds','Yellow','semi']]) {
+        await premi(p,'New area');
+        await campo(p,'Area name').fill(area);
+        await p.getByRole('radio',{name:colore,exact:true}).check();
+        await premi(p,'Create area');
+        await tocca(p,parola);
+        await premi(p,'Add keyword');
+    }
+    await premi(p,'Map');
+    await campo(p,'Central concept').fill('Seeds');
+    await premi(p,'Next');
+    await premi(p,'Open map');
+    const indice=p.getByRole('complementary',{name:'Keywords',exact:true});
+    assert.deepEqual(await indice.getByRole('button').allInnerTexts(),['vento','p.1','','semi','p.1','']);
+    assert.equal(await indice.getByRole('group').count(),2);
+    assert.equal(await p.getByRole('slider',{name:'Levels'}).isDisabled(),true);
+    await pulsante(p,'Arrange').press('Enter');
+    await pulsante(p,'Center').press('Enter');
+    await pulsante(p,'Edit semi').press('Enter');
+    await pulsante(p,'Area for semi: Seeds').press('ArrowDown');
+    await p.keyboard.press('ArrowRight');
+    await p.keyboard.press('Enter');
+    await pulsante(p,'Update').press('Enter');
+    assert.deepEqual(await indice.getByRole('group',{name:'Transport'}).getByRole('button').allInnerTexts(),
+        ['vento','p.1','','semi','p.1','']);
+    await premi(p,'Page');
+    assert.equal(await p.getByRole('complementary',{name:'Highlighters'}).count(),1);
+    await premi(p,'Read');
+    await premi(p,'Save');
+    await campo(p,'Subject').fill('Science');
+    await premi(p,'Save on device');
+    await p.locator('.il-salvata').waitFor();
+    await scegli(p,'Library');
+    const filtro = p.getByRole('combobox',{name:'Subject'});
+    await filtro.selectOption({label:'Science'});
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).waitFor();
+    assert.deepEqual(p.errori,[]);
+    assert.deepEqual(p.esterne,[]);
+});
+
 test('Su iPad verticale restano toccabili anche le parole dei legami fra due nodi sullo stesso livello',conChrome,async t=>{
     const p = await prepara(t,{width:820,height:1180});
     await disegna(p,true);
