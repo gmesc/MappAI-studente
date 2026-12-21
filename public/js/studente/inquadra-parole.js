@@ -27,7 +27,8 @@
         segni.setAttribute('aria-hidden','true');
         foto.insertBefore(segni,foto.querySelector('.il-riga-foto'));
         const haSegno = new Set();
-        function marca(fonte, area, inCorso) {
+        const vicino = {block:'nearest',inline:'nearest'};
+        function marca(fonte, area, inCorso, parolaFoto) {
             if (fonte.pagina !== indice()) return;
             const stile = K.stile(progetto(),area);
             for (const r of K.tratti(pagina(),fonte)) {
@@ -43,10 +44,11 @@
                     span.classList.toggle('il-in-corso',!!inCorso);
                     span.title = K.tema(progetto(),area)?.nome || aree.senza;
                     haSegno.add(span);
+                    if (v === parolaFoto) striscia.scrollIntoView(vicino);
                 }
             }
         }
-        function dipingi() {
+        function dipingi(parolaFoto) {
             segni.replaceChildren();
             for (const span of haSegno) {
                 span.classList.remove('il-marcata','il-in-corso');
@@ -55,7 +57,7 @@
             }
             haSegno.clear();
             for (const v of progetto().voci) for (const f of v.fonti) marca(f,v.area,false);
-            if (sceltaTesto) marca(sceltaTesto,selezionata,true);
+            if (sceltaTesto) marca(sceltaTesto,selezionata,true,parolaFoto);
             pulsante.setAttribute('aria-description', t('Parole raccolte ', 'Collected keywords ') + progetto().voci.length);
         }
         function azzera() {
@@ -112,7 +114,7 @@
             azzera();
             evidenziando(false);
         }
-        function tocca(v) {
+        function tocca(v,sullaFoto) {
             if (!pagina().blocchi.length) return;
             if (!v) {
                 nota.textContent = t('Qui non trovo una parola. Prova nella vista Testo.', 'No word found here. Try Text view.');
@@ -124,7 +126,10 @@
             nome.hidden = annulla.hidden = aggiungi.hidden = false;
             aggiungi.disabled = false;
             nota.textContent = sceltaTesto.testo.length > 120 ? t('Dai un titolo breve alla selezione.', 'Give the selection a short name.') : '';
-            dipingi();
+            // Se la conferma copre la parola porta in vista solo il bordo
+            // mancante, senza spostare l'altra metà della vista Mista.
+            dipingi(sullaFoto ? v : null);
+            if (!sullaFoto) parole.get(v)?.scrollIntoView(vicino);
         }
         nome.addEventListener('input', () => { aggiungi.disabled = !nome.value.trim(); });
         async function registra() {
@@ -226,7 +231,7 @@
                 }
                 const voci = K.filtra(p,filtro);
                 if (!voci.length) corpo.append(el('p','il-aiuto',p.voci.length ? t('Non ci sono parole in questa area.', 'No keywords in this area.') :
-                    t('Scegli Evidenzia e tocca una parola sulla foto o nel testo.', 'Choose Highlight and tap a word in the photo or text.')));
+                    t('Nessuna parola chiave.', 'No keywords yet.')));
                 for (const v of voci) {
                     const scheda = el('article','il-termine');
                     scheda.style.setProperty('--evidenziatore',K.stile(p,v.area).hex);

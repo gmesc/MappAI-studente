@@ -357,6 +357,26 @@ test('Con una lettura dal titolo lungo la pagina e i comandi restano visibili an
     assert.deepEqual(p.errori,[]);
 });
 
+test('La conferma lascia visibile la parola evidenziata sul bordo inferiore della foto',conChrome,async t=>{
+    const p = await leggi(t);
+    await pulsante(p,'Parole').tap();
+    assert.equal(await p.locator('.il-raccolta .il-aiuto').innerText(),'Nessuna parola chiave.');
+    await p.keyboard.press('Escape');
+    await p.locator('.il-lettura .il-cabina').tap();
+    await p.getByRole('combobox',{name:'Zoom della foto'}).selectOption('1.25');
+    await pulsante(p,'Fatto').tap();
+    await avanza(p,'Leggi');
+    await tocca(p,.19,.545);
+    const tratto = await p.locator('.il-foto .il-in-corso').boundingBox();
+    const zona = await p.locator('.il-originale').boundingBox();
+    assert.ok(tratto.y >= zona.y && tratto.y+tratto.height <= zona.y+zona.height);
+    assert.ok(tratto.y+tratto.height >= zona.y+zona.height-10);
+    assert.equal(await p.getByLabel('Parola chiave',{exact:true}).inputValue(),'Disegna');
+    await pulsante(p,'Annulla').tap();
+    assert.equal(await p.locator('.il-palette').isVisible(),false);
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Il pinch ingrandisce e riduce la foto senza selezionare o leggere una zona', conChrome, async t => {
     const p = await leggi(t);
     const originale = p.locator('.il-originale');

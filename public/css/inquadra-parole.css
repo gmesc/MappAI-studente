@@ -3,7 +3,7 @@
 .il-lettura .il-foto .il-segni { inset: 0; }
 .il-lettura .il-tratto { position: absolute; mix-blend-mode: multiply; border-radius: .18em; }
 .il-lettura .il-marcata { background-color: var(--evidenziatore); color: #202835; }
-.il-lettura .il-in-corso { outline: 3px solid var(--rs-hover); }
+.il-lettura .il-in-corso { outline: 3px solid var(--rs-hover); scroll-margin: 4px; }
 .il-lettura .il-marcata[aria-current=true] { color: #142033; box-shadow: inset 0 -3px #142033; }
 .il-box :is(.il-strumenti-progetto,.il-inserisci,.il-filtri,.il-termine-testa,.il-citazione) {
   display: flex; align-items: center; gap: 8px;

@@ -166,7 +166,7 @@
                 const v = e.detail === 0
                     ? (e.target.closest('.il-parola') || scelta || e.target.querySelector('.il-parola'))?.parola
                     : vediParola(e);
-                if (marcatore) marcatore(v);
+                if (marcatore) marcatore(v,nodo === foto);
                 else singola(v);
             }, true);
         }
