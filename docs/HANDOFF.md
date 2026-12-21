@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+**21 dicembre 2026 · [Inquadra e leggi](tasks/inquadra-e-leggi.md)**. Implementato nel Reader fino a `7fca1e2` dopo l'allineamento con ADMIN restyle. Sul primo livello di Studia si sceglie Leggi senza aprire una mappa. La lettura usa Vision e una voce locale. Verificate 206 prove, 179 copie, build senza firma, lettura nel simulatore con il foglio sintetico. Scatto fisico e ascolto con l'allievo da verificare. Per disattivare la funzione, `mappai_studente_inquadra=0`. Nessun push.
+
 **21 dicembre 2026 · STUDIA e INSEGNA**. Studente riprende la gerarchia di Docente e usa Atkinson Hyperlegible Next salvo preferenze in Cabina. In [STUDIA](tasks/restyle-studente-ipad.md#13-sidebar-e-nomi-dei-materiali) la selezione ha 10 px di rientro per lato e lo stesso grigio della console. Nomi lunghi su una riga con puntini sia nella barra laterale sia nelle tabelle dei materiali. [Allineate tutte le 38 copie](tasks/allineamento-copie-studente.md) e incluso il modulo dei comandi PDF. Verificati 179 file identici a Docente e 178 prove superate su 178 con Chrome attivo.
 
 17 dicembre 2026. [Copia del modulo delle finestre](tasks/avvio-silenzioso-chiave-ai.md) dopo la correzione dell’avvio del docente. Verificata la corrispondenza byte per byte di `mappai-ui-modals.js`. Le 45 divergenze precedenti sono rimaste invariate. Il catalogo dei modelli rimane disattivato. Con un profilo vuoto Studente continua a presentare le due mappe dimostrative.

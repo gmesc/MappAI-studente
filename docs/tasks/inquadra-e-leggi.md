@@ -53,10 +53,20 @@ Prove sui confini osservabili: ingresso STUDIA e uscita, camera → pagina ricon
 
 ## 7. Criterio Done
 
-- [ ] Percorso dallo scatto alla lettura, selezione e gestione degli errori verificati — in corso.
-- [ ] Suite e perimetro dei commit documentati — in corso.
+- [x] Percorso dallo scatto alla lettura, selezione e gestione degli errori verificati per componenti. Il 21/12 Vision su Mac riconosce 6 righe di un foglio sintetico inclinato, compresa la negazione NON e la sua posizione. Prova Swift della guida superata. Il 21/12 in WKWebView su simulatore iPad A16 26.5 verificati errore della fotocamera assente, 1 voce locale italiana e due frasi con eventi di parola. Per la lettura la foto sintetica e il JSON prodotti da Vision sono stati inseriti al confine della fotocamera in una copia della build di test. Audio silenziato per la prova. Nessuno scatto reale simulato come superato.
+- [x] Al commit `7fca1e2` su base ADMIN `3340390`, suite completa 206/206 con Chrome e `MAPPAI_TEST_IPAD=1`, comprese rotazione e 13 prove del lettore. Verifica 179 copie identiche. Build per simulatore e per iOS generico senza firma. Confrontati `git diff --name-only` e file nuovi con §2 a ogni modifica. I due packet sono entrati insieme prima del codice.
 - [ ] Giacomo su iPad fisico prova scatto automatico e manuale, assistenza, voce, rotazione e ripresa sul foglio — aspetta Giacomo.
 
 ## 8. Condizioni di stop
 
 Serve un file vietato, un invio esterno, un cambiamento al formato delle mappe, una modifica concorrente non conciliabile o un errore nuovo non spiegato. Lasciare esplicite le prove che richiedono la fotocamera fisica.
+
+## 9. Ripetere il collaudo
+
+Usare una copia di prova del Reader. Dopo `npm ci`, eseguire `npm test` e `npm run verifica` con `MAPPAI_RE` impostato alla radice di Docente. Per le prove grafiche rendere Playwright disponibile a Node e Chrome al browser di prova, poi `MAPPAI_TEST_IPAD=1 npm test`. Il banco apre solo le risorse locali e crea il documento in memoria.
+
+Su macOS si possono compilare con `swiftc` le coppie `tools/inquadra/ProvaGuida.swift` e `Guida.swift`, `tools/inquadra/ProvaFoglio.swift` e `Foglio.swift`. I sorgenti del plugin sono in `plugins/mappai-inquadra/ios/Sources/InquadraPlugin/`. Passare alla seconda prova una cartella temporanea vuota per la pagina fittizia e le sue coordinate.
+
+In una copia di collaudo iOS, creare la piattaforma con `npx cap add ios` se manca. Eseguire `python3 tools/plist-ipad.py` e `npx cap sync ios` prima di compilare da Xcode. Verificare la presenza di InquadraPlugin. Una pagina Web nel browser non ha la fotocamera nativa dell'app.
+
+Su iPad provare i due orientamenti, sia con autorizzazione negata sia con autorizzazione concessa, scatto a mano e automatico, ombra, prospettiva, voce di guida, modalità verifica, rientro dallo sfondo, gesto su una parola vicino al margine e due pagine. Controllare anche che la spia della fotocamera si spenga e che Ricevi dal docente continui a leggere i QR.
