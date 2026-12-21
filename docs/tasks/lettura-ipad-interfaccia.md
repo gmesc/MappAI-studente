@@ -44,8 +44,8 @@ Comandi reali del lettore e dei menu nel banco iPad. Studia, Leggi e Biblioteca,
 
 ## 7. Criterio Done
 
-- [ ] Interfaccia del lettore e Parole verificata in verticale e orizzontale.
-- [ ] Salvataggio e navigazione verificati anche se il disco rifiuta la scrittura.
+- [x] Interfaccia del lettore e Parole verificata in verticale e orizzontale — In `4ddffee` i toggle e i comandi in basso. In `85c44b2` Cabina della sezione, comandi in testata, Evidenzia e pinch. In `63342db` menu delle aree e larghezza orizzontale. Verificati tocco, tastiera e focus, colori, bersagli da almeno 44 px e viste Chrome a 820 × 1180 e 1180 × 820. Gesto a due dita verificato con eventi tattili nel browser.
+- [x] Salvataggio e navigazione verificati anche se il disco rifiuta la scrittura — `758016d` salva prima del cambio di sezione e lascia la pagina aperta se l'archivio non accetta la scrittura. Riaperti prima scansione, pagina aggiunta e mappa con descrizione. Verifica resta temporanea. Suite Studente 257/257 con Chrome, 179 copie condivise identiche e perimetro controllato con Git.
 - [ ] Collaudo sul dispositivo con Giacomo — aspetta Giacomo.
 
 ## 8. Condizioni di stop
