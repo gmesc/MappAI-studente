@@ -145,6 +145,7 @@
             }
         });
         function raggiungi(fonte) {
+            mappa?.chiudi();
             const {blocco, da} = fonte.parti[0];
             if (!pagine[fonte.pagina]?.pagina.blocchi[blocco]) return;
             paginaA(fonte.pagina, {blocco, da});
@@ -153,6 +154,10 @@
         const raccolta = progetto && window.MappAIInquadraParole.monta({
             elementi, progetto, aggiorna, foto, parole, pagina:() => pagina, paginaDi:i => pagine[i]?.pagina, indice:() => indice,
             pannelli, consiglio, strumenti, gesti, pausa:voce.pausa, raggiungi, rettangolo
+        });
+        const mappa = raccolta && window.MappAIInquadraMappa.monta({
+            elementi, contenuto, progetto, aggiorna, opzioni, raccolta, ferma:voce.ferma,
+            testata:() => testata(indice), raggiungi, avvisa
         });
         function ascolta(parti) {
             daRiprendere = false;
@@ -261,12 +266,15 @@
         (azione.disabled ? rifai : azione).focus({preventScroll:true});
         return {
             indice: () => indice, posizione,
+            indietro: () => mappa?.chiudi(),
             ferma: voce.ferma,
             pausa: voce.pausa,
             distruggi() {
                 if (distrutto) return;
                 distrutto = true;
                 gesti.annulla();
+                mappa?.distruggi();
+                contenuto.classList.remove('il-in-mappa');
                 aspetto.chiudi();
                 voce.ferma();
                 document.removeEventListener('visibilitychange', sospendi);

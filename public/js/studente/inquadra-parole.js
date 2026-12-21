@@ -229,7 +229,7 @@
             await aree.finestra(t('Parole chiave','Keywords'),'highlighter',corpo,{taglia:'l'});
             if (daMostrare) raggiungi(daMostrare);
         }
-        return { pagina:esci, dipingi, aree, comandi };
+        return { pagina:esci, dipingi, aree, comandi, elenco };
     }
     window.MappAIInquadraParole = { monta };
 })();

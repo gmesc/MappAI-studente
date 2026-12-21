@@ -177,7 +177,9 @@
             });
             return scelta?.azione === 'chiudi';
         }
-        function esci() { return vai(volume ? 'biblioteca' : 'studia'); }
+        function esci() {
+            if (!lettore?.indietro()) return vai(volume ? 'biblioteca' : 'studia');
+        }
         async function vai(id) {
             if (salvataggio || chiuso || (opzioni.verifica && id === 'biblioteca')) return;
             if (sezione === id && !pagine.length && id === 'leggi') return;
@@ -262,7 +264,8 @@
             }
         }
         function testata(indice) {
-            const dopo = indice == null ? [] : [t('Pagina ', 'Page ') + (indice + 1)];
+            const dopo = contenuto.classList.contains('il-in-mappa') ? [t('Mappa','Map')] :
+                indice == null ? [] : [t('Pagina ', 'Page ') + (indice + 1)];
             if (volume) dopo.unshift(volume.titolo);
             percorso(box, sezione, dopo, vai, () => vai('biblioteca'), opzioni.verifica);
             const titolo = sezione === 'leggi' ? t('Leggi', 'Read') : t('Biblioteca', 'Library');
