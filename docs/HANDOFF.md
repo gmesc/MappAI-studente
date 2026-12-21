@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+**22 dicembre 2026 · [Foto adattata alla rotazione](tasks/lettura-ipad-interfaccia.md)**. Da `760aa7b` al 100% la foto segue l’altezza in orizzontale e la larghezza in verticale. Verificati anche Mista, cambio pagina, pinch e selezione vicino al bordo. Passate 292 prove in Chrome e verificate 179 copie condivise. Build di sviluppo 1.1 (11) installata sopra la 1.1 (10) e avviata sull’iPad Pro. Il controllo privacy è passato su 294 file firmati. I file IndexedDB rilevati prima e dopo hanno gli stessi metadati.
+
 **22 dicembre 2026 · Build di collaudo 1.1 (10) sull’iPad Pro.** Compilata da `01257f9` con firma di sviluppo locale. Include il salvataggio automatico, i comandi aggiornati della mappa e le esportazioni PDF per attività. Installata via cavo sopra la 1.1 (9) e avviata. I tre file dell’archivio IndexedDB sono stati rilevati prima e dopo l’installazione con gli stessi metadati. Controllo privacy superato sui 294 file dell’app firmata. Il numero 10 è impostato nella sola compilazione di collaudo. Resta da provare il percorso completo sul dispositivo con Giacomo.
 
 **22 dicembre 2026 · [Salvataggio automatico delle letture](tasks/lettura-mappa-autosalvataggio.md)**. Giacomo ha approvato l’ADR 0047, le prove e l’estensione a tutte le viste della lettura. Da `ae3254a` la scansione, le pagine aggiunte o rifatte e ogni modifica confermata in Leggi, Evidenzia e Mappa si salvano sul dispositivo. Salva è rimosso dalle tre viste. Titolo e materia si modificano dalla matita della Biblioteca con Fatto. Verifica resta temporanea.
