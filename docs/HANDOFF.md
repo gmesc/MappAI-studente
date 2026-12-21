@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+**21 dicembre 2026 · [Studente 1.1 (8) su iPad](tasks/lettura-ipad-dettatura.md)**. La build di sviluppo è installata e avviata via cavo sull'iPad Pro senza disinstallare la 1.1 (7). Contiene la nuova interfaccia, il salvataggio dalla briciola e la correzione `ae1a472` della dettatura. Passano i 259 test di Studente con Chrome. Verificati i 291 file della build prima del trasferimento. Rimangono il pinch e la dettatura con voce reale sul dispositivo. Nessun caricamento.
+
 **21 dicembre 2026 · [Interfaccia di Leggi e Biblioteca](tasks/lettura-ipad-interfaccia.md)**. In `63342db` completati Cabina della sezione, toggle, pinch, Evidenzia e menu delle aree. Con l'ADR 0044 il cambio di sezione attende il salvataggio su iPad anche della prima scansione. Verifica resta temporanea. Suite con Chrome 257/257 e 179 copie identiche. Il pinch su iPad fisico e il percorso di classe restano da collaudare. Segue il [packet dettatura](tasks/lettura-ipad-dettatura.md), poi la build sul dispositivo.
 
 **21 dicembre 2026 · [Studente 1.1 (7) su iPad](tasks/versione-ipad-build-7.md)**. Aggiornata e avviata via cavo la copia di sviluppo sull'iPad Pro, senza disinstallare la 1.1 (6). Verificati build e processo. Con `de2ecd4` la preparazione di iOS allinea Debug e Release rispettando i numeri successivi. Passano le 251 prove con Chrome e coincidono tutte le 179 copie. Da confermare con Giacomo il percorso dal foglio alla consegna. Nessun invio ad Apple. Prima di distribuire leggere il [perimetro della copia di collaudo](tasks/versione-ipad-build-7.md#9-come-ripetere-la-prova) e ricontrollare i materiali e i numeri in App Store Connect.

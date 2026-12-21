@@ -40,9 +40,15 @@ Attraverso i campi della mappa e i comandi del plugin verificare permessi, lingu
 
 ## 7. Criterio Done
 
-- [ ] Regola di correzione verificata nel codice e nelle prove automatiche.
+- [x] Regola di correzione verificata nel codice e nelle prove automatiche — `ae1a472` restituisce la frase finale con la risposta del plugin Capacitor. Fine attende la disponibilità dell'ingresso e blocca le richieste ripetute. Il riconoscitore locale viene scelto dopo i permessi, considerando la lingua preferita e le varianti disponibili. La chiusura libera la sessione audio dopo la conclusione. Verificati 259 test con Chrome, dieci codici di esito in Swift e 179 copie identiche. Compilata e firmata la 1.1 (8) per iPad.
 - [ ] Una dettatura reale immette testo con Fine e interrompe il microfono quando si esce — aspetta Giacomo.
 
 ## 8. Condizioni di stop
 
 Riproduzione che richiede testi personali, cambio al requisito locale esclusivo, vincolo tecnico verificato sull'iPad, esito privacy bloccante o errore nuovo non spiegato.
+
+## 9. Aggiornamento e prova sul dispositivo
+
+Sull'iPad Pro 12,9" erano presenti iOS 26.7.3 e Studente di sviluppo 1.1 (7). Aggiornata via cavo a 1.1 (8) senza disinstallazione, con l'identificatore originale. Firma locale, profilo con il dispositivo e controllo privacy di 291 file verificati prima di trasferire. Confermati numero, avvio e processo attivo dopo il trasferimento. La copia di prova esclude le risorse di sviluppo, le mappe demo con PDF e l'immagine della vecchia guida con QR, come nel collaudo precedente. Il progetto Xcode generato per la build è separato. Nessun caricamento.
+
+Per provare in classe, aprire una mappa di fantasia e dettare una descrizione o la spiegazione di un legame. Attendere «Parla ora», dire una frase breve e toccare «Fine». Verificare il testo nel campo, l'arresto del microfono e il comportamento con «Annulla dettatura». I messaggi distinguono permesso, ingresso audio, dati locali mancanti, dettatura disattivata ed errore del riconoscitore [secondo i codici di Apple](https://developer.apple.com/documentation/speech/sfspeechrecognitiontask/error). Non abbiamo ancora una prova con voce reale sull'iPad aggiornato.
