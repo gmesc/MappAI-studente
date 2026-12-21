@@ -44,7 +44,9 @@
         posizioni[id] = punto;
         return {...p,mappa:{...p.mappa,posizioni}};
     }
-    function riordina(p) { return {...p,mappa:{...p.mappa,posizioni:{}}}; }
+    function riordina(p) {
+        return {...p,mappa:{...p.mappa,orizzontale:!p.mappa.orizzontale,posizioni:{}}};
+    }
     function genitori(legami) {
         return new Map(legami.filter(e => !e.isCross).map(e => [e.target,e.source]));
     }
@@ -117,9 +119,10 @@
             senzaSpiegazione:legami.filter(l => !l.explanation).map(l => l.id)
         };
     }
-    function vista(p) {
-        const m = p.mappa, legami = m.legami;
-        const nodi = elenco(p).map(n => ({...n, desc:m.descrizioni[n.id] || '', level:null, group:null}));
+    function vista(p, limite = Infinity) {
+        const m = p.mappa;
+        let legami = m.legami;
+        let nodi = elenco(p).map(n => ({...n, desc:m.descrizioni[n.id] || '', level:null, group:null}));
         const perId = new Map(nodi.map(n => [n.id,n]));
         const sopra = genitori(legami);
         // Solo i discendenti effettivi del centro ricevono livello e gruppo.
@@ -140,6 +143,18 @@
             f.group = n === radice ? nodi.indexOf(f) : n.group;
             coda.push(f);
         }
+        // Il filtro agisce dopo il calcolo dei livelli, prima di disporre i
+        // nodi. Anche una parola libera vicina a un'area nascosta resta visibile.
+        const livelli = coda.at(-1).level;
+        if (limite < livelli) {
+            nodi = nodi.filter(n=>n.level === null || n.level <= Math.max(0,limite));
+            const visibili = new Set(nodi.map(n=>n.id));
+            legami = legami.filter(l=>visibili.has(l.source) && visibili.has(l.target));
+            for (const [id,rami] of figli) {
+                if (visibili.has(id)) figli.set(id,rami.filter(n=>visibili.has(n.id)));
+                else { figli.delete(id); perId.delete(id); }
+            }
+        }
         // Proiezione temporanea per il solo disegno. Raggruppare le parole
         // libere vicino all'area non modifica legami, parent, level o group.
         for (const n of nodi) {
@@ -152,45 +167,54 @@
         const ordine = [radice];
         for (const n of ordine) ordine.push(...figli.get(n.id));
         if (ordine.length !== nodi.length) rifiuta('CICLO');
+        // Nell'ordine da sinistra i livelli avanzano su x e i fratelli
+        // si distribuiscono su y. Le coordinate manuali restano quelle del foglio.
+        const orizzontale = m.orizzontale;
+        const lato = orizzontale ? 'y' : 'x', asse = orizzontale ? 'x' : 'y';
+        const passo = orizzontale ? 150 : CARD.dx;
+        const profondita = orizzontale ? 384 : CARD.dy;
+        const inizio = orizzontale ? CARD.dx/2 : 75;
+        const spazio = (orizzontale ? CARD.w : CARD.h) + 8;
+        const ingombro = (orizzontale ? CARD.h : CARD.w) + 8;
         const larghezze = new Map(), inizi = new Map([[RADICE,0]]);
         for (let i = ordine.length - 1; i >= 0; i--) {
             const n = ordine[i];
-            larghezze.set(n.id, figli.get(n.id).reduce((w,f) => w + larghezze.get(f.id), 0) || CARD.dx);
+            larghezze.set(n.id, figli.get(n.id).reduce((w,f) => w + larghezze.get(f.id), 0) || passo);
         }
         // Una posizione scelta a mano ha precedenza. Teniamo libero lo spazio
         // dei pulsanti anche quando cambia il ramo o si aggiunge una parola.
         const occupati = new Map();
-        function posiziona(n, x, y) {
-            const fascia = Math.floor(y/(CARD.h+8));
+        function posiziona(n, u, v) {
+            const fascia = Math.floor(v/spazio);
             const vicini = [fascia-1,fascia,fascia+1].flatMap(i => occupati.get(i) || [])
-                .filter(v => Math.abs(v.y-y)<CARD.h+8);
-            const minX = CARD.w/2+8, iniziale = Math.max(minX,x);
-            let passo = 0, candidato = iniziale;
-            while (vicini.some(v=>Math.abs(v.x-candidato)<CARD.w+8)) {
-                passo++;
-                candidato = iniziale + (passo%2 ? 1 : -1)*Math.ceil(passo/2)*CARD.dx;
-                if (candidato < minX) candidato = iniziale;
+                .filter(a => Math.abs(a[asse]-v)<spazio);
+            const minimo = ingombro/2+4, iniziale = Math.max(minimo,u);
+            let i = 0, candidato = iniziale;
+            while (vicini.some(a=>Math.abs(a[lato]-candidato)<ingombro)) {
+                i++;
+                candidato = iniziale + (i%2 ? 1 : -1)*Math.ceil(i/2)*passo;
+                if (candidato < minimo) candidato = iniziale;
             }
-            n.x = candidato;
-            n.y = y;
+            n[lato] = candidato;
+            n[asse] = v;
             if (!occupati.has(fascia)) occupati.set(fascia,[]);
             occupati.get(fascia).push(n);
         }
         for (const [id, manuale] of Object.entries(m.posizioni).reverse()) {
             const n = perId.get(id);
-            if (n && (n.area === manuale.area || n.parent)) posiziona(n,manuale.x,manuale.y);
+            if (n && (n.area === manuale.area || n.parent)) posiziona(n,manuale[lato],manuale[asse]);
         }
         for (const n of ordine) {
             const meta = larghezze.get(n.id) / 2;
-            if (n.x == null) posiziona(n,inizi.get(n.id)+meta,n.y ?? 75);
-            let inizio = n.x-meta;
+            if (n[lato] == null) posiziona(n,inizi.get(n.id)+meta,n[asse] ?? inizio);
+            let cursore = n[lato]-meta;
             for (const f of figli.get(n.id)) {
-                inizi.set(f.id,inizio);
-                if (f.y == null) f.y = n.y + CARD.dy;
-                inizio += larghezze.get(f.id);
+                inizi.set(f.id,cursore);
+                if (f[asse] == null) f[asse] = n[asse] + profondita;
+                cursore += larghezze.get(f.id);
             }
         }
-        return {nodi,legami,larghezza:Math.max(...nodi.map(n=>n.x)) + CARD.dx/2,
+        return {nodi,legami,livelli,larghezza:Math.max(...nodi.map(n=>n.x)) + CARD.dx/2,
             altezza: Math.max(...nodi.map(n=>n.y)) + 84};
     }
     return { RADICE, CARD, centro, trova, descrivi, sposta, riordina, collega, stacca, togliParola, rami, frase, rivedi, vista };

@@ -70,6 +70,54 @@ test('I cicli sono ammessi fra legami liberi e rifiutati nella gerarchia. Si puÃ
     assert.throws(()=>M.collega(r,{...l,id:'falso'}),{code:'LEGAME'});
 });
 
+test('Riordina alterna la direzione dei rami, conserva i legami e libera solo le posizioni manuali',()=>{
+    const p = collega(M.rami(roma()),'a1','p3','comprende');
+    const q = M.sposta(p,'p3',705,615);
+    const r = M.riordina(q);
+    assert.ok(nodo(r,'r0').x < nodo(r,'a1').x && nodo(r,'a1').x < nodo(r,'p3').x);
+    assert.equal(nodo(r,'a1').x,nodo(r,'a2').x);
+    assert.notEqual(nodo(r,'a1').y,nodo(r,'a2').y);
+    assert.equal(nodo(r,'p4').level,null);
+    assert.deepEqual(r.mappa.legami,p.mappa.legami);
+    assert.deepEqual(M.vista(JSON.parse(JSON.stringify(r))),M.vista(r));
+    assert.deepEqual(M.vista(M.riordina(r)),M.vista(p));
+    assert.equal(nodo(q,'p3').x,705);
+    const a = nodo(r,'a1');
+    const muovi = M.sposta(r,'a1',a.x-42,a.y+32);
+    assert.equal(nodo(muovi,'p4').x,nodo(r,'p4').x-42);
+    assert.equal(nodo(muovi,'p4').y,nodo(r,'p4').y+32);
+    const insieme = M.vista(M.sposta(r,'a2',a.x,a.y)).nodi;
+    for (const n of insieme) for (const altro of insieme) {
+        if (n !== altro) assert.ok(Math.abs(n.x-altro.x)>=M.CARD.w || Math.abs(n.y-altro.y)>=M.CARD.h);
+    }
+});
+
+test('Il limite di livello segue i rami spostati e lascia disponibili le parole libere e i legami visibili',()=>{
+    let p = collega(M.rami(roma()),'a1','p3');
+    p = collega(p,'p3','p4','finanziano');
+    p = collega(p,'p4','a2','utili a',{isCross:true});
+    p = collega(p,'p5','a1','decide',{isCross:true});
+    for (const progetto of [p,M.riordina(p)]) {
+        const intero = M.vista(progetto);
+        assert.equal(intero.livelli,3);
+        const soloCentro = M.vista(progetto,0);
+        assert.deepEqual(soloCentro.nodi.map(n=>n.id),['r0','p5']);
+        assert.equal(soloCentro.legami.length,0);
+        const v = M.vista(progetto,1);
+        assert.deepEqual(v.nodi.map(n=>n.id),['r0','a1','a2','p5']);
+        assert.deepEqual(v.legami.map(l=>l.rel),['','','decide']);
+        assert.equal(v.livelli,3);
+        assert.equal(M.vista(progetto,2).legami.length,4);
+        assert.deepEqual(M.vista(progetto),intero);
+        const q = collega(progetto,'r0','p3','riscuote',{sostituisci:true});
+        const dopo = M.vista(q,2);
+        assert.equal(dopo.livelli,2);
+        assert.equal(dopo.nodi.length,6);
+        assert.equal(dopo.legami.length,6);
+        assert.deepEqual(dopo,M.vista(q));
+    }
+});
+
 test('La revisione distingue parole libere e legami da chiarire senza produrre risposte',()=>{
     const p = M.descrivi(M.rami(roma()),'p3','Imposte raccolte in denaro.');
     const q = collega(p,'a1','p3','include');
