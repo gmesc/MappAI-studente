@@ -144,7 +144,39 @@ window.MappAISpiegazioni = (function () {
             else b.setAttribute('aria-hidden','true');
         }
     }
-    return {testo,titolo,scheda,apri,pulsante,primoPiano};
+    // Scarto al centro della curva, in coordinate del foglio. Solo i legami
+    // spiegati devono lasciare spazio anche al bersaglio del tocco. Geometria
+    // di disegno temporanea, senza spostare i nodi o cambiare il grafo.
+    function curvatura(l,nodi,raggio) {
+        if (!testo(l)) return 0;
+        const a=l.source,b=l.target;
+        const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+        if (!len || !Number.isFinite(len)) return 0;
+        const ux=dx/len,uy=dy/len,inizio=raggio(a),tratto=len-inizio-raggio(b);
+        if (tratto<=0) return 0;
+        const ostacoli=[];
+        for (const n of nodi) {
+            if (n===a || n===b) continue;
+            const x=n.x-a.x,y=n.y-a.y;
+            const t=(x*ux+y*uy-inizio)/tratto, lato=y*ux-x*uy;
+            if (!(t>0 && t<1) || Math.abs(lato)>280) continue;
+            // 4t(1-t) vale uno al centro e zero alle estremità della Bézier.
+            const peso=4*t*(1-t);
+            const spazio=raggio(n)+(Math.abs(t-0.5)*tratto<52 ? 34 : 10);
+            ostacoli.push({lato,peso,spazio});
+        }
+        if (!ostacoli.length) return 0;
+        const libero=h=>ostacoli.every(o=>Math.abs(o.lato-h*o.peso)>=o.spazio);
+        if (libero(l.bidirectional ? 20 : 0)) return 0;
+        // A parità di spazio preferire il lato sotto l'etichetta.
+        const verso=dx<0 ? -1 : 1;
+        for (const h of [68,96,128,164]) {
+            if (libero(h*verso)) return h*verso;
+            if (libero(-h*verso)) return -h*verso;
+        }
+        return 0;
+    }
+    return {testo,titolo,scheda,apri,pulsante,primoPiano,curvatura};
 })();
 
 function initD3Visualization() {
@@ -975,19 +1007,27 @@ window.applyDeepNodeDim = function (k) {
 
 function tick() {
     if (!g) return;
+    const deviazioni = new Map(), raggi = new Map();
+    function raggio(n) {
+        if (!raggi.has(n)) raggi.set(n,getNodeRadius(n));
+        return raggi.get(n);
+    }
     g.selectAll(".link").each(function (d) {
         const sx = d.source.x, sy = d.source.y, tx = d.target.x, ty = d.target.y;
         const len = Math.sqrt((tx - sx) ** 2 + (ty - sy) ** 2) || 1;
         const ux = (tx - sx) / len, uy = (ty - sy) / len;
-        const rs = getNodeRadius(d.source);
-        const rt = getNodeRadius(d.target);
+        const rs = raggio(d.source);
+        const rt = raggio(d.target);
         const x1 = sx + ux * rs, y1 = sy + uy * rs;
         const x2 = tx - ux * rt, y2 = ty - uy * rt;
         let pathD;
-        if (d.bidirectional) {
-            // Curva quadratica Bezier: offset perpendolare di 40px per distinguerla
+        const devia = d.explanation ? window.MappAISpiegazioni.curvatura(d,appState.db.nodes,raggio) : 0;
+        if (devia) deviazioni.set(d,devia);
+        if (d.bidirectional || devia) {
+            // Il punto di controllo dista il doppio dello scarto al centro.
+            const scarto = devia ? 2*devia : 40;
             const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-            const cx = mx - uy * 40, cy = my + ux * 40;
+            const cx = mx - uy * scarto, cy = my + ux * scarto;
             pathD = `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`;
         } else {
             pathD = `M${x1},${y1} L${x2},${y2}`;
@@ -1003,7 +1043,8 @@ function tick() {
         let angle = Math.atan2(dy, dx) * 180 / Math.PI;
         if (angle > 90 || angle < -90) angle += 180;
         let cx, cy;
-        if (d.bidirectional) {
+        const devia = deviazioni.get(d) || 0;
+        if (d.bidirectional && !devia) {
             // Etichetta sul midpoint visivo della curva Bezier (offset perpendicolare).
             const mx = (sx + tx) / 2, my = (sy + ty) / 2;
             cx = mx - uy * 20;
@@ -1011,9 +1052,9 @@ function tick() {
         } else {
             // CENTRO OTTICO: punto medio del tratto VISIBILE, fra i BORDI dei due
             // cerchi (non fra i centri) → resta centrato anche con raggi diversi.
-            const rs = getNodeRadius(d.source), rt = getNodeRadius(d.target);
-            cx = (sx + ux * rs + tx - ux * rt) / 2;
-            cy = (sy + uy * rs + ty - uy * rt) / 2;
+            const rs = raggio(d.source), rt = raggio(d.target);
+            cx = (sx + ux * rs + tx - ux * rt) / 2 - uy * devia;
+            cy = (sy + uy * rs + ty - uy * rt) / 2 + ux * devia;
         }
         // transform sostituisce x/y: azzera x/y per non sommare gli offset.
         d3.select(this).attr("x", 0).attr("y", 0)
