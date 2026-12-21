@@ -50,8 +50,10 @@ Comandi reali del lettore e dei menu nel banco iPad. Studia, Leggi e Biblioteca,
 
 - [x] Interfaccia del lettore e Parole verificata in verticale e orizzontale — In `4ddffee` i toggle e i comandi in basso. In `85c44b2` Cabina della sezione, comandi in testata, Evidenzia e pinch. In `63342db` menu delle aree e larghezza orizzontale. Verificati tocco, tastiera e focus, colori, bersagli da almeno 44 px e viste Chrome a 820 × 1180 e 1180 × 820. Gesto a due dita verificato con eventi tattili nel browser.
 - [x] Salvataggio e navigazione verificati anche se il disco rifiuta la scrittura — `758016d` salva prima del cambio di sezione e lascia la pagina aperta se l'archivio non accetta la scrittura. Riaperti prima scansione, pagina aggiunta e mappa con descrizione. Verifica resta temporanea. Suite Studente 257/257 con Chrome, 179 copie condivise identiche e perimetro controllato con Git.
-- [ ] Correzioni del 21 dicembre in anteprima iPad — verificare il ciclo, geometria e ordine dei pulsanti, la Cabina, le tre viste senza istruzioni, la selezione, la riapertura e la protezione delle fonti.
+- [x] Correzioni del 21 dicembre in anteprima iPad — `417c0e1` allinea i riquadri da 44 px nelle tre sezioni e sposta le azioni sulla pagina nella Cabina. `2132003` conserva il punto di ascolto, lascia libero il passaggio Leggi → Evidenzia → Mappa → Leggi fin dal primo giro e rimuove Foglio e le tre istruzioni. Verificati con titolo lungo i margini effettivi di 10 px da 564 a 1366 px. `ffe765b` mantiene visibile anche una selezione sul bordo inferiore della foto al 125%. Banco locale con Chrome e fogli sintetici, 273 prove passate su 273, comprese le fonti dopo la riapertura, il ritorno da Mappa, l'arresto della dettatura e l'esportazione. `npm run verifica` conta 179 copie condivise identiche. Verificato il ciclo nell'anteprima iPad Pro di Codex.
 - [ ] Collaudo sul dispositivo con Giacomo — aspetta Giacomo.
+
+> Contabilità chiusa da «contabile» il 21/12/2026: 3 con prova · 1 aspettano Giacomo · 0 non verificabili.
 
 ## 8. Condizioni di stop
 

@@ -3,13 +3,19 @@
 ## Leggere un foglio in classe
 
 1. Tocca **Studia** in alto e scegli **Leggi**. Puoi iniziare anche senza mappe.
-2. La freccia accanto al cerchio apre o nasconde la colonna a sinistra. Scegli la lingua del foglio. Se vuoi sentire le indicazioni mentre inquadri, attiva **Guida vocale**. Se hai più fogli, scegli **Più pagine**.
+2. La freccia a sinistra del cerchio apre o nasconde la colonna. Quando leggi a pagina intera, il riquadro della freccia resta vuoto. Scegli la lingua del foglio. Se vuoi sentire le indicazioni mentre inquadri, attiva **Guida vocale**. Se hai più fogli, scegli **Più pagine**.
 3. Tocca **Fotografa**. Tieni tutti gli angoli dentro l'immagine. Quando il foglio è fermo l'iPad scatta. Puoi anche toccare **Scatta**. Con più pagine, cambia foglio e tocca **Pagina successiva**. Concludi con **Fine**.
 4. In basso, tocca **Foto** per passare a **Testo** e poi a **Mista**. Tocca un paragrafo per ascoltarlo. Tocca **Frasi** per passare a **Parola**, poi tocca la parola che vuoi ascoltare. Puoi anche tenerla premuta.
 5. Usa **Zona** sulla foto. Tocca due angoli opposti o trascina. In **Testo** e **Mista**, **Riga** ti aiuta a seguire la voce.
 6. Allarga o stringi due dita sulla foto per cambiare lo zoom. Il cerchio in alto a sinistra apre la **Cabina**, dove puoi anche cambiare zoom, contrasto, carattere, dimensione e spaziatura. Se appare **Da controllare**, confronta il testo con la foto.
 
-In basso a destra puoi cambiare velocità, ripetere la frase e avviare o sospendere l'ascolto. **Aggiungi pagina** mette la nuova foto in fondo al documento. **Rifai foto** sostituisce la pagina aperta. Se hai già evidenziato delle parole, puoi tenere l'originale e aggiungere la nuova foto in fondo.
+In basso a destra puoi cambiare velocità, ripetere la frase e avviare o sospendere l'ascolto.
+
+Con il documento aperto, tocca il cerchio della **Cabina** in Leggi o in Biblioteca. **Aggiungi pagina** mette la nuova foto in fondo. **Rifai foto** sostituisce solo la pagina aperta. Se hai già evidenziato delle parole su quella pagina, l'app protegge l'originale e ti propone di aggiungere la foto in fondo.
+
+Il pulsante in alto a destra mostra la vista che stai usando. Ogni tocco passa alla successiva, sempre nello stesso ordine.
+
+**Leggi → Evidenzia → Mappa → Leggi**
 
 In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo della verifica spariscono. L'app non blocca le altre funzioni dell'iPad.
 
@@ -21,8 +27,8 @@ In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo
 
 ## Raccogliere le parole chiave
 
-1. Scegli **Evidenzia**. Nella colonna a sinistra trovi gli evidenziatori. Con **Nuova area** dai un nome e un colore a un tema. Per esempio, verde per Economia e giallo per Politica. Se ancora non sai dove mettere una parola, scegli **Da sistemare**.
-2. Tocca una parola sulla foto o nel testo. Per scegliere una frase, tocca anche l'ultima parola. Puoi correggere il titolo senza cambiare il testo del foglio. Tocca **Aggiungi parola**. Per tornare a leggere, tocca **Lettura** con gli occhiali.
+1. Tocca **Leggi** con gli occhiali. Il pulsante ora mostra **Evidenzia**. Nella colonna a sinistra trovi gli evidenziatori. Con **Nuova area** dai un nome e un colore a un tema. Per esempio, verde per Economia e giallo per Politica. Se ancora non sai dove mettere una parola, scegli **Da sistemare**.
+2. Tocca una parola sulla foto o nel testo. Per scegliere una frase, tocca anche l'ultima parola. Puoi correggere il titolo senza cambiare il testo del foglio. Conferma con **Aggiungi parola** sotto la pagina.
 3. Apri **Parole** e scegli un filtro sotto **Area tematica**. Se selezioni un'area, puoi modificarne nome e colore. Per cambiare area a una parola tocca il simbolo accanto al titolo. Tocca il numero della pagina per tornare alla fonte. Se la parola compare più volte, aggiungi un rimando oppure crea una voce distinta.
 4. Tocca **Salva** per conservare le modifiche. Se una pagina ha già dei rimandi, puoi aggiungere una nuova foto e tenere l'originale.
 
@@ -30,14 +36,14 @@ Se hai evidenziato per sbaglio, in **Parole** tocca la matita accanto alla voce 
 
 ## Dalle parole alla tua mappa
 
-1. Scegli **Mappa** e scrivi il concetto centrale. Puoi anche dettarlo. Ritrovi i colori e i nomi già scelti. Crea altre aree oppure scegli **Lo decido dopo**. Se vuoi creare i primi rami, seleziona **Collega le aree al centro** prima di aprire la mappa.
+1. Tocca **Evidenzia** per entrare in **Mappa**. La prima volta scrivi o detta il concetto centrale. Con **Avanti** lo confermi e ritrovi i colori e i nomi già scelti. Crea altre aree oppure scegli **Lo decido dopo**. Se vuoi creare i primi rami, seleziona **Collega le aree al centro** prima di aprire la mappa.
 2. Nella colonna di sinistra le parole sono raccolte per area. Tocca la parola per trovare il nodo, **p.1** per tornare al punto della prima pagina, oppure il simbolo colorato per aprire **Modifica**. Puoi correggere il titolo, cambiare area o crearne una. I rimandi restano sugli stessi passaggi del foglio. Una parola libera appare vicino alla sua area. Per spostarla trascina il nodo su uno spazio vuoto o scegli **Sposta**.
 3. Trascina la parola sopra un altro concetto oppure toccala e scegli **Collega**. Scegli il tipo di legame e l'altro concetto. Inserisci le parole che li uniscono. L'altoparlante accanto alla frase la legge per intero. Puoi spiegare il perché nel campo **Spiegazione del legame**.
 4. Conferma per vedere i nuovi livelli del ramo. Usa **Legame trasversale** per collegare la stessa parola ad altri concetti senza cambiarle livello. Tocca le parole di un legame per rivederlo. Con **Rivedi** ritrovi anche le parole libere.
 5. Tocca **Descrivi** per dare una definizione. Con **Fonte** torni al brano. In modalità **Evidenzia** puoi anche scegliere una parola con le frecce sulla tastiera e premere Invio.
 6. **Centra** riporta in vista il nodo selezionato o il concetto centrale. **Riordina** alterna i rami dall'alto e da sinistra. Per recuperare le posizioni precedenti, tocca la freccia **Annulla ultima modifica** in alto.
 7. Trascina **Livelli** per vedere meno rami. I concetti senza livello restano visibili. Se scegli nella colonna una parola nascosta, si riaprono i livelli. Sotto la mappa trovi **Aree**, **Parole**, **Rivedi** ed **Esporta**.
-8. Tocca **Salva** per conservare il lavoro insieme alla lettura. Con **Foglio** torni alla pagina.
+8. Tocca **Salva** per conservare il lavoro insieme alla lettura. Tocca **Mappa** in alto per tornare a **Leggi**. Funziona anche prima di confermare il concetto centrale. In quel caso ritrovi il nome in bozza al giro successivo. Confermalo con **Avanti** prima di salvare.
 
 Per dettare tocca il microfono del campo. Al primo uso l'iPad può chiedere il permesso per il microfono e il riconoscimento vocale. Puoi rifiutare e continuare con la tastiera. MappAI avvia la dettatura solo se è disponibile sul dispositivo. Quando leggi **Parla ora**, detta e tocca **Fine**. Controlla prima di confermare. Con **Annulla dettatura** torna il testo precedente.
 
