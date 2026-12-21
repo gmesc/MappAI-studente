@@ -32,6 +32,52 @@ async function salva(p,nome) {
     await p.locator('.il-salvata').waitFor();
 }
 
+test('Parole chiave filtra e assegna le aree con due menu a bolla', conChrome, async t => {
+    const p = await lettura(t);
+    await vista(p,'Testo');
+    await premi(p,'Evidenzia');
+    await tocca(p,'vento');
+    await premi(p,'Aggiungi parola');
+    await premi(p,'Fine');
+    await premi(p,'Parole');
+    const dialogo = p.getByRole('dialog',{name:'Parole chiave'});
+    const modifica = dialogo.getByRole('button',{name:'Modifica area',exact:true});
+    await dialogo.getByText('Area tematica:',{exact:true}).waitFor();
+    assert.ok(await modifica.isDisabled());
+    const misure = await dialogo.evaluate(d => [d.getBoundingClientRect().width,
+        parseFloat(getComputedStyle(d).getPropertyValue('--mm-l'))]);
+    assert.ok(Math.abs(misure[0] - misure[1]*1.3) < 2);
+    await nuovaArea(p,'Fenomeni','Azzurro');
+    const tutte = dialogo.getByRole('button',{name:'Tutte',exact:true});
+    await tutte.press('ArrowDown');
+    const menuFiltro = dialogo.getByRole('menu',{name:'Area tematica'});
+    await menuFiltro.getByRole('menuitemradio',{name:'Tutte',exact:true}).waitFor();
+    assert.equal(await menuFiltro.getByRole('menuitemradio',{name:'Tutte',exact:true}).getAttribute('aria-checked'),'true');
+    await p.keyboard.press('Escape');
+    assert.equal(await dialogo.getByRole('menu').count(),0);
+    assert.ok(await tutte.evaluate(b => b === document.activeElement));
+    await tutte.tap();
+    const tema = menuFiltro.getByRole('menuitemradio',{name:'Fenomeni',exact:true});
+    assert.equal(await tema.locator('svg').count(),1);
+    assert.equal(await tema.evaluate(b => getComputedStyle(b).backgroundColor),'rgb(146, 215, 255)');
+    await menuFiltro.getByRole('menuitemradio',{name:'Da sistemare',exact:true}).tap();
+    assert.ok(await modifica.isDisabled());
+    const selettore = dialogo.getByRole('button',{name:/^Area di vento/});
+    assert.equal(await selettore.evaluate(b => getComputedStyle(b).paddingRight),'10px');
+    await selettore.tap();
+    const sceltaArea = dialogo.getByRole('menu',{name:'Area di vento'}).getByRole('menuitemradio',{name:'Fenomeni',exact:true});
+    assert.equal(await sceltaArea.innerText(),'');
+    assert.equal(await sceltaArea.locator('svg').count(),1);
+    await sceltaArea.tap();
+    await dialogo.getByText('Non ci sono parole in questa area.').waitFor();
+    await dialogo.getByRole('button',{name:'Da sistemare',exact:true}).tap();
+    await tema.tap();
+    assert.ok(await modifica.isEnabled());
+    await modifica.tap();
+    assert.equal(await campo(p,'Nome dell’area').inputValue(),'Fenomeni');
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapertura e la correzione OCR', conChrome, async t => {
     const p = await lettura(t,{width:820,height:1180});
     await vista(p,'Mista');
@@ -50,7 +96,9 @@ test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapert
     assert.equal(await p.locator('.il-testo .il-marcata').count(),7);
     assert.deepEqual(await p.evaluate(()=>provaFoglio.audio),[]);
     await premi(p,'Parole');
-    await premi(p,'Modifica area Economia');
+    await premi(p,'Tutte');
+    await p.getByRole('menuitemradio',{name:'Economia',exact:true}).tap();
+    await premi(p,'Modifica area');
     await campo(p,'Nome dell’area').fill('Politica');
     await p.getByRole('radio',{name:'Giallo'}).check();
     await premi(p,'Aggiorna area');
@@ -88,9 +136,12 @@ test('La parola senza area si assegna nell’elenco e dal secondo foglio si può
     await premi(p,'Parole');
     assert.match(await p.locator('.il-citazione').first().innerText(), /Il vento trasporta i semi/);
     await nuovaArea(p,'Fenomeni','Azzurro');
+    await premi(p,'Tutte');
+    await p.getByRole('menuitemradio',{name:'Da sistemare',exact:true}).tap();
+    await premi(p,'Area di vento: Da sistemare');
+    await p.getByRole('menuitemradio',{name:'Fenomeni',exact:true}).tap();
     await premi(p,'Da sistemare');
-    await p.getByRole('combobox',{name:'Area di vento'}).selectOption({label:'Fenomeni'});
-    await premi(p,'Fenomeni');
+    await p.getByRole('menuitemradio',{name:'Fenomeni',exact:true}).tap();
     await premi(p,'Mostra vento a pagina 1');
     await p.locator('.il-foto img').waitFor();
     await p.locator('.il-box .mn-briciole').getByText('Pagina 1').waitFor();

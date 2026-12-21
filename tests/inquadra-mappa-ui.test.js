@@ -60,7 +60,7 @@ async function trascina(p, da, a) {
     await p.mouse.up();
 }
 
-test('L’assistente riprende la legenda senza inventare legami. La mappa si salva e rimanda alla riga', conChrome, async t=>{
+test('L’assistente riprende la legenda. La mappa si salva passando a Studia e rimanda alla riga', conChrome, async t=>{
     const p=await prepara(t);
     await campo(p,'Concetto centrale').fill('I semi in viaggio');
     await premi(p,'Avanti');
@@ -74,10 +74,11 @@ test('L’assistente riprende la legenda senza inventare legami. La mappa si sal
     await premi(p,'Descrivi');
     await campo(p,'Descrizione').fill('Sposta i semi più leggeri.');
     await premi(p,'Conferma');
-    await salva(p,'Scienze');
+    await scegli(p,'Studia');
+    await p.locator('.il-box.il-lettura').waitFor({state:'detached'});
     await p.reload();
     await scegli(p,'Biblioteca');
-    await p.locator('.il-libro').getByText('Scienze').tap();
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
     await premi(p,'Mappa');
     await nodo(p,'vento').tap();
     await premi(p,'Descrivi');

@@ -5,7 +5,7 @@
     const K = window.MappAIInquadraParoleCore;
     function monta({elementi, progetto, aggiorna, precedente, ripristina, foto, parole, pagina, paginaDi, indice, pannelli, consiglio, comandi,
         gesti, pausa, raggiungi, rettangolo, evidenziando}) {
-        const { t, el, bottone, icona, scelta } = elementi;
+        const { t, el, bottone, icona } = elementi;
         const aree = window.MappAIInquadraAree.crea({elementi,progetto,aggiorna});
         const raccogli = bottone(t('Evidenzia','Highlight'), () => barra.hidden ? inizia() : esci(true));
         raccogli.prepend(icona('highlighter'));
@@ -189,29 +189,25 @@
             pausa();
             const corpo = el('div','il-raccolta');
             let filtro = null, daMostrare;
-            function componi() {
+            function componi(fuoco) {
                 const p = progetto();
                 const filtri = el('div','il-filtri');
-                const tutti = bottone(t('Tutte','All'), () => { filtro = null; componi(); });
-                tutti.setAttribute('aria-pressed',String(filtro === null));
-                filtri.append(tutti);
-                for (const id of ['', ...p.aree.map(a=>a.id)]) {
-                    const b = aree.chip(id, () => { filtro = id; componi(); });
-                    b.setAttribute('aria-pressed',String(filtro === id));
-                    filtri.append(b);
-                    if (id) {
-                        const a = K.tema(p,id);
-                        const matita = bottone('', async () => { if (await aree.area(a)) { dipingi(); componi(); } });
-                        matita.setAttribute('aria-label',t('Modifica area ','Edit area ') + a.nome);
-                        matita.append(icona('pencil'));
-                        const coppia = el('div','il-coppia');
-                        coppia.append(b, matita);
-                        filtri.append(coppia);
-                    }
-                }
-                if (aree.libera()) filtri.append(bottone(t('Nuova area','New area'), async () => {
-                    if (await aree.area()) { dipingi(); componi(); }
-                }));
+                const menuFiltro = aree.menuArea({
+                    nome:t('Area tematica','Thematic area'), tutte:t('Tutte','All'), valore:filtro,
+                    seleziona(id) { filtro = id; componi('filtro'); }
+                });
+                const nuova = bottone(t('Nuova area','New area'), async () => {
+                    if (await aree.area()) { dipingi(); componi('nuova'); }
+                });
+                nuova.disabled = !aree.libera();
+                const tema = K.tema(p,filtro);
+                const modificaArea = bottone(t('Modifica area','Edit area'), async () => {
+                    if (tema && await aree.area(tema)) { dipingi(); componi('modifica'); }
+                });
+                modificaArea.disabled = !tema;
+                filtri.append(el('span','il-filtro-titolo',t('Area tematica:','Thematic area:')),
+                    menuFiltro.contenitore, nuova, modificaArea);
+                const prossimoFuoco = {filtro:menuFiltro.trigger, nuova, modifica:modificaArea};
                 corpo.replaceChildren(filtri);
                 const prima = precedente();
                 if (prima && prima.voci.length > p.voci.length) {
@@ -220,8 +216,7 @@
                         ripristina();
                         filtro = null;
                         dipingi();
-                        componi();
-                        corpo.querySelector('.il-filtri button')?.focus();
+                        componi('filtro');
                     });
                     recupera.prepend(icona('undo-2'));
                     corpo.append(recupera);
@@ -258,14 +253,16 @@
                     modifica.setAttribute('aria-label',t('Rinomina ','Rename ') + v.titolo);
                     modifica.append(icona('pencil'));
                     const etichetta = t('Area di ','Area for ') + v.titolo;
-                    const menu = scelta(etichetta, aree.opzioniArea(), v.area, area => {
-                        aggiorna(K.modifica(progetto(),v.id,{area}));
-                        dipingi();
-                        componi();
+                    const menu = aree.menuArea({
+                        nome:etichetta, valore:v.area, soloSimboli:true,
+                        seleziona(area) {
+                            aggiorna(K.modifica(progetto(),v.id,{area}));
+                            dipingi();
+                            componi(v.id);
+                        }
                     });
-                    menu.querySelector('span').hidden = true;
-                    menu.querySelector('select').setAttribute('aria-label',etichetta);
-                    testa.append(nome, modifica, menu);
+                    prossimoFuoco[v.id] = menu.trigger;
+                    testa.append(nome, modifica, menu.contenitore);
                     scheda.append(testa);
                     for (const f of v.fonti) {
                         const rimando = bottone(t('Pagina ','Page ') + (f.pagina+1), () => {
@@ -283,9 +280,23 @@
                     corpo.append(scheda);
                 }
                 if (corpo.isConnected) window.safeCreateIcons?.();
+                if (fuoco) (prossimoFuoco[fuoco] || menuFiltro.trigger).focus({preventScroll:true});
             }
             componi();
-            await aree.finestra(t('Parole chiave','Keywords'),'highlighter',corpo,{taglia:'l'});
+            const eventi = new AbortController();
+            window.addEventListener('keydown', e => {
+                if (e.key !== 'Escape') return;
+                const menu = corpo.querySelector('.il-menu-aree:popover-open');
+                if (!menu) return;
+                e.preventDefault();
+                e.stopPropagation();
+                menu.hidePopover();
+                menu.previousElementSibling.focus({preventScroll:true});
+            }, {capture:true, signal:eventi.signal});
+            try {
+                await aree.finestra(t('Parole chiave','Keywords'),'highlighter',corpo,{taglia:'l',
+                    pronta:box => box.classList.add('il-finestra-parole')});
+            } finally { eventi.abort(); }
             if (daMostrare) raggiungi(daMostrare);
         }
         return { pagina:esci, dipingi, aree, comandi, elenco };

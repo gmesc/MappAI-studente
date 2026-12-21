@@ -47,6 +47,89 @@
         function opzioniArea() {
             return [['',senza], ...progetto().aree.map(a => [a.id,a.nome])];
         }
+        function menuArea({nome, valore, tutte, soloSimboli = false, seleziona}) {
+            const p = progetto();
+            const scelte = tutte ? [[null,tutte], ...opzioniArea()] : opzioniArea();
+            const contenitore = el('div','il-menu-area');
+            const menu = el('div','il-menu-aree' + (soloSimboli ? ' il-menu-simboli' : ''));
+            menu.setAttribute('popover','auto');
+            menu.setAttribute('role','menu');
+            menu.setAttribute('aria-label',nome);
+            function presenta(b, id, etichetta) {
+                if (id !== null) {
+                    const stile = K.stile(p,id);
+                    b.classList.add('il-chip');
+                    b.style.setProperty('--evidenziatore',stile.hex);
+                    b.append(icona(stile.icona));
+                }
+                if (!soloSimboli) b.append(el('span','',etichetta));
+            }
+            const corrente = scelte.find(([id]) => id === valore) || scelte[0];
+            const trigger = bottone('', () => {
+                if (menu.matches(':popover-open')) chiudi();
+                else apri();
+            }, 'il-scelta-area');
+            presenta(trigger,...corrente);
+            trigger.append(icona('chevron-down'));
+            trigger.setAttribute('aria-haspopup','menu');
+            trigger.setAttribute('aria-expanded','false');
+            if (soloSimboli) trigger.setAttribute('aria-label',nome + ': ' + corrente[1]);
+            else trigger.setAttribute('aria-description',nome);
+            menu.addEventListener('beforetoggle', e => {
+                trigger.setAttribute('aria-expanded',String(e.newState === 'open'));
+            });
+            const bottoni = scelte.map(([id,etichetta]) => {
+                const scelta = bottone('', () => {
+                    chiudi();
+                    seleziona(id);
+                }, 'il-area-opzione');
+                presenta(scelta,id,etichetta);
+                scelta.setAttribute('aria-label',etichetta);
+                scelta.setAttribute('role','menuitemradio');
+                scelta.setAttribute('aria-checked',String(id === corrente[0]));
+                scelta.tabIndex = -1;
+                return scelta;
+            });
+            function chiudi() {
+                if (!menu.matches(':popover-open')) return;
+                menu.hidePopover();
+                trigger.focus({preventScroll:true});
+            }
+            function apri(estremo) {
+                menu.showPopover();
+                const a = trigger.getBoundingClientRect(), m = menu.getBoundingClientRect();
+                const bordo = window.visualViewport?.height || window.innerHeight;
+                const sinistra = soloSimboli ? a.right-m.width : a.left;
+                menu.style.left = Math.max(8,Math.min(sinistra,window.innerWidth-m.width-8)) + 'px';
+                menu.style.top = Math.max(8,Math.min(a.bottom+6+m.height > bordo && a.top-6 >= m.height ?
+                    a.top-6-m.height : a.bottom+6, bordo-m.height-8)) + 'px';
+                const iniziale = estremo === 'ultimo' ? bottoni.at(-1) : estremo === 'primo' ? bottoni[0] :
+                    bottoni.find(b => b.getAttribute('aria-checked') === 'true');
+                (iniziale || bottoni[0]).focus();
+            }
+            trigger.addEventListener('keydown', e => {
+                if (!['ArrowDown','ArrowUp'].includes(e.key)) return;
+                e.preventDefault();
+                apri(e.key === 'ArrowUp' ? 'ultimo' : 'primo');
+            });
+            menu.addEventListener('keydown', e => {
+                if (e.key === 'Tab') { chiudi(); return; }
+                const i = bottoni.indexOf(document.activeElement);
+                const passo = soloSimboli ? 3 : 1;
+                const sposta = {ArrowDown:passo, ArrowUp:-passo, ArrowRight:1, ArrowLeft:-1};
+                let b;
+                if (e.key === 'Home') b = bottoni[0];
+                else if (e.key === 'End') b = bottoni.at(-1);
+                else if (Object.hasOwn(sposta,e.key)) {
+                    const n = bottoni.length;
+                    b = bottoni[(i + sposta[e.key] % n + n) % n];
+                }
+                if (b) { e.preventDefault(); b.focus(); }
+            });
+            menu.append(...bottoni);
+            contenitore.append(trigger,menu);
+            return {contenitore, trigger};
+        }
         function libera() {
             return K.colori.some(c => !progetto().aree.some(a => a.colore === c.id));
         }
@@ -97,7 +180,7 @@
             aggiorna(p);
             return prima?.id || p.aree.at(-1).id;
         }
-        return { chip, area, libera, opzioniArea, finestra, oggetto, senza };
+        return { chip, area, libera, opzioniArea, menuArea, finestra, oggetto, senza };
     }
     window.MappAIInquadraAree = { crea };
 })();

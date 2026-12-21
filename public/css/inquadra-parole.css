@@ -5,7 +5,7 @@
 .il-lettura .il-marcata { background-color: var(--evidenziatore); color: #202835; }
 .il-lettura .il-in-corso { outline: 3px solid var(--rs-hover); }
 .il-lettura .il-marcata[aria-current=true] { color: #142033; box-shadow: inset 0 -3px #142033; }
-.il-box :is(.il-strumenti-progetto,.il-colorazione,.il-penne,.il-inserisci,.il-filtri,.il-coppia,.il-termine-testa,.il-citazione) {
+.il-box :is(.il-strumenti-progetto,.il-colorazione,.il-penne,.il-inserisci,.il-filtri,.il-termine-testa,.il-citazione) {
   display: flex; align-items: center; gap: 8px;
 }
 .il-lettura .il-indizio { padding: 8px 0; }
@@ -63,7 +63,7 @@
 .il-finestra .il-assistente, .il-finestra .il-raccolta > .il-btn { overflow-wrap: anywhere; }
 .il-finestra .il-filtri, .il-finestra .il-termine-testa { flex-wrap: wrap; }
 .il-finestra .il-filtri { gap: 12px; padding: 4px; }
-.il-finestra .il-coppia { gap: 2px; max-width: 100%; }
+.il-finestra .il-filtro-titolo { font-weight: 600; }
 .il-finestra .il-termine {
   min-width: 0;
   padding: 10px 14px;
@@ -72,9 +72,33 @@
   background: var(--rs-pannello);
   overflow-wrap: anywhere;
 }
-.il-finestra .il-termine .il-opzione { margin-left: auto; min-height: 48px; min-width: 0; }
-.il-finestra .il-termine select { max-width: 100%; }
 .il-finestra .il-termine .il-btn { background: var(--rs-pieno); }
+.il-finestra .il-termine .il-menu-area { margin-inline-start: auto; }
+.il-finestra .il-scelta-area { max-width: min(50vw, 260px); padding-inline-end: 10px; }
+.il-finestra .il-scelta-area span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.il-finestra .il-scelta-area .lucide-chevron-down { flex-shrink: 0; width: 16px; }
+.il-finestra .il-menu-aree {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 8px;
+  max-width: min(300px, calc(100vw - 16px));
+  max-height: min(55vh, 480px);
+  overflow-y: auto;
+  background: var(--rs-pieno);
+  border: 1px solid var(--rs-bordo);
+  border-radius: var(--rs-raggio);
+  box-shadow: 0 8px 28px #27354b25;
+}
+.il-finestra .il-menu-aree:popover-open { display: grid; gap: 5px; }
+.il-finestra .il-menu-simboli:popover-open { grid-template-columns: repeat(3, minmax(46px,auto)); }
+.il-finestra .il-area-opzione { justify-content: flex-start; white-space: normal; text-align: start; }
+.il-finestra .il-menu-simboli .il-area-opzione { justify-content: center; }
+.il-finestra .il-menu-area .il-btn.il-chip { background-color: var(--evidenziatore); }
+.il-menu-aree .il-area-opzione[aria-checked=true] { outline: 2px solid var(--rs-testo); outline-offset: -3px; }
+@media (orientation: landscape) {
+  html.studente .mm-box.il-finestra-parole { width: min(calc(var(--mm-l) * 1.3), 94vw); }
+}
 .il-finestra .il-citazione { margin-top: 10px; }
 .il-finestra .il-citazione .il-btn { flex-shrink: 0; color: #3630b7; }
 .il-finestra .il-citazione span { font-size: 17px; }
