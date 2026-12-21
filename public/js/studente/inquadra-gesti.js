@@ -122,7 +122,9 @@
                 if (scartaClick && e.detail !== 0) { e.stopImmediatePropagation(); return; }
                 if (modo !== 'parola' && !marcatore) return;
                 e.stopImmediatePropagation();
-                const v = e.detail === 0 ? (scelta || e.target.querySelector('.il-parola'))?.parola : vediParola(e);
+                const v = e.detail === 0
+                    ? (e.target.closest('.il-parola') || scelta || e.target.querySelector('.il-parola'))?.parola
+                    : vediParola(e);
                 if (marcatore) marcatore(v);
                 else singola(v);
             }, true);

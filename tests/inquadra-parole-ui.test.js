@@ -108,3 +108,28 @@ test('Né verifica né interruttore spento permettono di prendere appunti', conC
         assert.deepEqual(await p.evaluate(()=>provaFoglio.audio),['I semi in viaggio']);
     }
 });
+
+test('Un’attivazione senza coordinate raccoglie la parola puntata o quella scelta con le frecce', conChrome,async t=>{
+    const p=await lettura(t);
+    await premi(p,'Lettura');
+    await premi(p,'Evidenzia');
+    const v=p.locator('.il-parola').getByText('vento',{exact:true}).first();
+    await v.evaluate(n=>n.click());
+    assert.equal(await campo(p,'Parola chiave').inputValue(),'vento');
+    await premi(p,'Annulla');
+    const paragrafo=p.locator('.il-paragrafo').filter({has:v}).first();
+    await paragrafo.focus();
+    await p.keyboard.press('ArrowRight');
+    await p.keyboard.press('ArrowRight');
+    await p.keyboard.press('Enter');
+    assert.equal(await campo(p,'Parola chiave').inputValue(),'vento');
+    await premi(p,'Aggiungi parola');
+    await premi(p,'Fine');
+    await premi(p,'Mappa');
+    await campo(p,'Concetto centrale').fill('I semi');
+    await premi(p,'Avanti');
+    await premi(p,'Lo decido dopo');
+    assert.equal(await p.locator('.il-arco').count(),0);
+    assert.equal(await p.locator('.il-nodo-parola').count(),1);
+    assert.deepEqual(p.errori,[]);
+});
