@@ -144,13 +144,17 @@
             aggiornamento();
             salva();
         }
-        let chiusuraConfermata = false, scrittura = Promise.resolve(), ultimoSegno = '';
+        let chiusuraConfermata = false, scrittura = Promise.resolve(), ultimoSegno = '', puntoInAttesa;
         function titoloIniziale() {
             const testo = pagine[0]?.pagina.blocchi[0]?.righe[0]?.testo?.trim();
             return testo?.slice(0,80) || t('Lettura', 'Reading');
         }
         function segna(punto) {
-            if (!volume || modifica || opzioni.verifica || !punto) return;
+            if (!volume || opzioni.verifica || !punto) return;
+            if (modifica) {
+                if (!occupato) puntoInAttesa = punto;
+                return;
+            }
             const v = volume, sigla = JSON.stringify(punto);
             if (ultimoSegno === sigla) return;
             ultimoSegno = sigla;
@@ -173,6 +177,7 @@
                 do {
                     const versione = progetto;
                     punto ??= lettore.posizione();
+                    puntoInAttesa = null;
                     revisioneAttiva = Archivio.identificatore();
                     const dati = {scheda:volume, progetto:versione, punto, verifica:opzioni.verifica, revisione:revisioneAttiva};
                     volume = pagineModificate
@@ -182,6 +187,17 @@
                     ultimoSegno = JSON.stringify(punto);
                     punto = null;
                     revisioneAttiva = null;
+                    // La scrittura del progetto ha cambiato versione. Solo ora
+                    // il segnalibro può usare la nuova scheda della Biblioteca.
+                    while (puntoInAttesa && versione === progetto) {
+                        const ultimo = puntoInAttesa;
+                        puntoInAttesa = null;
+                        const sigla = JSON.stringify(ultimo);
+                        if (sigla !== ultimoSegno) {
+                            await biblioteca.db.segno(volume,ultimo);
+                            ultimoSegno = sigla;
+                        }
+                    }
                     modifica = progetto !== versione;
                     if (modifica) Archivio.proteggi(volume, progetto, null);
                     else Archivio.rimuovi(volume);
@@ -321,7 +337,9 @@
             } finally { inUscita = false; }
         }
         async function acquisisci(come = 'aggiungi') {
-            if (occupato || chiuso || salvataggio) return;
+            if (occupato || chiuso || inUscita) return;
+            if (salvataggio && !await salvataggio) return;
+            if (occupato || chiuso || inUscita) return;
             if (come === 'rifai' && K.usata(progetto, lettore.indice())) {
                 lettore.pausa();
                 const conferma = await window.MappAIModal.open({

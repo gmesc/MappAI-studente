@@ -904,6 +904,32 @@ test('La mappa salva i rami e le spiegazioni senza riscrivere i fogli fotografat
     assert.deepEqual(p.errori,[]);
 });
 
+test('Se manca spazio per un collegamento, ricaricare la scheda recupera il ramo e le fonti',conChrome,async t=>{
+    const p = await prepara(t);
+    await disegna(p,true);
+    await archiviata(p);
+    await p.evaluate(()=>{
+        const put = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = function (...args) {
+            if (this.name==='fogli') throw new DOMException('Spazio esaurito','QuotaExceededError');
+            return put.apply(this,args);
+        };
+    });
+    await nodo(p,'vento').tap();
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await premi(p,'Collega');
+    await pulsante(p,'Riprova').waitFor();
+    assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),0);
+    await riapriMappa(p);
+    await archiviata(p);
+    assert.equal(await pulsante(p,'Collegamento Trasporto vento').count(),1);
+    await premi(p,'Mostra vento a pagina 1');
+    await vista(p,'Mista');
+    assert.equal(await p.locator('.il-parola.il-marcata[aria-current]').innerText(),'vento');
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Un’altra scheda ha già aggiornato il documento. Si può restare o tornare alla versione in Biblioteca',conChrome,async t=>{
     const p = await prepara(t);
     await disegna(p,true);
@@ -966,6 +992,26 @@ test('Ricarica immediata con un secondo collegamento mentre il primo è in scrit
     await archiviata(p);
     await riapriMappa(p);
     await verificaEtichettaNodo(p,'semi','semi · Trasporto · Livello 3');
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Se cambia la pagina durante una scrittura, la Biblioteca ricorda quella raggiunta per ultima',conChrome,async t=>{
+    const p=await prepara(t,{scelte:['Più pagine']});
+    await disegna(p,true);
+    await archiviata(p);
+    await rallentaConferma(p);
+    await premi(p,'Riordina');
+    await p.waitForFunction(()=>!!window.scritturaFinita);
+    await avanza(p,'Mappa');
+    await premi(p,'Pagina successiva');
+    await p.getByText('Pagina 2',{exact:true}).waitFor();
+    await p.evaluate(()=>scritturaFinita());
+    await archiviata(p);
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
+    await p.locator('.il-foto img').waitFor();
+    assert.equal(await p.locator('.il-foto img').getAttribute('alt'),'Pagina fotografata 2');
     assert.deepEqual(p.errori,[]);
 });
 
