@@ -1,6 +1,27 @@
 /* L'indice mostra solo le informazioni che servono per riconoscere e riprendere una lettura. */
 .il-box.il-archivio .il-contenuto { margin: 0 auto; max-width: none; }
 .il-biblioteca { display: grid; gap: 18px; }
+html.studente .il-archivio.mm-box--console .mm-nav .il-materia {
+  width: auto;
+  display: grid;
+  gap: 7px;
+  margin: 6px var(--rs-rientro) 0;
+  padding-inline: 10px;
+  background: transparent;
+}
+html.studente .il-archivio .il-materia .mn-filtro__k,
+html.studente .il-archivio .il-materia .mn-filtro__v {
+  font-size: 18px;
+  color: var(--rs-testo);
+}
+html.studente .il-archivio .il-materia select.mn-filtro__v {
+  width: 100%;
+  font-weight: 400;
+  background: var(--rs-azione);
+  padding-inline: 10px;
+}
+.il-archivio .mm-nav .mn-filtri__conto { margin: 0 20px; color: var(--rs-secondario); font-size: 16px; }
+.il-archivio .mm-nav .mn-filtri__conto:empty { display: none; }
 .il-biblioteca .il-elenco-testa { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 .il-biblioteca .il-elenco-testa h2 { margin: 0; font-size: 24px; font-weight: 600; color: var(--rs-testo); }
 .il-biblioteca .il-volumi { display: grid; gap: 1px; }

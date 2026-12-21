@@ -23,6 +23,12 @@
         }
         return titolo;
     }
+    function materiaLocale(valore, elenco) {
+        const nome = String(valore ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+        if (nome.length > 80) throw errore('MATERIA');
+        const voce = elenco.find(s => !s.cestino && s.materia?.toLowerCase() === nome.toLowerCase());
+        return voce?.materia || nome;
+    }
     function posizione(punto, totale) {
         const n = v => Number.isSafeInteger(v) && v >= 0 ? v : 0;
         return { indice:Math.min(n(punto?.indice),totale - 1), blocco:n(punto?.blocco), da:n(punto?.da) };
@@ -103,13 +109,14 @@
                 });
             });
         }
-        async function salva({verifica, scheda, titolo, pagine, lingua, punto, progetto}) {
+        async function salva({verifica, scheda, titolo, materia, pagine, lingua, punto, progetto}) {
             if (verifica) throw errore('VERIFICA');
             if (!pagine?.length || pagine.some(p => !p.dati?.width || !Array.isArray(p.dati.lines) ||
                 !(p.foto instanceof Blob) || p.foto.type !== 'image/jpeg' || !p.foto.size)) throw errore('INCOMPLETA');
             return modifica(scheda, ['fogli'], (s, tutte, store) => {
                 if (s.cestino) throw errore('MANCANTE');
                 s.titolo = libero(tutte, titolo, s.id);
+                if (materia !== undefined) s.materia = materiaLocale(materia, tutte);
                 s.totale = pagine.length;
                 s.lingua = lingua;
                 s.punto = posizione(punto, s.totale);
@@ -130,7 +137,10 @@
         }
         return {
             lista, apri, salva, segno,
-            rinomina: (s, nome) => modifica(s, [], (v, tutte) => { v.titolo = libero(tutte, nome, v.id); }),
+            rinomina: (s, nome, materia) => modifica(s, [], (v, tutte) => {
+                v.titolo = libero(tutte, nome, v.id);
+                if (materia !== undefined) v.materia = materiaLocale(materia, tutte);
+            }),
             sposta: (s, cestino) => modifica(s, [], (v, tutte) => {
                 if (!cestino) v.titolo = libero(tutte, v.titolo, v.id);
                 v.cestino = !!cestino;

@@ -146,16 +146,17 @@
             lettore.pausa();
             avvisa('');
             try {
-                const titolo = volume?.titolo || (automatico ? titoloIniziale() :
+                const dati = volume || (automatico ? {titolo:titoloIniziale()} :
                     await biblioteca.chiedi('nuova', titoloIniziale()));
-                if (!titolo || chiuso) return false;
+                if (!dati?.titolo || chiuso) return false;
                 contenuto.setAttribute('aria-busy','true');
                 await scrittura;
                 const punto = lettore.posizione();
                 // Se durante la scrittura cambia il progetto (per esempio con
                 // Annulla da tastiera), la conferma vale per la sola versione scritta.
                 const versione = progetto;
-                volume = await biblioteca.db.salva({scheda:volume, titolo, pagine, punto, progetto:versione,
+                volume = await biblioteca.db.salva({scheda:volume, titolo:dati.titolo, materia:dati.materia,
+                    pagine, punto, progetto:versione,
                     lingua:opzioni.lingua, verifica:opzioni.verifica});
                 ultimoSegno = JSON.stringify(punto);
                 modifica = progetto !== versione;

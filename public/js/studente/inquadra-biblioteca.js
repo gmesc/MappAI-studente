@@ -5,38 +5,66 @@
     function crea({elementi, contenuto, avvisa, leggi}) {
         const {t, el, bottone, icona} = elementi;
         const db = window.MappAIInquadraArchivio.crea();
-        let cartella = false, apertura = 0, ricerca = '';
+        let cartella = false, apertura = 0, ricerca = '', filtro = null;
+        const senza = t('Senza materia','No subject');
+        function materie(dati) {
+            return [...new Set(dati.map(s => s.materia).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+        }
         function errore(e) {
             switch (e?.code) {
             case 'SPAZIO': return t('Spazio insufficiente. Libera spazio sull’iPad e riprova.', 'Not enough space. Free up space on your iPad and try again.');
             case 'CAMBIATA': return t('La lettura è cambiata. Riaprila dalla Biblioteca.', 'This reading has changed. Open it again in Library.');
             case 'NOME': return t('Scegli un titolo fra 1 e 120 caratteri.', 'Choose a title with 1 to 120 characters.');
+            case 'MATERIA': return t('Usa al massimo 80 caratteri per la materia.', 'Use up to 80 characters for the subject.');
             case 'MANCANTE': return t('Non trovo più la lettura. Controlla il cestino.', 'Reading not found. Check the trash.');
             case 'INCOMPLETA': return t('La lettura è incompleta. Verifica le pagine.', 'The reading is incomplete. Check your pages.');
             default: return t('La Biblioteca non è disponibile. Riprova tra poco.', 'Library is unavailable. Try again later.');
             }
         }
-        async function chiedi(azione, titolo) {
+        async function chiedi(azione, titolo, materia = '', elenco) {
             const cestino = azione === 'cestino';
             const nuovo = azione === 'nuova';
             const comando = nuovo ? t('Salva sul dispositivo','Save on device') :
-                cestino ? t('Sposta nel cestino','Move to trash') : t('Rinomina','Rename');
+                cestino ? t('Sposta nel cestino','Move to trash') : t('Salva modifiche','Save changes');
+            const campi = [{id:'nome', etichetta:cestino ? t('Scrivi il titolo esatto','Type the exact title') :
+                t('Titolo della lettura','Reading title'), valore:cestino ? '' : titolo}];
+            if (!cestino) campi.push({id:'materia', etichetta:t('Materia','Subject'), valore:materia});
+            const suggerimenti = cestino ? [] : materie(elenco || await db.lista());
             const risposta = await window.MappAIModal.open({
-                titolo:nuovo ? t('Salva in Biblioteca','Save to Library') : comando,
+                titolo:nuovo ? t('Salva in Biblioteca','Save to Library') :
+                    cestino ? comando : t('Modifica titolo e materia','Edit title and subject'),
                 icona:cestino ? 'trash-2' : nuovo ? 'book-marked' : 'pencil',
                 taglia:'m', invio:false, veloChiude:false,
                 sezioni:[{id:'titolo-lettura', etichette:'sopra',
                     testo:cestino ? t('Puoi recuperare la lettura dal cestino. Conferma scrivendo «','To confirm, type “') + titolo + t('».','”.') :
                         nuovo ? t('Foto e testo resteranno nell’app su questo iPad. Chi usa lo stesso profilo potrà aprirli.',
                             'Photos and text will stay on this iPad. Anyone using the same profile can open them.') : '',
-                    campi:[{id:'nome', etichetta:cestino ? t('Scrivi il titolo esatto','Type the exact title') :
-                        t('Titolo della lettura','Reading title'), valore:cestino ? '' : titolo}]}],
+                    campi}],
                 azioni:[{id:'annulla', etichetta:t('Annulla','Cancel')},
                     {id:'conferma', etichetta:comando, ruolo:cestino ? 'distruttivo' : 'primario'}],
                 suApertura(box) {
                     const campo = box.querySelector('[data-campo=nome]');
                     const invia = box.querySelector('[data-azione=conferma]');
                     campo.maxLength = 120;
+                    if (!cestino) {
+                        const disciplina = box.querySelector('[data-campo=materia]');
+                        // Il modale comune mostra di norma la sola etichetta dei campi già compilati.
+                        if (!disciplina.labels.length) {
+                            const nome = el('label','mm-label',t('Materia','Subject'));
+                            nome.htmlFor = disciplina.id;
+                            disciplina.before(nome);
+                        }
+                        disciplina.maxLength = 80;
+                        disciplina.placeholder = t('Es. Scienze','e.g. Science');
+                        disciplina.autocomplete = 'off';
+                        if (suggerimenti.length) {
+                            const lista = el('datalist');
+                            lista.id = 'il-materie';
+                            for (const m of suggerimenti) lista.append(new Option(m,m));
+                            disciplina.after(lista);
+                            disciplina.setAttribute('list',lista.id);
+                        }
+                    }
                     function aggiorna() {
                         invia.disabled = cestino ? campo.value !== titolo : !campo.value.trim();
                     }
@@ -46,7 +74,7 @@
                 }
             });
             if (risposta?.azione !== 'conferma') return null;
-            return risposta.valori.nome;
+            return {titolo:risposta.valori.nome, materia:risposta.valori.materia};
         }
         function iconaAzione(nome, simbolo, azione) {
             const b = bottone('', azione);
@@ -55,9 +83,9 @@
             b.title = nome;
             return b;
         }
-        function chiudi() { apertura++; }
+        function chiudi() { apertura++; ricerca = ''; filtro = null; }
         async function mostra(cestino = false) {
-            if (cestino !== cartella) ricerca = '';
+            if (cestino !== cartella) { ricerca = ''; filtro = null; }
             cartella = cestino;
             const chiamata = ++apertura;
             avvisa('');
@@ -72,7 +100,15 @@
                 b.append(icona(simbolo), el('span','mm-nav__t',nome));
                 return b;
             }
-            elementi.colonna(t('Biblioteca','Library'),
+            const etichetta = el('label','mn-filtro il-materia');
+            const scelta = el('select','mn-filtro__v');
+            scelta.setAttribute('aria-label', t('Materia','Subject'));
+            scelta.append(new Option(t('Tutte','All'),'*'));
+            scelta.disabled = true;
+            const conto = el('div','mn-filtri__conto');
+            conto.setAttribute('role','status');
+            etichetta.append(el('span','mn-filtro__k',t('Materia','Subject')), scelta);
+            elementi.colonna(t('Biblioteca','Library'), etichetta, conto,
                 cartellaLetture(t('Le mie letture','My readings'),'library',false),
                 cartellaLetture(t('Cestino','Trash'),'trash-2',true));
             barra.append(titolo);
@@ -93,6 +129,12 @@
                 return;
             }
             if (!inVista()) return;
+            const opzioni = materie(dati);
+            if (dati.some(s=>!s.materia)) opzioni.push('');
+            if (!opzioni.includes(filtro)) filtro = null;
+            for (const m of opzioni) scelta.append(new Option(m || senza,'m:' + m));
+            scelta.disabled = !opzioni.length;
+            scelta.value = filtro === null ? '*' : 'm:' + filtro;
             let occupata = false;
             async function esegui(fn) {
                 if (!inVista() || occupata) return;
@@ -111,7 +153,7 @@
                 const data = new Date(s.modificato).toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit', year:'numeric'});
                 const ripresa = s.totale > 1 && !cestino ? t(' · Riprendi da pagina ',' · Resume from page ') + (s.punto.indice + 1) : '';
                 const nome = el('span', 'il-nome');
-                nome.append(el('strong','',s.titolo), el('span','',data + ' · ' + n + ripresa));
+                nome.append(el('strong','',s.titolo), el('span','',(s.materia || senza) + ' · ' + data + ' · ' + n + ripresa));
                 apri.append(icona('book-open'), nome);
                 r.append(apri);
                 if (cestino) {
@@ -122,15 +164,16 @@
                     ripristina.setAttribute('aria-label', t('Ripristina ','Restore ') + s.titolo);
                     r.append(ripristina);
                 } else {
-                    r.append(iconaAzione(t('Rinomina ','Rename ') + s.titolo, 'pencil', () => esegui(async () => {
-                        const nome = await chiedi('rinomina',s.titolo);
-                        if (!nome || !inVista()) return;
-                        await db.rinomina(s, nome);
+                    r.append(iconaAzione(t('Modifica titolo e materia di ','Edit title and subject of ') + s.titolo, 'pencil', () => esegui(async () => {
+                        const modifica = await chiedi('rinomina',s.titolo,s.materia,dati);
+                        if (!modifica || !inVista()) return;
+                        await db.rinomina(s, modifica.titolo, modifica.materia);
                         ricerca = '';
+                        filtro = null;
                         if (inVista()) mostra();
                     })), iconaAzione(t('Sposta nel cestino ','Move to trash ') + s.titolo, 'trash-2', () => esegui(async () => {
                         const conferma = await chiedi('cestino',s.titolo);
-                        if (conferma !== s.titolo || !inVista()) return;
+                        if (conferma?.titolo !== s.titolo || !inVista()) return;
                         await db.sposta(s,true);
                         if (inVista()) mostra();
                     })));
@@ -151,9 +194,19 @@
                 function filtra() {
                     ricerca = campo.value;
                     const q = ricerca.trim().normalize('NFC').toLocaleLowerCase();
-                    righe.forEach((r,i) => { r.hidden = !dati[i].titolo.toLocaleLowerCase().includes(q); });
-                    nessuna.hidden = righe.some(r => !r.hidden);
+                    filtro = scelta.value === '*' ? null : scelta.value.slice(2);
+                    let visibili = 0;
+                    righe.forEach((r,i) => {
+                        r.hidden = (filtro !== null && (dati[i].materia || '') !== filtro) ||
+                            !dati[i].titolo.toLocaleLowerCase().includes(q);
+                        if (!r.hidden) visibili++;
+                    });
+                    nessuna.hidden = visibili > 0;
+                    conto.hidden = visibili === dati.length;
+                    conto.textContent = visibili + t(' di ',' of ') + dati.length;
+                    scelta.title = scelta.selectedOptions[0].text;
                 }
+                scelta.addEventListener('change', filtra);
                 campo.addEventListener('input', filtra);
                 filtra();
             } else {
