@@ -70,6 +70,7 @@
                 await guida(true);
             }
             aperta = true;
+            elementi.colonna();
             editor = el('section','il-laboratorio');
             contenuto.classList.add('il-in-mappa');
             contenuto.append(editor);
@@ -204,6 +205,7 @@
             editor.remove();
             contenuto.classList.remove('il-in-mappa');
             testata();
+            raccolta.colonna();
             raccolta.dipingi();
             apri.focus({preventScroll:true});
             return true;

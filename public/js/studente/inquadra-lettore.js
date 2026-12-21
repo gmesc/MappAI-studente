@@ -277,7 +277,7 @@
             if (vuota) richiamo.textContent = t('Non riconosco il testo. Prova con più luce e avvicina l’iPad.', 'No text found. Move closer and try with more light.');
             disegnaTesto();
             aspetto.pagina();
-            raccolta?.pagina();
+            raccolta?.pagina(iniziale);
             mostra(vuota ? 'originale' : vista);
             originale.scrollTop = testo.scrollTop = originale.scrollLeft = 0;
             const b = pagina.blocchi[iniziale?.blocco];

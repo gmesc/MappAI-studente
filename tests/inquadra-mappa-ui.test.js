@@ -40,7 +40,7 @@ async function prepara(t, opzioni={}) {
     await premi(p,'Aggiungi parola');
     await tocca(p,'semi');
     await premi(p,'Aggiungi parola');
-    await premi(p,'Fine');
+    await premi(p,'Lettura');
     await premi(p,'Mappa');
     return p;
 }

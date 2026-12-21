@@ -34,16 +34,22 @@
         b.addEventListener('click', azione);
         return b;
     }
-    function alterna(testi, azione) {
+    function alterna(testi, azione, simboli) {
         const b = bottone('', azione, 'il-toggle');
-        const corrente = el('span');
-        for (const testo of testi) {
-            const misura = el('span', 'il-toggle-misura', testo);
-            misura.setAttribute('aria-hidden', 'true');
-            b.append(misura);
+        const etichette = testi.map((testo,i) => {
+            const etichetta = el('span','',testo);
+            if (simboli) etichetta.prepend(icona(simboli[i]));
+            b.append(etichetta);
+            return etichetta;
+        });
+        function mostra(indice) {
+            etichette.forEach((n,i) => {
+                n.classList.toggle('il-toggle-misura', i !== indice);
+                n.setAttribute('aria-hidden', String(i !== indice));
+            });
         }
-        b.append(corrente);
-        return {bottone:b, mostra:indice => { corrente.textContent = testi[indice]; }};
+        mostra(0);
+        return {bottone:b, mostra};
     }
     function opzione(testo, acceso, cambia) {
         const r = el('label', 'il-opzione'), c = el('input');

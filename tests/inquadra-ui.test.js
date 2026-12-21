@@ -162,7 +162,7 @@ test('La testata cambia icona e apre la Cabina della sezione con gli stessi cont
     await cabinaLeggi.tap();
     await p.getByRole('combobox',{name:'Dimensione del testo'}).selectOption('32');
     await pulsante(p,'Fatto').tap();
-    assert.deepEqual(await testata.locator('.il-azioni-lettura').getByRole('button').allTextContents(),
+    assert.deepEqual(await testata.locator('.il-azioni-lettura').getByRole('button').allInnerTexts(),
         ['Evidenzia','Parole','Mappa','Salva']);
     assert.equal(await testata.locator('.mm-close').isVisible(),false);
     await scegli(p,'Biblioteca');
@@ -185,8 +185,17 @@ test('Evidenzia libera il foglio e sospende i comandi e i segni della lettura', 
     await p.evaluate(() => provaFoglio.ultima.onboundary({charIndex:3,name:'word'}));
     assert.ok(await p.locator('.il-foto .il-evidenza').isVisible());
     const evidenzia = pulsante(p,'Evidenzia');
+    const larghezza = (await evidenzia.boundingBox()).width;
     await evidenzia.tap();
-    assert.equal(await evidenzia.getAttribute('aria-pressed'),'true');
+    const lettura = pulsante(p,'Lettura');
+    assert.ok(await lettura.isVisible());
+    assert.equal(await lettura.getAttribute('aria-pressed'),'true');
+    assert.equal((await lettura.boundingBox()).width,larghezza);
+    assert.deepEqual(await lettura.evaluate(n=>[getComputedStyle(n).paddingLeft,getComputedStyle(n).paddingRight]),['10px','10px']);
+    assert.ok(await lettura.locator('.lucide-glasses').isVisible());
+    const penne = p.getByRole('complementary',{name:'Evidenziatori'});
+    assert.deepEqual(await penne.getByRole('button').allInnerTexts(),['Da sistemare','Nuova area']);
+    assert.equal(await pulsante(p,'Fine').count(),0);
     assert.equal(await pulsante(p,'Frasi').count(),0);
     assert.equal(await pulsante(p,'Mista').count(),0);
     assert.equal(await pulsante(p,'Ripeti frase').count(),0);
@@ -196,7 +205,8 @@ test('Evidenzia libera il foglio e sospende i comandi e i segni della lettura', 
     assert.equal(await p.getByRole('textbox',{name:'Parola chiave'}).inputValue(),'vento');
     await pulsante(p,'Aggiungi parola').tap();
     assert.ok(await p.locator('.il-foto .il-tratto').first().isVisible());
-    await pulsante(p,'Fine').tap();
+    await lettura.tap();
+    assert.equal(await penne.count(),0);
     assert.ok(await pulsante(p,'Frasi').isVisible());
     assert.equal(await evidenzia.getAttribute('aria-pressed'),'false');
     assert.deepEqual(p.errori,[]);

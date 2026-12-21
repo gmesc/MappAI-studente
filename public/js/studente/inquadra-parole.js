@@ -7,13 +7,13 @@
         gesti, pausa, raggiungi, rettangolo, evidenziando}) {
         const { t, el, bottone, icona } = elementi;
         const aree = window.MappAIInquadraAree.crea({elementi,progetto,aggiorna});
-        const raccogli = bottone(t('Evidenzia','Highlight'), () => barra.hidden ? inizia() : esci(true));
-        raccogli.prepend(icona('highlighter'));
+        const modo = elementi.alterna([t('Evidenzia','Highlight'),t('Lettura','Read')],
+            () => barra.hidden ? inizia() : esci(true), ['highlighter','glasses']);
+        const raccogli = modo.bottone;
         const raccolta = bottone(t('Parole','Keywords'), elenco);
         comandi.append(raccogli, raccolta);
         const barra = el('div','il-palette');
         const penne = el('div','il-penne');
-        const fine = bottone(t('Fine','Done'), () => esci(true), 'il-primario');
         const inserisci = el('div','il-inserisci');
         const nome = aree.oggetto(t('Parola chiave','Keyword'));
         const aggiungi = bottone(t('Aggiungi parola','Add keyword'), registra, 'il-primario');
@@ -21,9 +21,7 @@
         nota.setAttribute('role','status');
         const annulla = bottone(t('Annulla','Cancel'), azzera);
         inserisci.append(nota, nome, annulla, aggiungi);
-        const sopra = el('div','il-colorazione');
-        sopra.append(penne, fine);
-        barra.append(sopra,inserisci);
+        barra.append(inserisci);
         barra.hidden = true;
         pannelli.before(barra);
         let selezionata = '', prima, sceltaTesto;
@@ -71,23 +69,33 @@
                 'Tap a word. For a phrase, tap the last word too.');
             dipingi();
         }
-        function colori() {
+        function colonna() {
+            if (barra.hidden) return elementi.colonna();
+            elementi.colonna(t('Evidenziatori','Highlighters'), penne);
+            colori();
+        }
+        function colori(fuoco = false) {
             penne.replaceChildren();
             for (const id of ['', ...progetto().aree.map(a=>a.id)]) {
                 const b = aree.chip(id, () => {
                     selezionata = id;
-                    colori();
+                    colori(true);
                     dipingi();
                 });
                 b.setAttribute('aria-pressed',String(selezionata === id));
                 penne.append(b);
             }
-            if (aree.libera()) penne.append(bottone(t('Nuova area','New area'), async () => {
+            const nuova = bottone(t('Nuova area','New area'), async () => {
                 const id = await aree.area();
-                if (id) { selezionata = id; colori(); dipingi(); }
-            }));
+                if (id) { selezionata = id; colori(true); dipingi(); }
+            });
+            nuova.prepend(icona('plus'));
+            nuova.disabled = !aree.libera();
+            penne.append(nuova);
             window.safeCreateIcons?.();
-            penne.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+            const attiva = penne.querySelector('[aria-pressed=true]');
+            if (fuoco) attiva?.focus({preventScroll:true});
+            attiva?.scrollIntoView({block:'nearest',inline:'nearest'});
         }
         function inizia() {
             pausa();
@@ -95,17 +103,20 @@
             gesti.azzera();
             consiglio.hidden = true;
             barra.hidden = false;
+            modo.mostra(1);
             raccogli.setAttribute('aria-pressed','true');
             gesti.evidenzia(tocca);
             evidenziando(true);
             azzera();
-            colori();
+            colonna();
         }
         function esci(ridaiFuoco = false) {
             gesti.evidenzia(null);
             consiglio.hidden = false;
             barra.hidden = true;
+            modo.mostra(0);
             raccogli.setAttribute('aria-pressed','false');
+            colonna();
             azzera();
             evidenziando(false);
             if (ridaiFuoco) raccogli.focus({preventScroll:true});
@@ -147,7 +158,7 @@
             if (!uguale) aggiorna(nuovo);
             azzera();
             nota.textContent = uguale ? t('Rimando già presente.','Already linked.') :
-                t('Aggiunta alla raccolta. Tocca un’altra parola o scegli Fine.', 'Added. Tap another word or choose Done.');
+                t('Aggiunta alla raccolta. Tocca un’altra parola o scegli Lettura.', 'Added. Tap another word or choose Read.');
         }
 
         async function togli(v) {
@@ -298,8 +309,13 @@
                     pronta:box => box.classList.add('il-finestra-parole')});
             } finally { eventi.abort(); }
             if (daMostrare) raggiungi(daMostrare);
+            else if (!barra.hidden) colori();
         }
-        return { pagina:esci, dipingi, aree, comandi, elenco };
+        function cambiaPagina(rimando) {
+            if (rimando || barra.hidden || !pagina().blocchi.length) esci();
+            else inizia();
+        }
+        return { pagina:cambiaPagina, dipingi, aree, comandi, elenco, colonna };
     }
     window.MappAIInquadraParole = { monta };
 })();

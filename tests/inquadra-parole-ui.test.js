@@ -38,7 +38,7 @@ test('Parole chiave filtra e assegna le aree con due menu a bolla', conChrome, a
     await premi(p,'Evidenzia');
     await tocca(p,'vento');
     await premi(p,'Aggiungi parola');
-    await premi(p,'Fine');
+    await premi(p,'Lettura');
     await premi(p,'Parole');
     const dialogo = p.getByRole('dialog',{name:'Parole chiave'});
     const modifica = dialogo.getByRole('button',{name:'Modifica area',exact:true});
@@ -83,13 +83,17 @@ test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapert
     await vista(p,'Mista');
     await premi(p,'Evidenzia');
     await nuovaArea(p,'Economia','Verde');
+    const barra = p.getByRole('complementary',{name:'Evidenziatori'});
+    assert.deepEqual(await barra.getByRole('button').allInnerTexts(),['Da sistemare','Economia','Nuova area']);
+    assert.equal(await barra.getByRole('button',{name:'Economia'}).getAttribute('aria-pressed'),'true');
+    assert.ok(await pulsante(p,'Lettura').locator('.lucide-glasses').isVisible());
     const b = await p.locator('.il-foto img').boundingBox();
     await p.touchscreen.tap(b.x + b.width*.15,b.y + b.height*.18);
     await tocca(p,'seme');
     assert.equal(await campo(p,'Parola chiave').inputValue(),'vento trasporta i semi leggeri. Ogni seme');
     await campo(p,'Parola chiave').fill('Trasporto');
     await premi(p,'Aggiungi parola');
-    await premi(p,'Fine');
+    await premi(p,'Lettura');
     const tratti = p.locator('.il-foto .il-tratto');
     assert.equal(await tratti.count(),2);
     assert.equal(await tratti.first().evaluate(n=>getComputedStyle(n).mixBlendMode),'multiply');
@@ -131,7 +135,7 @@ test('La parola senza area si assegna nell’elenco e dal secondo foglio si può
         await tocca(p,'vento');
         await premi(p,'Aggiungi parola');
         if (i === 2) await p.getByRole('button',{name:/^Aggiungi rimando vento/}).tap();
-        await premi(p,'Fine');
+        await premi(p,'Lettura');
     }
     await premi(p,'Parole');
     assert.match(await p.locator('.il-citazione').first().innerText(), /Il vento trasporta i semi/);
@@ -175,7 +179,7 @@ test('Un’attivazione senza coordinate raccoglie la parola puntata o quella sce
     await p.keyboard.press('Enter');
     assert.equal(await campo(p,'Parola chiave').inputValue(),'vento');
     await premi(p,'Aggiungi parola');
-    await premi(p,'Fine');
+    await premi(p,'Lettura');
     await premi(p,'Mappa');
     await campo(p,'Concetto centrale').fill('I semi');
     await premi(p,'Avanti');
@@ -193,7 +197,7 @@ test('Una parola molto lunga resta leggibile nella conferma e nel ripristino pri
     await tocca(p,'vento');
     await campo(p,'Parola chiave').fill(nome);
     await premi(p,'Aggiungi parola');
-    await premi(p,'Fine');
+    await premi(p,'Lettura');
     await premi(p,'Parole');
     await premi(p,'Rinomina '+nome);
     await premi(p,'Togli parola');

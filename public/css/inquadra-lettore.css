@@ -135,5 +135,5 @@ html.studente .il-box .il-paragrafo {
   padding-inline: 10px;
   white-space: nowrap;
 }
-.il-toggle > span { grid-area: 1 / 1; }
+.il-toggle > span { grid-area: 1 / 1; display: inline-flex; gap: 8px; align-items: center; }
 .il-toggle-misura { visibility: hidden; }
