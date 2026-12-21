@@ -23,6 +23,23 @@ In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo
 3. Apri **Parole** per filtrare per tema, cambiare area o toccare il numero della pagina. Se la parola compare più volte, aggiungi un rimando oppure crea una voce distinta.
 4. Tocca **Salva** per conservare le modifiche. Se una pagina ha già dei rimandi, puoi aggiungere una nuova foto e tenere l'originale.
 
+## Dalle parole alla tua mappa
+
+1. Scegli **Mappa** e scrivi il concetto centrale. Puoi anche dettarlo. Ritrovi i colori e i nomi già scelti. Crea altre aree oppure scegli **Lo decido dopo**. Se vuoi creare i primi rami, seleziona **Collega le aree al centro** prima di aprire la mappa.
+2. In **Parole** scegli un'area per ciascuna parola. Una parola libera appare vicino alla sua area. Per cambiare solo la posizione, trascina il nodo su uno spazio vuoto o scegli **Sposta**.
+3. Trascina la parola sopra un altro concetto oppure toccala e scegli **Collega**. Scegli il tipo di legame e l'altro concetto. Inserisci le parole che li uniscono. L'altoparlante accanto alla frase la legge per intero. Puoi spiegare il perché nel campo **Spiegazione del legame**.
+4. Conferma per vedere i nuovi livelli del ramo. Usa **Legame trasversale** per collegare la stessa parola ad altri concetti senza cambiarle livello. Tocca le parole di un legame per rivederlo. Con **Rivedi** ritrovi anche le parole libere.
+5. Tocca **Descrivi** per dare una definizione. Con **Fonte** torni al brano. In modalità **Evidenzia** puoi anche scegliere una parola con le frecce sulla tastiera e premere Invio.
+6. Tocca **Salva** per conservare il lavoro insieme alla lettura. Con **Foglio** torni alla pagina.
+
+Per dettare tocca il microfono del campo, parla e tocca **Fine**. Controlla prima di confermare. Con **Annulla dettatura** torna il testo precedente. Se la dettatura locale manca o non vuoi dare il permesso, puoi sempre usare la tastiera.
+
+## Dare la mappa al docente
+
+Con **Esporta** controlla il riepilogo. Se scegli **Esporta cartella**, indica dove salvare la copia in File. Per tenerla sul dispositivo scegli una cartella in **Sul mio iPad**. I contenuti che hai scritto o scelto come parole chiave sono inclusi. Foto, rimandi al foglio, testo integrale della scansione e audio restano esclusi.
+
+La consegna è separata. Passa la cartella intera al docente con il metodo concordato in classe. Il docente potrà aprirla con **Importa dal Vault**.
+
 ## Studiare una mappa del docente
 
 1. Il docente ti dà la **cartella della mappa** (dentro ci sono `index.yaml`, `Nodi`,

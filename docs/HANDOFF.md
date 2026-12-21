@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+**21 dicembre 2026 · [Mappa della lettura](tasks/lettura-mappa.md)**. Dalla raccolta alla mappa, assistente facoltativo, parole libere, rami, legami trasversali, descrizione, parole di collegamento e spiegazione. Salvataggio nel documento e cartella distinta per il docente. Build iPad senza firma e selettore File sul simulatore con dati sintetici. Da completare il confronto delle copie dopo il packet Docente e le prove su iPad fisico.
+
 **21 dicembre 2026 · [Parole chiave](tasks/lettura-parole-chiave.md)**. Nel progetto di una lettura, citazioni con ritorno alla pagina, legenda a colori e simboli per area, segno multiply sulla fotografia. L'allievo salva le modifiche con Salva. In verifica l'intero progetto è escluso. Interruttore separato `mappai_studente_progetto=0`. Al commit `42c09f0`, 223 prove superate di cui tre interazioni sulle parole e 179 copie identiche. Prova su carta con Giacomo ancora aperta.
 
 **21 dicembre 2026 · [Biblioteca letture](tasks/biblioteca-letture.md)**. Commit `a779eb4` e `63ec82d`. Su iPad la prima briciola sceglie Studia, Leggi, Biblioteca. L'archivio IndexedDB `mappai-letture` si apre soltanto su richiesta. Dopo Salva il segnalibro si aggiorna con la lettura. La verifica esclude anche l'accesso alla biblioteca. Suite 216/216 e prova di ripresa dopo riavvio nel simulatore. Verifica su iPad reale da eseguire. Seguono i packet dell'ADR 0042, integrati dall'ADR 0043.

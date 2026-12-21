@@ -50,7 +50,7 @@ GUIDA §3, in particolare 1–7, 10–16, 18 e 21–22. Identità stabili. Confe
 
 ## 7. Criterio Done
 
-- [ ] Mappa modificabile e riapribile con i tre tipi di testo.
+- [x] Mappa modificabile e riapribile con i tre tipi di testo. Il 21 dicembre, logica e dettatura in `c4ddd14` e `67fb20d`, interfaccia in `406ecee` e `cd9eaff`, cartella in `f47114e`, comando senza coordinate in `0daab20`. Verificato il perimetro prima di ogni commit. 241 prove con Chrome, più la successiva prova mirata di scelta diretta e con tastiera. Sul simulatore A16 il lettore ha aperto File con una cartella sintetica da quattro nodi. `tools/inquadra/ProvaCartella.swift` controlla nomi, separazione e pulizia. Nessun microfono reale e nessuna consegna eseguita.
 - [ ] Prova di compatibilità andata e ritorno dopo il packet Docente.
 - [ ] Suite e build documentate. Dettatura ed esportazione su iPad da provare con Giacomo.
 
