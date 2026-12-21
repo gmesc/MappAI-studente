@@ -1,10 +1,10 @@
 /* L'indice mostra solo le informazioni che servono per riconoscere e riprendere una lettura. */
-.il-box.il-archivio .il-contenuto { margin: 0 auto; max-width: 1040px; padding: var(--rs-margine); }
+.il-box.il-archivio .il-contenuto { margin: 0 auto; max-width: none; }
 .il-biblioteca { display: grid; gap: 18px; }
 .il-biblioteca .il-elenco-testa { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 .il-biblioteca .il-elenco-testa h2 { margin: 0; font-size: 24px; font-weight: 600; color: var(--rs-testo); }
-.il-biblioteca .il-elenco-testa .il-btn { background: var(--rs-pieno); }
-.il-biblioteca .il-volumi { display: grid; gap: 10px; }
+.il-biblioteca .il-volumi { display: grid; gap: 1px; }
+.il-biblioteca .il-libro + .il-libro { border-top: 1px solid var(--rs-pannello); border-radius: 0; }
 .il-biblioteca .il-cerca {
   width: 100%;
   padding: 12px 18px;

@@ -2,37 +2,34 @@
 /* Il benvenuto delle mappe dimostrative al primo avvio copriva i comandi
    del lettore. Qui gli avvisi sono interni e rimangono visibili. */
 html.studente body.il-aperto #toast-container { visibility: hidden; }
-html.studente .mm-box.il-box {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: none;
-  width: 100%; max-width: none;
-  height: 100%; max-height: none;
-  padding: 0;
-  color: var(--rs-testo);
-  background: var(--rs-pieno);
-  border-radius: 0;
+/* La console è quella di Studia. La maniglia affianca la Cabina
+   perché a destra si trovano le azioni della lettura. */
+html.studente.manifesto .mm-box--piena.mm-box--console.il-box > .mm-head {
+  padding-inline-end: var(--rs-margine) !important;
 }
-html.studente .mm-box.il-box > .mm-head {
-  flex: none;
-  margin: 0;
-  padding: max(10px, env(safe-area-inset-top)) var(--rs-margine) 10px;
-  background: var(--rs-pieno);
-  gap: 12px;
-  border: 0;
+html.studente.manifesto.mn-bento-app .mm-box--piena.mm-box--console.il-box .mm-console__man {
+  position: static;
+  order: 2;
 }
-html.studente .il-box .mm-head__ico {
+html.studente.manifesto .il-box.mm-box--console .mm-head button.il-cabina {
+  display: grid;
+  place-items: center;
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
   background: var(--rs-pannello);
-  color: var(--rs-testo);
 }
-html.studente .il-box .mm-head__ico svg { color: var(--rs-testo); width: 23px; height: 23px; }
-html.studente .il-box .il-cabina { cursor: pointer; display: grid; place-items: center; }
-html.studente .il-box .il-cabina:hover { color: var(--rs-hover); }
+html.studente.manifesto .il-box.mm-box--console .mm-head button.il-cabina svg {
+  display: block;
+  color: var(--rs-testo);
+  width: 23px;
+  height: 23px;
+}
+html.studente.manifesto .il-box.mm-box--console .mm-head button.il-cabina::after { content: none; }
+html.studente.manifesto .il-box.mm-box--console .mm-head button.il-cabina:hover svg { color: var(--rs-hover); }
+.il-box .il-azioni-lettura { order: 4; }
+html.studente .il-box.is-nav-chiusa .mm-console__side { display: none; }
+html.studente .il-box:not(.il-lettura) .mm-console__area { overflow-y: auto; }
 .il-box .il-azioni-lettura, .il-box .il-strumenti-progetto {
   display: flex;
   align-items: center;
@@ -50,26 +47,9 @@ html.studente .il-box .mn-briciole .mn-briciole__l:not(:first-child) {
   flex-shrink: 1;
 }
 html.studente .il-box .mn-briciole button:hover { color: var(--rs-hover); }
-html.studente .il-box > .mm-body {
-  display: flex;
-  flex-direction: column;
-  padding: 0 0 env(safe-area-inset-bottom, 0px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  gap: 0;
-  min-height: 0;
-  background: var(--rs-azione);
-  flex: 1;
-}
-html.studente .il-box .mm-close { min-width: 46px; min-height: 46px; border-radius: var(--rs-raggio); background: var(--rs-azione); color: var(--rs-testo); }
 .il-box .il-contenuto { margin: auto; width: 100%; max-width: 600px; color: var(--rs-testo); font-size: 18px; line-height: 1.4; }
 .il-box [hidden] { display: none !important; }
-.il-box .il-inizio { margin: var(--rs-margine);
-  padding: clamp(14px, 3vw, 30px);
-  display: grid;
-  gap: 20px;
-  background: var(--rs-pieno);
-  border-radius: var(--rs-scheda); }
+.il-box .il-inizio { display: grid; gap: 18px; justify-items: center; padding: var(--rs-gap); }
 .il-box .il-btn, .il-box select {
   min-height: 48px;
   min-width: 46px;
@@ -102,15 +82,26 @@ html.studente .il-box .mm-close { min-width: 46px; min-height: 46px; border-radi
   .il-box .il-btn { transition: transform .2s ease-in-out; }
   .il-box .il-btn:enabled:hover { transform: scale(1.02); }
 }
-.il-box .il-fotografa { font-size: 23px; min-height: 80px; font-weight: 600; gap: 14px; }
-.il-box .il-fotografa svg { width: 32px; height: 32px; }
+.il-box .il-fotografa {
+  flex-direction: column;
+  width: min(100%,clamp(180px,33vh,268px));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 700;
+  gap: 14px;
+}
+.il-box .il-fotografa svg { width: 58px; height: 58px; }
 .il-box .il-consiglio, .il-box .il-nota { margin: 0; text-align: center; text-wrap: balance; }
 .il-box .il-nota { color: var(--rs-secondario); font-size: 16px; }
-.il-box .il-scelte { background: var(--rs-pannello); border-radius: var(--rs-scheda); padding: 4px 18px; }
+.il-box .il-scelte { padding-inline: var(--rs-rientro); }
+.il-box .il-scelte .il-opzione { gap: 6px; flex-wrap: wrap; padding-inline: 8px; }
+.il-box .il-scelte .il-opzione span { flex: 1 1 6em; }
+.il-box .il-scelte select { min-width: 0; max-width: 100%; background: var(--rs-azione); }
 .il-box .il-opzione { display: flex; gap: 12px; align-items: center; justify-content: space-between; min-height: 60px; padding: 6px 0; cursor: pointer; }
 html.studente .mm-box.il-box .il-opzione { font-size: 18px; font-weight: 400; }
 .il-box .il-opzione + .il-opzione { border-top: 1px solid var(--rs-bordo); }
-.il-box .il-opzione input { width: 28px; height: 28px; margin: 0 8px; accent-color: var(--rs-hover); cursor: pointer; }
+.il-box .il-opzione input { flex: none; width: 28px; height: 28px; margin: 0 8px; accent-color: var(--rs-hover); cursor: pointer; }
 .il-box select { background-color: var(--rs-pieno); padding: 6px 12px; text-align: left; }
 .il-box .il-avviso { margin: 0 14px 10px; background: #fff3da; color: #623407; padding: 12px 16px; border-radius: var(--rs-raggio); font-size: 17px; }
 .il-box .il-contenuto[aria-busy=true] { pointer-events: none; opacity: .7; }

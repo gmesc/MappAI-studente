@@ -99,7 +99,21 @@
         const titolo = t('Inquadra e leggi', 'Scan and read');
         const pagine = [];
         let box, contenuto, avviso, lettore, cabina, comandiProgetto, statoSalva, occupato = false, chiuso = false;
-        const elementi = { t, el, bottone, alterna, scelta, opzione, icona };
+        const elementi = { t, el, bottone, alterna, scelta, opzione, icona, colonna };
+        function colonna(nome, ...nodi) {
+            const lato = box.querySelector('.mm-console__side');
+            const nav = lato.querySelector('.mm-nav');
+            const maniglia = box.querySelector('.mm-console__man');
+            const cambia = !nome || lato.hidden || lato.getAttribute('aria-label') !== nome;
+            nav.replaceChildren(...nodi);
+            nav.setAttribute('aria-label', nome || '');
+            lato.setAttribute('aria-label', nome || '');
+            lato.hidden = maniglia.hidden = !nome;
+            if (cambia) {
+                box.classList.toggle('is-nav-chiusa', !nome);
+                lato.scrollTop = 0;
+            }
+        }
         const preferenzeLettura = window.MappAIInquadraAspetto.crea(elementi);
         let biblioteca, volume, modifica = false, sezione = destinazione, salvataggio = false, inUscita = false;
         let progetto = K.nuovo();
@@ -307,6 +321,7 @@
             lettore?.distruggi();
             box.classList.remove('il-archivio');
             box.classList.add('il-lettura');
+            colonna();
             contenuto.replaceChildren();
             lettore = window.MappAIInquadraLettore.monta({
                 contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna,
@@ -336,7 +351,8 @@
                 opzione(t('Modalità verifica','Test mode'), opzioni.verifica, v => { opzioni.verifica = v; modalita(); testata(); })
             );
             modalita();
-            home.append(scatta, suggerimento, righe, nota);
+            colonna(t('Scansione','Scan'),righe);
+            home.append(scatta, suggerimento, nota);
             contenuto.replaceChildren(home);
             window.safeCreateIcons?.();
             scatta.focus({ preventScroll: true });
@@ -344,15 +360,16 @@
 
         window.MappAITTS?.stop();
         return window.MappAIModal.open({
-            id: 'inquadra', titolo, icona: 'scan-text', taglia: 'm', invio: false, veloChiude: false,
-            sezioni: [{ id:'foglio', testo:titolo }],
+            id: 'inquadra', titolo, icona: 'scan-text', taglia: 'xl', invio: false, veloChiude: false,
+            layout: 'console', piena: true, navChiudibile: true,
+            nav: [{ id:'letture', etichetta:t('Le mie letture','My readings'), chiude:false }],
             suAzione(ev) {
                 if (ev.azione === '__esc' && (pagine.length || salvataggio)) { esci(); return false; }
             },
             suApertura(finestra) {
                 box = finestra;
                 document.body.classList.add('il-aperto');
-                box.classList.add('il-box', 'mm-box--piena');
+                box.classList.add('il-box');
                 cabina = bottone('', () => {
                     const titolo = sezione === 'leggi' ? t('Cabina di Leggi','Read settings') :
                         t('Cabina di Biblioteca','Library settings');
@@ -360,6 +377,8 @@
                     else preferenzeLettura.apri(titolo);
                 });
                 cabina.className = 'mm-head__ico il-cabina';
+                // La Cabina contestuale ha già il proprio gestore.
+                cabina.dataset.manVestito = '1';
                 box.querySelector('.mm-head__ico').replaceWith(cabina);
                 const azioni = el('div', 'il-azioni-lettura');
                 comandiProgetto = el('div', 'il-strumenti-progetto');
@@ -374,7 +393,7 @@
                 avviso = el('p', 'il-avviso');
                 avviso.setAttribute('role', 'alert');
                 avviso.hidden = true;
-                box.querySelector('.mm-body').replaceChildren(avviso, contenuto);
+                box.querySelector('.mm-console__area').replaceChildren(avviso, contenuto);
                 biblioteca = window.MappAIInquadraBiblioteca.crea({elementi, contenuto, avvisa, leggi});
                 if (sezione === 'biblioteca') elenco();
                 else inizio();

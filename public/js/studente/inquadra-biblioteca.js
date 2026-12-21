@@ -65,9 +65,17 @@
             const barra = el('div', 'il-elenco-testa');
             const titolo = el('h2','',cestino ? t('Cestino','Trash') : t('Le mie letture','My readings'));
             titolo.tabIndex = -1;
-            const cambia = bottone(cestino ? t('Le mie letture','My readings') : t('Cestino','Trash'), () => mostra(!cestino));
-            cambia.prepend(icona(cestino ? 'library' : 'trash-2'));
-            barra.append(titolo, cambia);
+            function cartellaLetture(nome, simbolo, eliminati) {
+                const b = bottone('', () => { if (cestino !== eliminati) mostra(eliminati); });
+                b.className = 'mm-nav__v' + (cestino === eliminati ? ' is-attiva' : '');
+                if (cestino === eliminati) b.setAttribute('aria-current','page');
+                b.append(icona(simbolo), el('span','mm-nav__t',nome));
+                return b;
+            }
+            elementi.colonna(t('Biblioteca','Library'),
+                cartellaLetture(t('Le mie letture','My readings'),'library',false),
+                cartellaLetture(t('Cestino','Trash'),'trash-2',true));
+            barra.append(titolo);
             const lista = el('div','il-volumi');
             lista.setAttribute('aria-busy','true');
             biblioteca.append(barra, lista);

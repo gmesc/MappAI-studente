@@ -25,6 +25,43 @@ test('STUDIA senza una mappa apre la lettura, si può chiudere e il comando QR r
     assert.deepEqual(p.esterne, []);
 });
 
+test('Leggi e Biblioteca usano la cornice di Studia, con colonna richiudibile in alto a sinistra', conChrome, async t => {
+    const p = await avvia(t);
+    const attuale = p.locator('.mm-box').last();
+    const misura = () => attuale.evaluate(box => {
+        const campi = ['.mm-head', '.mm-body', 'aside', 'main'];
+        return campi.map(s => {
+            const n = box.querySelector(s);
+            if (!n) return null;
+            const r = n.getBoundingClientRect();
+            return [Math.round(r.x),Math.round(r.y),Math.round(r.width),getComputedStyle(n).borderRadius];
+        });
+    });
+    for (const [width,height] of [[1180,820],[820,1180]]) {
+        await p.setViewportSize({width,height});
+        const studia = await misura();
+        for (const sezione of ['Leggi','Biblioteca']) {
+            await scegli(p,sezione);
+            assert.deepEqual(await misura(),studia);
+            const barra = attuale.getByRole('complementary');
+            const maniglia = attuale.getByRole('button',{name:'Mostra o nascondi la navigazione'});
+            const b = await maniglia.boundingBox();
+            assert.ok(b.x < width/3 && b.y < 50 && b.width >= 44 && b.height >= 44);
+            assert.equal(await maniglia.getAttribute('aria-expanded'),'true');
+            await maniglia.tap();
+            await barra.waitFor({state:'hidden'});
+            assert.equal(await maniglia.getAttribute('aria-expanded'),'false');
+            await maniglia.press('Enter');
+            await barra.waitFor();
+            if (sezione === 'Leggi') assert.ok(await barra.getByRole('checkbox',{name:'Più pagine'}).isVisible());
+            else assert.ok(await barra.getByRole('button',{name:'Cestino'}).isVisible());
+        }
+        await scegli(p,'Studia');
+        await p.locator('.il-box').waitFor({state:'detached'});
+    }
+    assert.deepEqual(p.errori,[]);
+});
+
 test('La briciola conserva la mappa al ritorno da Leggi. Studia sulla mappa torna all’elenco', conChrome, async t => {
     const p = await avvia(t, {width:820,height:1180});
     await p.locator('[data-nav]').filter({hasText:'Sistema Albero'}).first().tap();
