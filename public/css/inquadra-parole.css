@@ -5,13 +5,11 @@
 .il-lettura .il-marcata { background-color: var(--evidenziatore); color: #202835; }
 .il-lettura .il-in-corso { outline: 3px solid var(--rs-hover); }
 .il-lettura .il-marcata[aria-current=true] { color: #142033; box-shadow: inset 0 -3px #142033; }
-.il-lettura .il-evidenziando .il-gesti .il-btn:nth-child(-n+2) { display: none; }
 .il-box :is(.il-strumenti-progetto,.il-colorazione,.il-penne,.il-inserisci,.il-filtri,.il-coppia,.il-termine-testa,.il-citazione) {
   display: flex; align-items: center; gap: 8px;
 }
 .il-lettura .il-indizio { padding: 8px 0; }
 .il-lettura .il-indizio > span:first-child { flex: 1; min-width: 160px; text-wrap: balance; }
-.il-lettura .il-strumenti-progetto { margin-left: auto; flex-wrap: wrap; }
 .il-lettura .il-palette { display: grid; min-width: 0; gap: 8px; padding: 8px 0; flex: none; }
 .il-lettura .il-colorazione { justify-content: space-between; min-width: 0; }
 .il-lettura .il-penne { min-width: 0; overflow-x: auto; padding: 4px; }

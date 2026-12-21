@@ -98,8 +98,9 @@
         const opzioni = { lingua: inInglese() ? 'en' : 'it', voce: false, multipla: false, verifica: false };
         const titolo = t('Inquadra e leggi', 'Scan and read');
         const pagine = [];
-        let box, contenuto, avviso, lettore, occupato = false, chiuso = false;
+        let box, contenuto, avviso, lettore, cabina, comandiProgetto, statoSalva, occupato = false, chiuso = false;
         const elementi = { t, el, bottone, alterna, scelta, opzione, icona };
+        const preferenzeLettura = window.MappAIInquadraAspetto.crea(elementi);
         let biblioteca, volume, modifica = false, sezione = destinazione, salvataggio = false, inUscita = false;
         let progetto = K.nuovo();
         function aggiorna(p) {
@@ -160,14 +161,13 @@
             }
         }
         function aggiornamento() {
-            const salvaBtn = box.querySelector('.il-salva');
-            if (salvaBtn) salvaBtn.remove();
+            statoSalva.replaceChildren();
             if (!pagine.length || opzioni.verifica) return;
             const comando = modifica ? bottone(t('Salva', 'Save'), () => salva(), 'il-salva il-primario') :
                 el('span', 'il-salva il-salvata', t('Salvata', 'Saved'));
             comando.prepend(icona(modifica ? 'bookmark' : 'check'));
             if (!modifica) comando.setAttribute('role','status');
-            box.querySelector('.mm-close').before(comando);
+            statoSalva.append(comando);
             window.safeCreateIcons?.();
         }
         function leggi({scheda, pagine:fogli, progetto:salvato}) {
@@ -288,14 +288,19 @@
             }
         }
         function testata(indice) {
-            const dopo = contenuto.classList.contains('il-in-mappa') ? [t('Mappa','Map')] :
+            const mostraMappa = contenuto.classList.contains('il-in-mappa');
+            const dopo = mostraMappa ? [t('Mappa','Map')] :
                 indice == null ? [] : [t('Pagina ', 'Page ') + (indice + 1)];
             if (volume) dopo.unshift(volume.titolo);
             percorso(box, sezione, dopo, vai, () => vai('biblioteca'), opzioni.verifica);
             const titolo = sezione === 'leggi' ? t('Leggi', 'Read') : t('Biblioteca', 'Library');
             box.setAttribute('aria-label', [titolo,...dopo].join(' · '));
             box.querySelector('.mm-title').textContent = titolo;
-            box.querySelector('.mm-head__ico')?.replaceChildren(icona(sezione === 'leggi' ? 'scan-text' : 'library'));
+            cabina.replaceChildren(icona(sezione === 'leggi' ? 'scan' : 'library'));
+            cabina.setAttribute('aria-label', sezione === 'leggi' ? t('Apri la Cabina di Leggi', 'Open Read settings') :
+                t('Apri la Cabina di Biblioteca', 'Open Library settings'));
+            cabina.title = cabina.getAttribute('aria-label');
+            comandiProgetto.hidden = !pagine.length || mostraMappa || opzioni.verifica || !progettoAttivo();
             window.safeCreateIcons?.();
         }
         function mostraPagina(indice, ripresa) {
@@ -304,7 +309,8 @@
             box.classList.add('il-lettura');
             contenuto.replaceChildren();
             lettore = window.MappAIInquadraLettore.monta({
-                contenuto, box, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna,
+                contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna,
+                comandiProgetto, preferenzeLettura,
                 progetto: !opzioni.verifica && progettoAttivo() ? () => progetto : null, aggiorna
             });
             aggiornamento();
@@ -347,6 +353,19 @@
                 box = finestra;
                 document.body.classList.add('il-aperto');
                 box.classList.add('il-box', 'mm-box--piena');
+                cabina = bottone('', () => {
+                    const titolo = sezione === 'leggi' ? t('Cabina di Leggi','Read settings') :
+                        t('Cabina di Biblioteca','Library settings');
+                    if (lettore) lettore.apriCabina(titolo);
+                    else preferenzeLettura.apri(titolo);
+                });
+                cabina.className = 'mm-head__ico il-cabina';
+                box.querySelector('.mm-head__ico').replaceWith(cabina);
+                const azioni = el('div', 'il-azioni-lettura');
+                comandiProgetto = el('div', 'il-strumenti-progetto');
+                statoSalva = el('div', 'il-stato-salva');
+                azioni.append(comandiProgetto, statoSalva);
+                box.querySelector('.mm-close').before(azioni);
                 box.querySelector('.mm-close').hidden = true;
                 box.querySelector('.mm-close').addEventListener('click', e => {
                     if (!chiusuraConfermata && pagine.length) { e.stopPropagation(); esci(); }

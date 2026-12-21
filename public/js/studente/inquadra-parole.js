@@ -3,19 +3,17 @@
 (function () {
     'use strict';
     const K = window.MappAIInquadraParoleCore;
-    function monta({elementi, progetto, aggiorna, precedente, ripristina, foto, parole, pagina, paginaDi, indice, pannelli, consiglio, strumenti,
-        gesti, pausa, raggiungi, rettangolo}) {
+    function monta({elementi, progetto, aggiorna, precedente, ripristina, foto, parole, pagina, paginaDi, indice, pannelli, consiglio, comandi,
+        gesti, pausa, raggiungi, rettangolo, evidenziando}) {
         const { t, el, bottone, icona, scelta } = elementi;
         const aree = window.MappAIInquadraAree.crea({elementi,progetto,aggiorna});
-        const raccogli = bottone(t('Evidenzia','Highlight'), inizia);
+        const raccogli = bottone(t('Evidenzia','Highlight'), () => barra.hidden ? inizia() : esci(true));
         raccogli.prepend(icona('highlighter'));
-        const raccolta = bottone('', elenco);
-        const comandi = el('div','il-strumenti-progetto');
+        const raccolta = bottone(t('Parole','Keywords'), elenco);
         comandi.append(raccogli, raccolta);
-        consiglio.append(comandi);
         const barra = el('div','il-palette');
         const penne = el('div','il-penne');
-        const fine = bottone(t('Fine','Done'), esci, 'il-primario');
+        const fine = bottone(t('Fine','Done'), () => esci(true), 'il-primario');
         const inserisci = el('div','il-inserisci');
         const nome = aree.oggetto(t('Parola chiave','Keyword'));
         const aggiungi = bottone(t('Aggiungi parola','Add keyword'), registra, 'il-primario');
@@ -62,7 +60,7 @@
             haSegno.clear();
             for (const v of progetto().voci) for (const f of v.fonti) marca(f,v.area,false);
             if (sceltaTesto) marca(sceltaTesto,selezionata,true);
-            raccolta.textContent = t('Parole','Keywords') + ' · ' + progetto().voci.length;
+            raccolta.setAttribute('aria-description', t('Parole raccolte ', 'Collected keywords ') + progetto().voci.length);
             raccogli.disabled = !pagina().blocchi.length;
         }
         function azzera() {
@@ -97,21 +95,24 @@
             gesti.azzera();
             consiglio.hidden = true;
             barra.hidden = false;
-            strumenti.classList.add('il-evidenziando');
+            raccogli.setAttribute('aria-pressed','true');
             gesti.evidenzia(tocca);
+            evidenziando(true);
             azzera();
             colori();
         }
-        function esci() {
+        function esci(ridaiFuoco = false) {
             gesti.evidenzia(null);
             consiglio.hidden = false;
             barra.hidden = true;
-            strumenti.classList.remove('il-evidenziando');
+            raccogli.setAttribute('aria-pressed','false');
             azzera();
+            evidenziando(false);
+            if (ridaiFuoco) raccogli.focus({preventScroll:true});
         }
         function tocca(v) {
             if (!v) {
-                nota.textContent = t('Qui non trovo una parola. Prova nella vista Lettura.', 'No word found here. Try Text view.');
+                nota.textContent = t('Qui non trovo una parola. Prova nella vista Testo.', 'No word found here. Try Text view.');
                 return;
             }
             if (!prima) prima = v;

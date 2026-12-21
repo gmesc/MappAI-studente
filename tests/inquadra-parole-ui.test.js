@@ -49,7 +49,7 @@ test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapert
     assert.equal(await tratti.first().evaluate(n=>getComputedStyle(n).mixBlendMode),'multiply');
     assert.equal(await p.locator('.il-testo .il-marcata').count(),7);
     assert.deepEqual(await p.evaluate(()=>provaFoglio.audio),[]);
-    await premi(p,'Parole · 1');
+    await premi(p,'Parole');
     await premi(p,'Modifica area Economia');
     await campo(p,'Nome dell’area').fill('Politica');
     await p.getByRole('radio',{name:'Giallo'}).check();
@@ -62,7 +62,7 @@ test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapert
     await p.reload();
     await scegli(p,'Biblioteca');
     await p.locator('.il-libro').getByText('Agricoltura').tap();
-    await premi(p,'Parole · 1');
+    await premi(p,'Parole');
     assert.ok(await p.locator('.il-raccolta').getByText('Trasporto',{exact:true}).isVisible());
     await premi(p,'Mostra Trasporto a pagina 1');
     await p.locator('.il-evidenza').waitFor();
@@ -85,7 +85,7 @@ test('La parola senza area si assegna nell’elenco e dal secondo foglio si può
         if (i === 2) await p.getByRole('button',{name:/^Aggiungi rimando vento/}).tap();
         await premi(p,'Fine');
     }
-    await premi(p,'Parole · 1');
+    await premi(p,'Parole');
     assert.match(await p.locator('.il-citazione').first().innerText(), /Il vento trasporta i semi/);
     await nuovaArea(p,'Fenomeni','Azzurro');
     await premi(p,'Da sistemare');
@@ -143,7 +143,7 @@ test('Una parola molto lunga resta leggibile nella conferma e nel ripristino pri
     await campo(p,'Parola chiave').fill(nome);
     await premi(p,'Aggiungi parola');
     await premi(p,'Fine');
-    await premi(p,'Parole · 1');
+    await premi(p,'Parole');
     await premi(p,'Rinomina '+nome);
     await premi(p,'Togli parola');
     const senzaTagli = async () => {
@@ -157,7 +157,7 @@ test('Una parola molto lunga resta leggibile nella conferma e nel ripristino pri
     await pulsante(p,'Ripristina '+nome).waitFor();
     await senzaTagli();
     await p.keyboard.press('Escape');
-    await premi(p,'Parole · 0');
+    await premi(p,'Parole');
     await premi(p,'Ripristina '+nome);
     assert.equal(await p.locator('.il-termine').count(),1);
     await p.keyboard.press('Escape');

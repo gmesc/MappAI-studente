@@ -3,6 +3,46 @@
 (function () {
     'use strict';
     const Core = window.MappAIInquadraCore;
+
+    function montaZoom({area, foto, scala, imposta, interrompi}) {
+        const eventi = new AbortController();
+        const opzioni = {passive:false, signal:eventi.signal};
+        let presa;
+        function medi(e) {
+            const tocchi = [...e.touches].filter(t => area.contains(t.target));
+            if (tocchi.length !== 2) return;
+            const [a,b] = tocchi;
+            const distanza = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+            if (!distanza) return;
+            return {x:(a.clientX+b.clientX)/2, y:(a.clientY+b.clientY)/2, distanza};
+        }
+        function inizia(e) {
+            const centro = medi(e);
+            if (!centro) return;
+            const r = foto.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            presa = {distanza:centro.distanza, scala:scala(),
+                x:(centro.x - r.left)/r.width, y:(centro.y - r.top)/r.height};
+            interrompi();
+            if (e.cancelable) e.preventDefault();
+        }
+        function muovi(e) {
+            const centro = presa && medi(e);
+            if (!centro) return;
+            if (e.cancelable) e.preventDefault();
+            const nuova = Math.round(presa.scala * centro.distanza / presa.distanza * 100) / 100;
+            imposta(Math.max(1, Math.min(3, nuova)));
+            const r = foto.getBoundingClientRect();
+            area.scrollLeft += r.left + presa.x * r.width - centro.x;
+            area.scrollTop += r.top + presa.y * r.height - centro.y;
+        }
+        function fine() { presa = null; }
+        area.addEventListener('touchstart', inizia, opzioni);
+        area.addEventListener('touchmove', muovi, opzioni);
+        area.addEventListener('touchend', fine, opzioni);
+        area.addEventListener('touchcancel', fine, opzioni);
+        return () => eventi.abort();
+    }
     function monta({ elementi, foto, brano, strumenti, richiamo, pagina, ascolta, sospendi }) {
         const { el, t, bottone, alterna } = elementi;
         const gruppo = el('div', 'il-gesti');
@@ -150,8 +190,14 @@
                 if (!visibile && modo === 'zona') imposta('');
                 zona.disabled = !fotoVisibile || !pagina().blocchi.length;
             },
+            interrompiTocco() {
+                annulla();
+                inizio = null;
+                selezione.hidden = true;
+                scartaClick = true;
+            },
             annulla
         };
     }
-    window.MappAIInquadraGesti = { monta };
+    window.MappAIInquadraGesti = { monta, montaZoom };
 })();

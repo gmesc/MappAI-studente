@@ -17,10 +17,11 @@
         if (r.left < a.left || r.right > a.right)
             area.scrollLeft += r.left - a.left - (a.width - r.width) * .5;
     }
-    function monta({ contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna, progetto, aggiorna }) {
+    function monta({ contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna,
+        comandiProgetto, preferenzeLettura, progetto, aggiorna }) {
         const { t, el, bottone, alterna, icona } = elementi;
         let pagina, url, punto, vista = 'originale', stato = 'ferma', distrutto = false;
-        let promemoria, daRiprendere = false;
+        let promemoria, daRiprendere = false, staEvidenziando = false;
         function posizione() {
             return { indice, blocco:punto?.parola.blocco || 0, da:punto?.parola.da || 0 };
         }
@@ -137,13 +138,16 @@
             sospendi:voce.pausa
         });
         const aspetto = window.MappAIInquadraAspetto.monta({
-            elementi, brano, foto, indizio:consiglio, azioni:viste.querySelector('.il-gesti'),
-            pagina: () => pagina, ferma:voce.pausa, riposiziona:evidenzia,
+            elementi, preferenzeLettura, brano, foto, indizio:consiglio, azioni:viste.querySelector('.il-gesti'),
+            pagina: () => pagina, ferma:voce.pausa, riposiziona:() => evidenzia(false),
             raggiungi(b, da, sulFoglio) {
                 punto = Core.punto(pagina, {blocco:b.id, da, a:b.testo.length});
                 if (sulFoglio && vista === 'testo') mostra('entrambi');
                 else evidenzia();
             }
+        });
+        const chiudiZoom = window.MappAIInquadraGesti.montaZoom({
+            area:originale, foto, scala:aspetto.scala, imposta:aspetto.zoom, interrompi:gesti.interrompiTocco
         });
         function raggiungi(fonte) {
             mappa?.chiudi();
@@ -172,7 +176,12 @@
         };
         const raccolta = progetto && window.MappAIInquadraParole.monta({
             elementi, ...modifiche, foto, parole, pagina:() => pagina, paginaDi:i => pagine[i]?.pagina, indice:() => indice,
-            pannelli, consiglio, strumenti, gesti, pausa:voce.pausa, raggiungi, rettangolo
+            pannelli, consiglio, comandi:comandiProgetto, gesti, pausa:voce.pausa, raggiungi, rettangolo,
+            evidenziando(attiva) {
+                staEvidenziando = attiva;
+                viste.hidden = ascolto.hidden = attiva;
+                evidenzia();
+            }
         });
         const mappa = raccolta && window.MappAIInquadraMappa.monta({
             elementi, contenuto, ...modifiche, opzioni, raccolta, ferma:voce.ferma,
@@ -186,19 +195,21 @@
         function paragrafo(b) {
             ascolta([{blocco:b.id, da:0, a:b.testo.length}]);
         }
-        function evidenzia() {
+        function evidenzia(scorri = true) {
             const ultima = brano.querySelector('[aria-current]');
             ultima?.removeAttribute('aria-current');
             ultima?.closest('.il-riga')?.classList.remove('il-corrente');
-            riga.hidden = evidenza.hidden = !punto;
-            if (!punto) return aspetto.segui(null);
+            riga.hidden = evidenza.hidden = !punto || staEvidenziando;
+            if (!punto || staEvidenziando) return aspetto.segui(null);
             rettangolo(riga, punto.riga.box);
             rettangolo(evidenza, punto.parola.box);
             const nodo = parole.get(punto.parola);
             nodo.setAttribute('aria-current', 'true');
             nodo.closest('.il-riga').classList.add('il-corrente');
-            portaInVista(originale, evidenza);
-            portaInVista(testo, nodo);
+            if (scorri) {
+                portaInVista(originale, evidenza);
+                portaInVista(testo, nodo);
+            }
             aspetto.segui(nodo);
         }
         function mostra(id) {
@@ -289,10 +300,13 @@
             indietro: () => mappa?.chiudi(),
             ferma: voce.ferma,
             pausa: voce.pausa,
+            apriCabina: aspetto.apri,
             distruggi() {
                 if (distrutto) return;
                 distrutto = true;
+                comandiProgetto.replaceChildren();
                 gesti.annulla();
+                chiudiZoom();
                 mappa?.distruggi();
                 contenuto.classList.remove('il-in-mappa');
                 aspetto.chiudi();

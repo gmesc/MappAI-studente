@@ -117,6 +117,78 @@ test('Foto, Testo e Mista mantengono le misure e regolano Zona e Riga', conChrom
     assert.deepEqual(p.errori,[]);
 });
 
+test('La testata cambia icona e apre la Cabina della sezione con gli stessi controlli di lettura', conChrome, async t => {
+    const p = await leggi(t,{width:820,height:1180});
+    const testata = p.locator('.il-box.il-lettura > .mm-head');
+    const cabinaLeggi = testata.getByRole('button',{name:'Apri la Cabina di Leggi'});
+    assert.equal(await cabinaLeggi.locator('.lucide-scan').count(),1);
+    await cabinaLeggi.tap();
+    await p.getByRole('combobox',{name:'Dimensione del testo'}).selectOption('32');
+    await pulsante(p,'Fatto').tap();
+    assert.deepEqual(await testata.locator('.il-azioni-lettura').getByRole('button').allTextContents(),
+        ['Evidenzia','Parole','Mappa','Salva']);
+    assert.equal(await testata.locator('.mm-close').isVisible(),false);
+    await scegli(p,'Biblioteca');
+    const cabinaBiblioteca = p.getByRole('button',{name:'Apri la Cabina di Biblioteca'});
+    await cabinaBiblioteca.locator('.lucide-library').waitFor();
+    assert.equal(await pulsante(p,'Aspetto').count(),0);
+    await cabinaBiblioteca.tap();
+    assert.equal(await p.getByRole('combobox',{name:'Dimensione del testo'}).inputValue(),'32');
+    assert.equal(await p.getByRole('combobox',{name:'Zoom della foto'}).count(),1);
+    await pulsante(p,'Fatto').tap();
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
+    await testata.getByText('Salvata',{exact:true}).waitFor();
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Evidenzia libera il foglio e sospende i comandi e i segni della lettura', conChrome, async t => {
+    const p = await leggi(t);
+    await vista(p,'Mista');
+    await tocca(p, .19, .18);
+    await p.evaluate(() => provaFoglio.ultima.onboundary({charIndex:3,name:'word'}));
+    assert.ok(await p.locator('.il-foto .il-evidenza').isVisible());
+    const evidenzia = pulsante(p,'Evidenzia');
+    await evidenzia.tap();
+    assert.equal(await evidenzia.getAttribute('aria-pressed'),'true');
+    assert.equal(await pulsante(p,'Frasi').count(),0);
+    assert.equal(await pulsante(p,'Mista').count(),0);
+    assert.equal(await pulsante(p,'Ripeti frase').count(),0);
+    assert.equal(await p.locator('.il-foto .il-evidenza').isVisible(),false);
+    assert.equal(await p.locator('.il-testo [aria-current]').count(),0);
+    await p.locator('.il-testo .il-parola').getByText('vento',{exact:true}).tap();
+    assert.equal(await p.getByRole('textbox',{name:'Parola chiave'}).inputValue(),'vento');
+    await pulsante(p,'Aggiungi parola').tap();
+    assert.ok(await p.locator('.il-foto .il-tratto').first().isVisible());
+    await pulsante(p,'Fine').tap();
+    assert.ok(await pulsante(p,'Frasi').isVisible());
+    assert.equal(await evidenzia.getAttribute('aria-pressed'),'false');
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Il pinch ingrandisce e riduce la foto senza selezionare o leggere una zona', conChrome, async t => {
+    const p = await leggi(t);
+    const originale = p.locator('.il-originale');
+    const foto = p.locator('.il-foto img');
+    const prima = (await foto.boundingBox()).width;
+    await pulsante(p,'Zona').tap();
+    const cdp = await p.context().newCDPSession(p);
+    const box = await originale.boundingBox();
+    const x = Math.round(box.x + box.width / 2), y = Math.round(box.y + box.height / 2);
+    const dita = distanza => [{id:1,x:x-distanza,y},{id:2,x:x+distanza,y}];
+    const pinch = async (da,a) => {
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:dita(da)});
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:dita(a)});
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    };
+    await pinch(38,75);
+    assert.ok((await foto.boundingBox()).width > 1.6 * prima);
+    assert.equal(await p.locator('.il-rettangolo').isVisible(),false);
+    assert.deepEqual(await voce(p),[]);
+    await pinch(75,38);
+    assert.ok(Math.abs((await foto.boundingBox()).width - prima) < 12);
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Tocco sul foglio, parola in evidenza nelle due viste, pausa, ripresa e ripetizione', conChrome, async t => {
     const p = await leggi(t);
     await tocca(p, .21, .18);
@@ -226,7 +298,7 @@ test('La riga segue la voce e le preferenze di carattere, spaziatura, zoom e con
     const foto = p.locator('.il-foto img');
     const w = (await foto.boundingBox()).width;
     await vista(p,'Mista');
-    await pulsante(p, 'Aspetto').tap();
+    await pulsante(p, 'Apri la Cabina di Leggi').tap();
     await p.getByRole('combobox', {name:'Carattere del testo', exact:true}).selectOption('atkinson');
     await p.getByRole('combobox', {name:'Dimensione del testo', exact:true}).selectOption('32');
     await p.getByLabel('Spaziatura ampia', {exact:true}).check();

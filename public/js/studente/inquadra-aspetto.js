@@ -11,15 +11,44 @@
         return {
             dimensione: formati.includes(scelte.dimensione) ? scelte.dimensione : 24,
             font: font.some(f => f.id === scelte.font) ? scelte.font : '',
+            zoom: zoom.includes(scelte.zoom) ? scelte.zoom : 1,
             ampio: scelte.ampio === true, contrasto: scelte.contrasto === true
         };
     }
-    function monta({ elementi, brano, foto, azioni, indizio, pagina, ferma, riposiziona, raggiungi }) {
-        const { el, t, bottone, scelta, opzione, icona } = elementi;
+    function crea({ el, t, scelta, opzione }) {
         const font = window.MappAIFont?.elenco() || [];
         const stile = preferenze(font);
-        let scala = 1, attiva = false, cui, prossimo;
-        const aspetto = bottone(t('Aspetto','Appearance'), scegli);
+        function apri(titolo, scala = stile.zoom, applica = () => {}) {
+            const righe = el('div', 'il-box il-scelte');
+            const aggiorna = (chiave, converti = v => v) => v => {
+                stile[chiave] = converti(v);
+                applica(chiave === 'zoom' ? stile.zoom : null);
+                try { localStorage.setItem(CHIAVE, JSON.stringify(stile)); } catch (_) {}
+            };
+            const livelli = zoom.includes(scala) ? zoom : [...zoom, scala].sort((a,b) => a-b);
+            righe.append(
+                scelta(t('Carattere del testo','Text font'), [['',t('Come nell’app','App default')], ...font.map(f => [f.id,f.etichetta])],
+                    stile.font, aggiorna('font')),
+                scelta(t('Dimensione del testo','Text size'), formati.map(n => [String(n), n + ' px']),
+                    stile.dimensione, aggiorna('dimensione', Number)),
+                opzione(t('Spaziatura ampia','Wide spacing'), stile.ampio, aggiorna('ampio')),
+                scelta(t('Zoom della foto','Photo zoom'), livelli.map(n => [String(n), Math.round(n * 100) + '%']),
+                    scala, aggiorna('zoom', Number)),
+                opzione(t('Contrasto della foto','Photo contrast'), stile.contrasto, aggiorna('contrasto'))
+            );
+            return window.MappAIModal.open({
+                titolo, icona:'sliders-horizontal', taglia:'m',
+                sezioni:[{ id:'stile', testo:t('Aspetto','Appearance') }],
+                azioni:[{id:'fine',etichetta:t('Fatto','Done'),ruolo:'primario'}],
+                suApertura(box) { box.querySelector('.mm-body').replaceChildren(righe); }
+            });
+        }
+        return {stile, apri};
+    }
+    function monta({ elementi, preferenzeLettura, brano, foto, azioni, indizio, pagina, ferma, riposiziona, raggiungi }) {
+        const { el, t, bottone, icona } = elementi;
+        const {stile} = preferenzeLettura;
+        let scala = stile.zoom, attiva = false, cui, prossimo;
         const riga = bottone(t('Riga', 'Line guide'), () => impostaRiga(!attiva));
         function impostaRiga(v) {
             attiva = v;
@@ -33,7 +62,7 @@
         luce.hidden = true;
         const verifica = bottone('', confronta, 'il-dubbi');
         indizio.append(verifica);
-        azioni.append(riga, aspetto);
+        azioni.append(riga);
         function misura() {
             luce.hidden = !attiva || !cui || !cui.getClientRects().length;
             if (luce.hidden) return;
@@ -48,40 +77,15 @@
         });
         osserva.observe(brano);
         osserva.observe(foto);
+        function dimensiona() { foto.style.setProperty('--il-scala-foto', String(scala)); }
         function applica() {
             brano.style.fontFamily = window.MappAIFont?.stack(stile.font) || 'inherit';
             brano.style.fontSize = stile.dimensione + 'px';
             brano.classList.toggle('il-ampio', stile.ampio);
             foto.classList.toggle('il-contrasto', stile.contrasto);
-            foto.style.width = scala === 1 ? '' : scala * 100 + '%';
+            dimensiona();
             riposiziona();
             misura();
-        }
-        function opzioni(scelte) {
-            return scelte.map(n => [String(n), n + ' px']);
-        }
-        function scegli() {
-            ferma();
-            const righe = el('div', 'il-box il-scelte');
-            const aggiorna = f => v => {
-                f(v);
-                applica();
-                try { localStorage.setItem(CHIAVE, JSON.stringify(stile)); } catch (_) {}
-            };
-            righe.append(
-                scelta(t('Carattere del testo','Text font'), [['',t('Come nell’app','App default')], ...font.map(f => [f.id,f.etichetta])],
-                    stile.font, aggiorna(v => { stile.font = v; })),
-                scelta(t('Dimensione del testo','Text size'), opzioni(formati), stile.dimensione, aggiorna(v => { stile.dimensione = Number(v); })),
-                opzione(t('Spaziatura ampia','Wide spacing'), stile.ampio, aggiorna(v => { stile.ampio = v; })),
-                scelta(t('Zoom della foto','Photo zoom'), zoom.map(n => [String(n), Math.round(n * 100) + '%']), scala, v => { scala = Number(v); applica(); }),
-                opzione(t('Contrasto della foto','Photo contrast'), stile.contrasto, aggiorna(v => { stile.contrasto = v; }))
-            );
-            window.MappAIModal.open({
-                titolo:t('Aspetto','Appearance'), icona:'type', taglia:'m',
-                sezioni:[{ id:'stile', testo:t('Aspetto','Appearance') }],
-                azioni:[{id:'fine',etichetta:t('Fatto','Done'),ruolo:'primario'}],
-                suApertura(box) { box.querySelector('.mm-body').replaceChildren(righe); }
-            });
         }
         function confronta() {
             ferma();
@@ -115,6 +119,20 @@
             }).then(() => { if (scelta) raggiungi(scelta.b, scelta.da, true); });
         }
         return {
+            scala: () => scala,
+            zoom(v) {
+                if (v !== scala) {
+                    scala = v;
+                    dimensiona();
+                }
+            },
+            apri(titolo) {
+                ferma();
+                return preferenzeLettura.apri(titolo, scala, zoom => {
+                    if (zoom !== null) scala = zoom;
+                    applica();
+                });
+            },
             vista(testoVisibile) {
                 if (!testoVisibile && attiva) impostaRiga(false);
                 riga.disabled = !testoVisibile || !pagina().blocchi.length;
@@ -131,5 +149,5 @@
             chiudi() { osserva.disconnect(); cancelAnimationFrame(prossimo); }
         };
     }
-    window.MappAIInquadraAspetto = { monta };
+    window.MappAIInquadraAspetto = { crea, monta };
 })();

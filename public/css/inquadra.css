@@ -31,6 +31,15 @@ html.studente .il-box .mm-head__ico {
   color: var(--rs-testo);
 }
 html.studente .il-box .mm-head__ico svg { color: var(--rs-testo); width: 23px; height: 23px; }
+html.studente .il-box .il-cabina { cursor: pointer; display: grid; place-items: center; }
+html.studente .il-box .il-cabina:hover { color: var(--rs-hover); }
+.il-box .il-azioni-lettura, .il-box .il-strumenti-progetto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.il-box .il-stato-salva:empty, .il-box .il-azioni-lettura:not(:has(.il-btn, .il-salvata)) { display: none; }
 html.studente .il-box .mn-briciole .mn-briciole__l { font-weight: 700; color: var(--rs-testo); opacity: 1; }
 html.studente .il-box .mn-briciole button { min-height: 44px; min-width: 44px; }
 html.studente .il-box .mn-briciole .mn-briciole__l:not(:first-child) {
