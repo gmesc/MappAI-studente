@@ -8,7 +8,7 @@
 
 ## 0. Dove si riprende
 
-**21 dicembre 2026 · STUDIA e INSEGNA**. Studente usa la stessa gerarchia visiva di Docente per il percorso, la barra laterale, i materiali e le azioni. Il carattere iniziale è Atkinson Hyperlegible Next. Le preferenze salvate in Cabina restano valide. Superati i 10 test grafici e 172 test su 173 con Chrome attivo. L’unico errore riguarda 38 copie ancora diverse da Docente, tutte già divergenti prima del consolidamento. Dettagli e limiti nel [resoconto delle prove](tasks/restyle-studente-ipad.md#12-studia-e-insegna).
+**21 dicembre 2026 · STUDIA e INSEGNA**. Studente riprende la gerarchia di Docente e usa Atkinson Hyperlegible Next salvo preferenze in Cabina. In [STUDIA](tasks/restyle-studente-ipad.md#13-sidebar-e-nomi-dei-materiali) la selezione ha 10 px di rientro per lato e lo stesso grigio della console. Nomi lunghi su una riga con puntini sia nella barra laterale sia nelle tabelle dei materiali. [Allineate tutte le 38 copie](tasks/allineamento-copie-studente.md) e incluso il modulo dei comandi PDF. Verificati 179 file identici a Docente e 178 prove superate su 178 con Chrome attivo.
 
 17 dicembre 2026. [Copia del modulo delle finestre](tasks/avvio-silenzioso-chiave-ai.md) dopo la correzione dell’avvio del docente. Verificata la corrispondenza byte per byte di `mappai-ui-modals.js`. Le 45 divergenze precedenti sono rimaste invariate. Il catalogo dei modelli rimane disattivato. Con un profilo vuoto Studente continua a presentare le due mappe dimostrative.
 

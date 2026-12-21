@@ -59,7 +59,7 @@ html.studente.manifesto .mm-box--console .mn-briciole button.mn-briciole__l:focu
 /* Il comando della colonna resta raggiungibile anche se la lista scorre. */
 html.studente.manifesto .mm-box--piena.mm-box--console > .mm-body--console {
   position: static;
-  background: var(--rs-pannello);
+  background: var(--rs-azione);
   border: 0;
   margin: 7px var(--rs-margine) max(var(--rs-gap), env(safe-area-inset-bottom, 0px));
   border-radius: var(--rs-scheda);
@@ -89,13 +89,14 @@ html.studente.manifesto .mm-box--console .mm-nav {
   margin-inline: var(--rs-gap) 0;
   padding-block: 7px;
   gap: 7px;
+  --rs-rientro: 10px;
   --rs-freccia: 13px;
   --rs-spazio-titolo: 6px;
 }
 html.studente.manifesto .mm-box--console .mm-nav__g.mm-nav__g--tog {
   min-height: 44px;
   margin: 0;
-  padding: 7px 10px;
+  padding: 7px var(--rs-rientro);
   gap: var(--rs-spazio-titolo);
   border-radius: var(--rs-raggio);
   background: transparent;
@@ -116,9 +117,10 @@ html.studente.manifesto .mm-box--console .mm-nav__g--tog[aria-expanded] .mm-nav_
 }
 html.studente.manifesto .mm-box--console .mm-nav__gc { gap: 7px; }
 html.studente.manifesto .mm-box--console .mm-nav__v {
+  /* Il rientro è esterno alla selezione. L'icona resta sotto il nome della materia. */
+  margin: 0 var(--rs-rientro);
   padding: 10px;
-  padding-inline-start: calc(10px + var(--rs-freccia) + var(--rs-spazio-titolo));
-  margin: 0;
+  padding-inline-start: calc(var(--rs-freccia) + var(--rs-spazio-titolo));
   min-height: 44px;
   gap: 6px;
   text-align: start;
@@ -135,8 +137,6 @@ html.studente.manifesto .mm-box--console .mm-nav .mm-nav__v.is-attiva {
 html.studente.manifesto .mm-box--console .mm-nav__v > svg { width: 18px; height: 18px; }
 html.studente .mm-box--console .mm-nav__v .mm-nav__t {
   font-weight: inherit;
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 html.studente .mm-box--console .mm-nav__v .mm-nav__s {
   color: var(--rs-secondario);
@@ -224,7 +224,6 @@ html.studente .mm-box--console .mm-tab td { height: 46px; color: var(--rs-testo)
 /* Tutta l'altezza della testata ordina, senza aumentare quella della riga. */
 html.studente .mm-tabg .mm-tab__ord { min-height: 44px; min-width: 44px; }
 html.studente .mm-tabg .mm-tab th { padding: 0 12px; }
-html.studente .mm-tabg .mm-tab td:first-child { white-space: normal; overflow-wrap: anywhere; }
 html.studente .mm-box--console [data-sez="mat-sintesi"] col[style="width:90px"] { width: 110px !important; }
 /* Le colonne a dimensione fissa delle prove lasciano spazio al titolo Documento.
    La larghezza scelta manualmente dall'allievo resta libera a barra chiusa. */

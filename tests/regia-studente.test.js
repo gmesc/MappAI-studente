@@ -61,6 +61,14 @@ test('STUDIA centra titolo e chevron e mantiene la distanza di materie e materia
     /\.mm-sez__t--tog\s*\{[^}]*display:\s*flex;[^}]*align-items:\s*center;[^}]*gap:\s*7px;/);
 });
 
+test('STUDIA usa lo stesso grigio per la console e la selezione rientrata', () => {
+  assert.match(css, /\.mm-body--console\s*\{[^}]*background:\s*var\(--rs-azione\)/);
+  assert.match(css, /\.mm-nav__v\.is-attiva\s*\{[^}]*background:\s*var\(--rs-azione\)/);
+  assert.match(css, /\.mm-nav__v\s*\{[^}]*margin:\s*0 var\(--rs-rientro\)/);
+  assert.match(read('css/mappai-modal-tokens.css'),
+    /\.mm-nav__t\s*\{[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap/);
+});
+
 test('Atkinson Hyperlegible Next è il default, con precedenza al documento e alla Cabina', () => {
   const catalogo = require('../public/js/mappai-font-core.js');
   const famiglia = catalogo.font(catalogo.risolvi());
@@ -135,6 +143,81 @@ test('STUDIA allinea le testate sui due assi, aperte e chiuse nei due orientamen
         }
       }
     }
+    await page.close();
+  }
+});
+
+test('STUDIA mantiene interi i nomi ma li abbrevia a video senza spostare la classe', conChrome, async t => {
+  const apri = await demoLocale(t);
+  for (const [width, height] of [[768, 1024], [1180, 820]]) {
+    const page = await apri(width, height);
+    await page.locator('[data-nav]').filter({ hasText: 'Sistema Albero' }).tap();
+    await page.locator('[data-sez="mat-sintesi"]').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const misure = await page.locator('.mm-nav__v.is-attiva[aria-current="page"]').evaluate(voce => {
+      const titolo = voce.querySelector('.mm-nav__t');
+      const classe = voce.querySelector('.mm-nav__s');
+      const nav = voce.closest('.mm-nav').getBoundingClientRect();
+      const area = document.querySelector('.mn-bento-area').getBoundingClientRect();
+      const box = voce.getBoundingClientRect();
+      const y = classe.getBoundingClientRect().top;
+      const lungo = 'Il percorso dell’acqua fra le nuvole e il sottosuolo '.repeat(5);
+      titolo.textContent = lungo;
+      const stile = getComputedStyle(titolo);
+      return {
+        grigio: getComputedStyle(voce).backgroundColor === getComputedStyle(voce.closest('.mm-body--console')).backgroundColor,
+        margini: [box.left - nav.left, nav.right - box.right],
+        distanza: area.left - nav.right,
+        integro: titolo.textContent === lungo && titolo.scrollWidth > titolo.clientWidth,
+        taglio: [stile.whiteSpace, stile.overflowX, stile.textOverflow],
+        stabile: classe.clientHeight > 0 && classe.getBoundingClientRect().top === y &&
+          voce.getBoundingClientRect().height === box.height && voce.scrollWidth <= voce.clientWidth
+      };
+    });
+    assert.ok(misure.grigio && misure.integro && misure.stabile, JSON.stringify(misure));
+    assert.deepEqual(misure.margini, [10, 10]);
+    assert.equal(misure.distanza, 14);
+    assert.deepEqual(misure.taglio, ['nowrap', 'hidden', 'ellipsis']);
+    await page.close();
+  }
+});
+
+test('STUDIA abbrevia il nome del materiale su una riga e apre il file giusto', conChrome, async t => {
+  const apri = await demoLocale(t);
+  const prefisso = 'Sintesi-Il ciclo dell’acqua fra oceani, ghiacciai e montagne - Evaporazione, condensazione e precipitazioni - ';
+  for (const [width, height] of [[768, 1024], [1180, 820]]) {
+    const page = await apri(width, height);
+    const progetto = page.locator('[data-nav]').filter({ hasText: 'Sistema Albero' });
+    await progetto.evaluate(async (voce, base) => {
+      const percorso = voce.dataset.nav.slice(2);
+      for (const numero of [1, 2]) {
+        await window.MappAIStudenteFS.scriviRicevuto(percorso, 'Materiale Studio/' + base + numero + '.html',
+          btoa('<main>Sintesi di prova ' + numero + '</main>'));
+      }
+    }, prefisso);
+    await progetto.tap();
+    const nome = prefisso + '2.html';
+    const cella = page.getByText(nome, { exact: true });
+    await cella.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const misure = await cella.evaluate(td => {
+      const stile = getComputedStyle(td);
+      const formato = td.nextElementSibling;
+      return {
+        eccede: td.scrollWidth > td.clientWidth,
+        taglio: [stile.whiteSpace, stile.overflowX, stile.textOverflow],
+        altezza: td.offsetHeight,
+        formato: formato.textContent === 'HTML' && formato.scrollWidth <= formato.clientWidth,
+        vuota: getComputedStyle(document.querySelector('.mm-tab__vuota')).whiteSpace
+      };
+    });
+    assert.ok(misure.eccede && misure.formato, JSON.stringify(misure));
+    assert.deepEqual(misure.taglio, ['nowrap', 'hidden', 'ellipsis']);
+    assert.equal(misure.altezza, 46);
+    assert.equal(misure.vuota, 'normal');
+    await cella.tap();
+    const contenuto = page.frameLocator('#studente-dock iframe').locator('main');
+    assert.equal(await contenuto.innerText(), 'Sintesi di prova 2');
     await page.close();
   }
 });

@@ -1,5 +1,9 @@
 # MappAI Studente su iPad · restyle
 
+21 dicembre 2026, seguito sulle tabelle di STUDIA. Giacomo estende i puntini di sospensione ai nomi lunghi dei materiali. Conservare la leggibilità di formato, tipo e data, l'apertura del file dal percorso completo e i messaggi delle tabelle vuote. Prova con due nomi simili nella sola demo temporanea, nello stesso perimetro grafico.
+
+21 dicembre 2026, seguito sulla sidebar di STUDIA. Giacomo chiede lo stesso grigio per la superficie principale e la selezione, un rientro della selezione da entrambi i lati e i puntini sui titoli lunghi. Conservare il nome intero, la classe, gli allineamenti e il tocco in entrambi gli orientamenti. Si applica il perimetro locale del §2. Il confronto delle 38 copie è trattato separatamente in [Allineamento delle copie](allineamento-copie-studente.md).
+
 21 dicembre 2026. Per la richiesta di Giacomo di avvicinare Studente a Docente durante il consolidamento su `main`, applicare la veste di INSEGNA alla gerarchia di STUDIA, ai materiali e agli stati dei comandi. L'allineamento tipografico riprende la decisione del 4 dicembre su Atkinson Hyperlegible Next in `docs/tasks/font-atkinson-next.md` di Docente. Mantenere le preferenze di chi ha scelto un altro carattere e i bersagli da almeno 44 px. Verificare sia il primo avvio sia il ritorno con una scelta salvata. Lasciare invariati i dati, il progetto iOS e tutte le altre copie.
 
 16 dicembre 2026, seguito sui menu. Giacomo ha sostituito il grassetto in hover con un ingrandimento del 2% in 0,2 s con curva ease-in-out. Segue il packet `docs/tasks/regia-hover-menu.md` nel docente. Per gli stessi controlli nel Reader il §2 autorizza il foglio locale, il riferimento a quel foglio, i test e i due documenti. Rispettare il tocco e la riduzione del movimento.
@@ -102,4 +106,10 @@ Verificati il foglio locale, il richiamo in `public/index.html` e i test di `tes
 
 La demo locale è stata provata in Chrome a sei larghezze da 744 a 1366 px e in WKWebView su Mac a 820 × 1180 e 1180 × 820. Verificati i quattro caratteri, il titolo lungo, il tocco e la barra laterale. In Chrome controllati anche la scelta salvata in Cabina, la mappa dimostrativa, lo scambio e l’incorporamento di Atkinson Next normale e grassetto in un PDF in memoria. Nessuna installazione o prova su iPad fisico.
 
-Con `MAPPAI_TEST_IPAD=1 npm test` passano 172 prove su 173, comprese tutte le 10 grafiche. Senza il browser sono 169 superate e 3 saltate. L’unico errore è quello preesistente di `riuso-divergenza.test.js`. Rispetto a Docente `4e1bd2cf`, le differenze erano 49 alla revisione `40cde63`, 47 con le copie delle finestre e del quiz già presenti nella cartella di lavoro e 38 dopo le nove copie tipografiche. Il confronto finale conta 140 file identici e nessun file mancante. Il confronto dei blocchi HTML con `tools/estrai-index.py --confronta` dà lo stesso esito di `40cde63`.
+Prima del riallineamento delle copie, con `MAPPAI_TEST_IPAD=1 npm test` passano 172 prove su 173, comprese tutte le 10 grafiche. Senza il browser sono 169 superate e 3 saltate. L’unico errore è quello preesistente di `riuso-divergenza.test.js`. Rispetto a Docente `4e1bd2cf`, le differenze erano 49 alla revisione `40cde63`, 47 con le copie delle finestre e del quiz già presenti nella cartella di lavoro e 38 dopo le nove copie tipografiche. Il confronto finale conta 140 file identici e nessun file mancante. Il confronto dei blocchi HTML con `tools/estrai-index.py --confronta` dà lo stesso esito di `40cde63`.
+
+## 13. Sidebar e nomi dei materiali
+
+21 dicembre 2026. In STUDIA lo sfondo della console e la selezione usano entrambi `--rs-azione` (`#f4f4f4`). La selezione lascia 10 px bianchi per lato. I titoli dei progetti e i nomi dei materiali lunghi usano i puntini di sospensione su una riga. Il taglio è solo visivo. Nome, percorso e azione restano completi. Le righe vuote possono ancora andare a capo.
+
+Verificati i due orientamenti, quattro caratteri e sei larghezze da 744 a 1366 px. Con due sintesi che differiscono soltanto nel suffisso, il tocco sulla seconda riga apre il secondo file e la colonna del formato resta visibile. Controllata anche la schermata con dati di prova nel simulatore iPad. Nessuna prova su dispositivo fisico. Il [riallineamento delle 38 copie](allineamento-copie-studente.md) risolve l’errore del §12.
