@@ -62,3 +62,27 @@ test('I titoli non diventano percorsi. La cartella viene letta una volta, solo d
     p.voci[2].id='../falso';
     assert.throws(()=>E.cartella(p));
 });
+
+test('In Studia la copia ricevuta apre la spiegazione con un tocco e conserva il testo come testo', {
+    skip:process.env.MAPPAI_TEST_IPAD!=='1'
+},async t=>{
+    const {avvia}=require('../tools/inquadra/banco.cjs');
+    const p=await avvia(t,{width:1024,height:768});
+    const progetto=esempio();
+    await p.evaluate(async file=>{
+        for (const [nome,dati] of Object.entries(file)) {
+            await MappAIStudenteFS.scriviRicevuto('Documents/Storia/Antica Roma',nome,btoa(unescape(encodeURIComponent(dati))));
+        }
+        await MappAIStudente.ricarica();
+    },E.cartella(progetto));
+    await p.locator('[data-nav]').filter({hasText:/Roma/}).first().tap();
+    await p.locator('[data-azione="mappa"]').tap();
+    const nota=p.locator('#studio-svg .spiegazione-legame').filter({hasText:'comprende'});
+    await nota.waitFor();
+    await nota.tap();
+    const frase=p.locator('[data-spiegazione-legame] [data-sez="spiegazione"] .mm-testo');
+    assert.equal(await frase.innerText(),progetto.mappa.legami[2].explanation);
+    assert.equal(await frase.locator('*').count(),0);
+    assert.deepEqual(p.errori,[]);
+    assert.deepEqual(p.esterne,[]);
+});

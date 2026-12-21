@@ -323,6 +323,7 @@
         const links = (appState.db.links || []).map(l => ({
             ...(l.id != null ? { id: l.id } : {}),
             ...(l.relNone === true && !l.rel ? { relNone: true } : {}),
+            ...(!l.isBridge && typeof l.explanation === 'string' && l.explanation.trim() ? {explanation:l.explanation} : {}),
             source: (typeof l.source === 'object' && l.source) ? l.source.id : l.source,
             target: (typeof l.target === 'object' && l.target) ? l.target.id : l.target,
             rel: l.rel || '', isCross: !!l.isCross
@@ -441,9 +442,11 @@
             fsNode: +p.fsNode, fsRel: +p.fsRel,
             labels: p.labels, hier: p.hier, bands: p.bands, hover: p.hl,
             spessori: spessoriDi(p),
+            spiegazioni: window.MappAISpiegazioni,
             onNodeContext: openNodeMenu, onLinkContext: openLinkMenu
         });
         handle.fit('read');
+        window.MappAISpiegazioni?.primoPiano();
         S.handle = handle;
         S.vistaIndietro = false;
         updateMetricsRow(res, m, d, maxD);
@@ -963,6 +966,7 @@
         const ov = document.getElementById('sv-focus-ov');
         if (ov) ov.remove();
         S.focus = null;
+        window.MappAISpiegazioni?.primoPiano();
         if (!S.active) return;
         buildControls();
         /* La vista sotto si ridisegna solo se è rimasta indietro (`ridisegna`):
@@ -1081,9 +1085,11 @@
             fsNode: +fp.fsNode, fsRel: +fp.fsRel,
             labels: p.labels, hier: p.hier, bands: p.bands, hover: p.hl, evidenzia: id,
             spessori: spessoriDi(p),
+            spiegazioni: window.MappAISpiegazioni,
             onNodeContext: openNodeMenu, onLinkContext: openLinkMenu
         });
         handle.fit('all');
+        window.MappAISpiegazioni?.primoPiano();
         S.focus.res = res; S.focus.handle = handle;
         mostraSpessori(res);
 
@@ -1358,6 +1364,7 @@
         closeMenu(); closeFocus();
         const ov = document.getElementById('studio-overlay');
         if (ov) ov.remove();
+        window.MappAISpiegazioni?.primoPiano();
         /* Il tab resta, e il pannello si ridisegna nella forma «mappa libera»:
            prima si nascondeva il tab e si scappava su «Struttura», che sulla
            mappa è il posto sbagliato dove finire — si usciva dalla vista e si

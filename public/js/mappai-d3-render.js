@@ -52,7 +52,7 @@ function getNodeRadius(d) {
         return 12 + degRatio * 18;                       // 12–30 px
     }
     // MM: base dal livello + bonus proporzionale al degree (max +50% del base)
-    const base = radiusScale[d.level !== undefined ? Math.min(d.level, 5) : 1] || 15;
+    const base = radiusScale[Number.isFinite(d.level) ? Math.min(d.level, 5) : 1] || 15;
     return base + degRatio * (base * 0.5);
 }
 
@@ -67,6 +67,85 @@ try {
     if (_m === 'off' || _m === 'short' || _m === 'full') relLabelMode = _m;
 } catch (e) { /* default: intere */ }
 let linkingState = { active: false, sourceNode: null };
+
+/* La stessa scheda si apre sulla mappa libera e in Studio, anche in
+   lettura sola. Le coordinate di disegno non determinano il verso. */
+window.MappAISpiegazioni = (function () {
+    function testo(l) {
+        if (!l || l.isBridge || typeof l.explanation !== 'string' || !l.explanation.trim()) return '';
+        try { if (localStorage.getItem('mappai_spiegazioni_legami') === '0') return ''; } catch (_) { /* default */ }
+        return l.explanation;
+    }
+    function titolo() {
+        return window.t ? window.t('de_expl','Spiegazione del legame') : 'Spiegazione del legame';
+    }
+    function scheda(l, nodi) {
+        const perche = testo(l);
+        if (!perche) return null;
+        const ref = l.ref || l;
+        function nome(v) {
+            if (v && typeof v === 'object') return v.label || nome(v.id);
+            const n = nodi?.get ? nodi.get(v) : nodi?.find(n => n.id === v);
+            return n?.label || String(v ?? '');
+        }
+        const frase = [nome(ref.source),ref.rel,nome(ref.target)].filter(Boolean).join(' → ');
+        return {
+            titolo: titolo(), icona:'message-square-text', taglia:'m', invio:false,
+            sezioni: [{id:'frase',testo:frase,accento:true},{id:'spiegazione',testo:perche}],
+            azioni:[],
+            suApertura(box) {
+                box.setAttribute('data-spiegazione-legame','');
+                for (const p of box.querySelectorAll('.mm-testo')) {
+                    p.style.whiteSpace='pre-wrap';
+                    p.style.overflowWrap='anywhere';
+                }
+            }
+        };
+    }
+    function apri(ev,l,nodi) {
+        const s = scheda(l,nodi);
+        if (!s || !window.MappAIModal) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        return window.MappAIModal.open(s);
+    }
+    function pulsante(gruppo,l,nodi) {
+        const s = scheda(l,nodi);
+        if (!s || !window.MappAIModal) return null;
+        const mostra = ev => apri(ev,l,nodi);
+        const etichetta = s.titolo + ' · ' + s.sezioni[0].testo;
+        const b = gruppo.append('g').attr('class','spiegazione-legame')
+            .attr('role','button').attr('tabindex',0).attr('aria-label',etichetta)
+            .attr('aria-haspopup','dialog').style('cursor','pointer')
+            .on('click',mostra).on('keydown',ev=>{
+                if (ev.key==='Enter' || ev.key===' ') return mostra(ev);
+            }).on('touchstart',ev=>ev.stopPropagation());
+        b.append('title').text(etichetta);
+        b.append('circle').attr('r',22).attr('fill','transparent').attr('pointer-events','all');
+        const fondo = b.append('circle').attr('r',9).attr('fill','#4338ca').attr('stroke','#fff').attr('stroke-width',1.5);
+        b.on('focus',()=>fondo.attr('stroke','#0f172a').attr('stroke-width',2.5))
+            .on('blur',()=>fondo.attr('stroke','#fff').attr('stroke-width',1.5));
+        const icone = window.lucide;
+        if (icone?.MessageSquareText && icone.createElement) {
+            b.node().appendChild(icone.createElement(icone.MessageSquareText,
+                {x:-6,y:-6,width:12,height:12,stroke:'#ffffff','stroke-width':2.25,'aria-hidden':'true'}));
+        } else b.append('text').attr('text-anchor','middle').attr('fill','#fff').attr('y',3).attr('font-size',12).text('i');
+        return b;
+    }
+    // Studio e Focus si sovrappongono alla mappa. Solo i comandi della
+    // superficie attiva entrano nell'ordine di Tab e nella lettura vocale.
+    function primoPiano() {
+        const attiva = document.getElementById('sv-focus-svg') || document.getElementById('studio-svg') ||
+            document.getElementById('map-svg');
+        for (const b of document.querySelectorAll('.spiegazione-legame')) {
+            const visibile = b.ownerSVGElement === attiva;
+            b.setAttribute('tabindex',visibile ? '0' : '-1');
+            if (visibile) b.removeAttribute('aria-hidden');
+            else b.setAttribute('aria-hidden','true');
+        }
+    }
+    return {testo,titolo,scheda,apri,pulsante,primoPiano};
+})();
 
 function initD3Visualization() {
     // Normalizza le label dei nodi in-place: rimuove decorazioni markdown
@@ -450,10 +529,24 @@ function renderGraph() {
         .text(d => _testoRel(d.rel, relLabelMode))
         .style("font-size", (8 * relFontScale * 0.765) + "px");
     linkMerge.classed("ai-suggested", d => d.aiSuggested === true);
+    const note = window.MappAISpiegazioni;
+    linkMerge.each(function (l) {
+        // Non intervenire sulle vecchie mappe. Ripulire solo un eventuale
+        // pulsante del disegno precedente quando l'elemento viene riusato.
+        if (!l.explanation && !this.querySelector('.spiegazione-legame')) return;
+        const gruppo = d3.select(this);
+        gruppo.selectAll('.spiegazione-legame').remove();
+        const segno = note.pulsante(gruppo,l,nodes);
+        gruppo.select('.link-label')
+            .style('cursor',segno ? 'pointer' : null)
+            .style('pointer-events',segno ? 'visiblePainted' : null)
+            .on('click.spiegazione',segno ? ev=>note.apri(ev,l,nodes) : null);
+    });
     // Marker-start per link bidirezionali
     linkMerge.select('.link')
         .attr('marker-start', d => d.bidirectional ? 'url(#arrowhead-rev)' : null);
     linkSelection.exit().remove();
+    note.primoPiano();
 
     // ── Stile KG per ruolo strutturale + bridge marking (1-hop) ─────────────
     // Vedi public/js/mappai-node-styling.js. Annota _role, _bridgeInfo,
@@ -554,7 +647,7 @@ function renderGraph() {
                 ? appState.db.customColors[d.group]
                 : (colorScale[d.group] || colorScale[1]);
             let hsl = d3.hsl(baseColor);
-            hsl.l = Math.min(0.95, hsl.l + (d.level - 1) * 0.08);
+            if (Number.isFinite(d.level)) hsl.l = Math.min(0.95, hsl.l + (d.level - 1) * 0.08);
             return hsl.toString();
         })
         .attr("stroke", d => {
@@ -925,6 +1018,13 @@ function tick() {
         // transform sostituisce x/y: azzera x/y per non sommare gli offset.
         d3.select(this).attr("x", 0).attr("y", 0)
             .attr("transform", `translate(${cx}, ${cy}) rotate(${angle})`);
+        if (d.explanation) {
+            const segno = this.parentNode.querySelector('.spiegazione-legame');
+            if (segno) {
+                const a = angle * Math.PI / 180;
+                segno.setAttribute('transform', 'translate('+(cx-12*Math.sin(a))+' '+(cy+12*Math.cos(a))+')');
+            }
+        }
     });
     g.selectAll(".node-group").attr("transform", d => `translate(${d.x},${d.y})`);
 }
