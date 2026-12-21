@@ -211,7 +211,7 @@
             }
         });
         const mappa = raccolta && window.MappAIInquadraMappa.monta({
-            elementi, contenuto, ...modifiche, opzioni, raccolta, raggiungi, avvisa,
+            elementi, contenuto, ...modifiche, opzioni, raccolta, raggiungi, avvisa, pagine:()=>pagine.slice(),
             testata() {
                 testata(indice);
                 indicaFase();

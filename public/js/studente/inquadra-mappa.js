@@ -3,7 +3,7 @@
 (function () {
     'use strict';
     const M = window.MappAIInquadraMappaCore;
-    function monta({elementi, contenuto, progetto, aggiorna, precedente, ripristina, opzioni, raccolta, testata, raggiungi, avvisa}) {
+    function monta({elementi, contenuto, pagine, progetto, aggiorna, precedente, ripristina, opzioni, raccolta, testata, raggiungi, avvisa}) {
         const {t,el,bottone,icona,opzione} = elementi;
         const {aree} = raccolta;
         const campi = window.MappAIInquadraCampi.crea({elementi,aree,lingua:opzioni.lingua});
@@ -144,32 +144,85 @@
             indicazione.hidden = true;
             disegna();
         }
-        async function esporta(comando) {
-            const p = progetto(), v = M.rivedi(p);
-            const corpo = el('div','il-assistente');
-            corpo.append(el('strong','',p.mappa.centro),
-                el('p','',t('Concetti · ','Concepts · ') + (1+p.aree.length+p.voci.length) +
-                    t('     Legami · ','     Links · ') + p.mappa.legami.length),
-                el('p','',t('La copia contiene i concetti, le descrizioni e i collegamenti con le tue spiegazioni. Le foto, la pagina di testo e l’audio restano esclusi.',
-                    'The copy contains concepts, descriptions, links and your explanations. Photos, page text and audio are excluded.')));
+        async function scegliFormato(p) {
+            const corpo = el('div','il-assistente il-esporta');
+            const gruppo = el('div','il-formati');
+            gruppo.setAttribute('role','radiogroup');
+            gruppo.setAttribute('aria-label',t('Formato','Format'));
+            let formato = 'mappa', ok;
+            const pdf = t('Esporta PDF','Export PDF');
+            function scelta(id,simbolo,nome,descrizione) {
+                const riga = el('label','il-formato');
+                const opzione = el('input'), testo = el('span'), aiuto = el('span','il-aiuto',descrizione);
+                opzione.type = 'radio';
+                opzione.name = 'il-formato';
+                opzione.checked = formato===id;
+                aiuto.id = 'il-aiuto-'+id;
+                opzione.setAttribute('aria-label',nome);
+                opzione.setAttribute('aria-describedby',aiuto.id);
+                opzione.addEventListener('change',()=>{
+                    formato = id;
+                    ok.textContent = id==='vault' ? t('Esporta cartella','Export folder') : pdf;
+                    riepilogo.textContent = id==='foglio' ?
+                        t('Pagine fotografate incluse · ','Photographed pages included · ')+pagine().length : conteggi;
+                });
+                testo.append(el('b','',nome),aiuto);
+                riga.append(icona(simbolo),testo,opzione);
+                gruppo.append(riga);
+            }
+            scelta('mappa','network',t('Mappa in PDF','Map PDF'),
+                t('Tutti i livelli, le descrizioni e i legami con le tue spiegazioni.',
+                  'All levels, descriptions, links and your explanations.'));
+            scelta('foglio','highlighter',t('PDF sottolineato','Highlighted PDF'),
+                t('Include tutte le pagine fotografate con le tue evidenziazioni.',
+                  'Includes all photographed pages with your highlights.'));
+            scelta('vault','folder-output',t('Cartella del Vault','Vault folder'),
+                t('Mappa modificabile in Docente. Foto e audio esclusi.',
+                  'Editable map for Teacher. No photos or audio.'));
+            const v = M.rivedi(p);
             const incompleti = new Set([...v.senzaParole,...v.senzaSpiegazione]).size;
-            if (v.libere.length || incompleti) corpo.append(el('p','il-aiuto',
-                t('Parole libere · ','Unlinked words · ') + v.libere.length +
-                t('     Legami da completare · ','     Incomplete links · ') + incompleti +
-                t('. Puoi tornare a Rivedi o esportare così.', '. You can go back to Review or export as is.')));
-            corpo.append(el('p','',t('Scegli una posizione in File. Il docente può aprire la cartella con «Importa dal Vault».',
-                'Choose a location in Files. Your teacher can open the folder with Import from Vault.')));
-            const r = await aree.finestra(t('Esporta la mappa','Export map'),'folder-output',corpo,
-                {conferma:t('Esporta cartella','Export folder')});
-            if (r?.azione !== 'ok' || !aperta) return;
+            const conteggi = t('Concetti ','Concepts ') + (1+p.aree.length+p.voci.length) +
+                t(' · Legami ',' · Links ') + p.mappa.legami.length +
+                (v.libere.length ? t(' · Parole libere ',' · Unlinked words ')+v.libere.length : '') +
+                (incompleti ? t(' · Legami da completare ',' · Incomplete links ')+incompleti : '');
+            const riepilogo = el('p','il-aiuto',conteggi);
+            riepilogo.setAttribute('role','status');
+            corpo.append(el('strong','',p.mappa.centro),gruppo,riepilogo);
+            const r = await aree.finestra(t('Esporta','Export'),'share',corpo,{
+                conferma:pdf, pronta(box) { ok = box.querySelector('[data-azione=ok]'); }
+            });
+            return r?.azione==='ok' ? formato : null;
+        }
+        async function esporta(comando) {
+            const p = progetto();
+            const formato = await scegliFormato(p);
+            if (!formato || !aperta || !comando.isConnected || p!==progetto()) return;
             comando.disabled = true;
+            comando.setAttribute('aria-busy','true');
+            avvisa('');
             try {
-                const fatto = await window.MappAIInquadraEsporta.esporta(window.MappAIStudenteFS.plugin('Inquadra'),p);
-                if (fatto && aperta) window.showToast?.(t('Cartella esportata','Folder exported'),'success');
-            } catch (_) {
-                if (aperta) avvisa(t('Non riesco a esportare la cartella. Riprova su iPad o salva la lettura in Biblioteca.',
-                    'Could not export the folder. Try again on iPad or save the reading to Library.'));
-            } finally { comando.disabled = false; }
+                if (formato==='vault') {
+                    const fatto = await window.MappAIInquadraEsporta.esporta(window.MappAIStudenteFS.plugin('Inquadra'),p);
+                    if (fatto && aperta) window.showToast?.(t('Cartella esportata','Folder exported'),'success');
+                    return;
+                }
+                const pdf = await import('./inquadra-pdf.js');
+                const attiva = () => aperta && comando.isConnected && p===progetto();
+                if (!attiva()) return;
+                const copia = formato==='foglio' ? await pdf.sottolineato(p,pagine(),attiva) :
+                    await pdf.mappa(p,contenuto.dataset.nodi,t);
+                if (attiva()) await pdf.condividi(copia,formato==='foglio' ?
+                    t('Lettura sottolineata','Highlighted reading') : t('Mappa','Map'),attiva);
+            } catch (e) {
+                if (aperta && comando.isConnected && e?.name!=='AbortError') avvisa(formato==='vault' ?
+                    t('Non riesco a esportare la cartella. Riprova su iPad o salva la lettura in Biblioteca.',
+                      'Could not export the folder. Try again on iPad or save the reading to Library.') :
+                    t('Non riesco a esportare il PDF. Controlla lo spazio disponibile e riprova.',
+                      'Could not export the PDF. Check the available storage and try again.'));
+            } finally {
+                comando.disabled = false;
+                comando.removeAttribute('aria-busy');
+            }
         }
         function disegna(id) {
             if (!aperta) return;

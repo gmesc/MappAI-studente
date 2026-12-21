@@ -24,7 +24,7 @@
             x=2*etichetta.x-(ax+bx)/2;
             y=2*etichetta.y-(ay+by)/2;
         }
-        return 'M '+ax+' '+ay+' Q '+x+' '+y+' '+bx+' '+by;
+        return {ax,ay,x,y,bx,by};
     }
     function spazio(a,z,b,occupati) {
         const x=(a.x+z.x)/2, y=(a.y+z.y)/2;
@@ -137,7 +137,8 @@
                 const a = perId.get(l.source), z = perId.get(l.target);
                 const c = spazio(a,z,{w,h},occupati);
                 occupati.push(c);
-                path.setAttribute('d',arco(a,z,c));
+                const {ax,ay,x,y,bx,by} = arco(a,z,c);
+                path.setAttribute('d','M '+ax+' '+ay+' Q '+x+' '+y+' '+bx+' '+by);
                 posiziona(b,c.x,c.y);
                 larghezza=Math.max(larghezza,c.x+w/2+12);
                 altezza=Math.max(altezza,c.y+h/2+12);
@@ -285,5 +286,5 @@
         }
         return {quadro, disegna, seleziona, trova, nodo:id=>perId.get(id), chiudi:()=>osserva.disconnect()};
     }
-    window.MappAIInquadraTavola = {crea};
+    window.MappAIInquadraTavola = {crea, arco, spazio};
 })();

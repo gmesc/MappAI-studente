@@ -672,15 +672,23 @@ test('L’esportazione richiede conferma. Rileggendo la copia il Reader conserva
     await p.getByRole('slider',{name:'Livelli'}).press('Home');
     assert.equal(await nodo(p,'vento').count(),0);
     await premi(p,'Esporta');
-    await p.getByText(/foto.*audio/i).waitFor();
+    const formati = p.getByRole('radiogroup',{name:'Formato'});
+    const cartella = formati.getByRole('radio',{name:'Cartella del Vault',exact:true});
+    assert.deepEqual(await formati.getByRole('radio').evaluateAll(rs=>rs.map(r=>r.getAttribute('aria-label'))),
+        ['Mappa in PDF','PDF sottolineato','Cartella del Vault']);
+    assert.ok(await formati.getByRole('radio',{name:'Mappa in PDF',exact:true}).isChecked());
+    await formati.getByText(/pagine fotografate/i).waitFor();
+    await formati.getByRole('radio',{name:'PDF sottolineato',exact:true}).check();
     await premi(p,'Annulla');
     assert.equal(await p.evaluate(()=>!!provaFoglio.cartella),false);
     await p.evaluate(()=>{provaFoglio.caso='annullaCartella';});
     await premi(p,'Esporta');
+    await cartella.check();
     await premi(p,'Esporta cartella');
     assert.equal(await p.evaluate(()=>!!provaFoglio.cartella),false);
     await p.evaluate(()=>{provaFoglio.caso='';});
     await premi(p,'Esporta');
+    await cartella.check();
     await premi(p,'Esporta cartella');
     const copia = await p.evaluate(async ()=>{
         const dir='Documents/Prova';

@@ -1,0 +1,200 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { avvia, vista, avanza } = require('../tools/inquadra/banco.cjs');
+const conChrome = {skip:process.env.MAPPAI_TEST_IPAD!=='1'};
+const premi = (p,name) => p.getByRole('button',{name,exact:true}).last().tap();
+const scrivi = (p,name,v) => p.getByRole('textbox',{name,exact:true}).last().fill(v);
+const formato = (p,name) => p.getByRole('radio',{name,exact:true}).check();
+
+async function prepara(t) {
+    const p = await avvia(t,{width:1024,height:1366});
+    await p.locator('.mn-briciole__l--menu').last().tap();
+    await p.getByRole('menuitemradio',{name:'Leggi',exact:true}).tap();
+    await p.getByRole('checkbox',{name:'Più pagine'}).check();
+    await premi(p,'Fotografa');
+    await vista(p,'Testo');
+    await avanza(p,'Leggi');
+    await premi(p,'Nuova area');
+    await scrivi(p,'Nome dell’area','Natura');
+    await formato(p,'Verde');
+    await premi(p,'Crea area');
+    await p.locator('.il-parola').getByText('vento',{exact:true}).first().tap();
+    await premi(p,'Aggiungi parola');
+    await avanza(p,'Evidenzia');
+    await scrivi(p,'Concetto centrale','L’aria e la città');
+    await premi(p,'Avanti');
+    await p.getByRole('checkbox',{name:'Collega le aree al centro'}).check();
+    await premi(p,'Apri mappa');
+    await p.locator('.il-tavola').waitFor();
+    await p.addScriptTag({url:'js/vendor/pdf.min.js'});
+    await p.evaluate(()=>{
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'js/vendor/pdf.worker.min.js';
+        const prova = window.condivisione = {file:[],rimossi:[],chiamate:[]};
+        Capacitor.Plugins.Filesystem = {
+            async writeFile({path,directory,data}) {
+                prova.file.push({path,directory,data});
+                return {uri:'file:///tmp/'+path};
+            },
+            async deleteFile({path,directory}) { prova.rimossi.push({path,directory}); }
+        };
+        Capacitor.Plugins.Share = {async share(opzioni) {
+            prova.chiamate.push(opzioni);
+            if (prova.errore) throw Error(prova.errore);
+        }};
+    });
+    return p;
+}
+
+async function leggiPDF(p) {
+    await p.waitForFunction(()=>condivisione.rimossi.length>0);
+    return p.evaluate(async()=>{
+        const {file,rimossi,chiamate} = condivisione;
+        const {data,path,directory} = file[0];
+        const bytes = Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+        const doc = await pdfjsLib.getDocument({data:bytes}).promise;
+        const pagine = [];
+        for (let i=1;i<=doc.numPages;i++) {
+            const pagina = await doc.getPage(i);
+            const testo = (await pagina.getTextContent()).items.map(v=>v.str).join(' ');
+            const vista = pagina.getViewport({scale:1});
+            const c = document.createElement('canvas');
+            c.width = Math.ceil(vista.width);
+            c.height = Math.ceil(vista.height);
+            const ctx = c.getContext('2d');
+            await pagina.render({viewport:vista,canvasContext:ctx}).promise;
+            const pixel = ctx.getImageData(0,0,c.width,c.height).data;
+            let verde = 0, scuro = 0, x = 0, y = 0;
+            for (let j=0;j<pixel.length;j+=4) {
+                const r = pixel[j], g = pixel[j+1], b = pixel[j+2];
+                if (g>195 && g-r>50 && g-b>20) {
+                    verde++;
+                    x += (j/4)%c.width;
+                    y += Math.floor((j/4)/c.width);
+                }
+                if (r<120 && g<120 && b<120) scuro++;
+            }
+            pagine.push({testo,verde,scuro,x:verde && x/verde/c.width,y:verde && y/verde/c.height});
+        }
+        await doc.destroy();
+        return {pagine,rimossi,chiamate,path,directory,cartella:!!provaFoglio.cartella};
+    });
+}
+function verificaCondivisione(r) {
+    assert.equal(r.directory,'CACHE');
+    assert.match(r.path,/^[a-zA-Z0-9-]+\.pdf$/);
+    assert.equal(r.chiamate.length,1);
+    assert.equal(r.chiamate[0].url,'file:///tmp/'+r.path);
+    assert.deepEqual(r.rimossi,[{path:r.path,directory:r.directory}]);
+    assert.equal(r.cartella,false);
+}
+
+test('Mappa in PDF comprende rami nascosti, testi lunghi e spiegazioni senza includere la pagina',conChrome,async t=>{
+    const p = await prepara(t);
+    await p.locator('.il-nodo-parola').tap();
+    await premi(p,'Descrivi');
+    await scrivi(p,'Descrizione','È aria in movimento. '.repeat(120)+'Fine della descrizione.');
+    await premi(p,'Conferma');
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Natura'});
+    await scrivi(p,'Parole del collegamento','comprende il');
+    await scrivi(p,'Spiegazione del legame','Il vento spinge le nuvole.');
+    await premi(p,'Collega');
+    const livelli = p.getByRole('slider',{name:'Livelli'});
+    await livelli.press('Home');
+    await premi(p,'Esporta');
+    await premi(p,'Esporta PDF');
+    const r = await leggiPDF(p);
+    verificaCondivisione(r);
+    const testo = r.pagine.map(f=>f.testo).join(' ').replace(/\s+/g,' ');
+    assert.match(r.pagine[0].testo,/L’aria e la città/);
+    assert.match(r.pagine[0].testo,/Natura/);
+    assert.match(r.pagine[0].testo,/vento/);
+    assert.match(r.pagine[0].testo,/comprende il/);
+    assert.ok(r.pagine[0].verde>100);
+    assert.match(testo,/È aria in movimento/);
+    assert.match(testo,/Fine della descrizione/);
+    assert.match(testo,/Il vento spinge le nuvole/);
+    assert.doesNotMatch(testo,/I semi in viaggio|Disegna una mela|cerchia i frutti/i);
+    assert.equal(await livelli.inputValue(),'0');
+    assert.equal(await p.locator('.il-nodo-parola').count(),0);
+    assert.deepEqual(p.esterne,[]);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Il PDF sottolineato sovrappone i segni alle due foto anche dopo zoom e cambio di vista',conChrome,async t=>{
+    const p = await prepara(t);
+    await avanza(p,'Mappa');
+    await premi(p,'Pagina successiva');
+    await vista(p,'Testo');
+    await avanza(p,'Leggi');
+    await p.locator('.il-parola').getByText('vento',{exact:true}).first().tap();
+    await premi(p,'Aggiungi parola');
+    await p.getByRole('button',{name:/^Aggiungi rimando vento/}).tap();
+    await premi(p,'Apri la Cabina di Leggi');
+    await p.getByRole('combobox',{name:'Zoom della foto'}).selectOption('2');
+    await premi(p,'Fatto');
+    await avanza(p,'Evidenzia');
+    await premi(p,'Esporta');
+    const selezione = p.getByRole('radio',{name:'Mappa in PDF',exact:true});
+    const y = (await selezione.boundingBox()).y;
+    await selezione.press('ArrowDown');
+    assert.ok(await p.getByRole('radio',{name:'PDF sottolineato',exact:true}).isChecked());
+    assert.ok(await p.getByText('Pagine fotografate incluse · 2',{exact:true}).isVisible());
+    assert.equal((await selezione.boundingBox()).y,y);
+    await premi(p,'Esporta PDF');
+    const r = await leggiPDF(p);
+    verificaCondivisione(r);
+    assert.equal(r.pagine.length,2);
+    for (const pagina of r.pagine) {
+        assert.equal(pagina.testo,'');
+        assert.ok(pagina.scuro>500 && pagina.verde>100,JSON.stringify(pagina));
+        // Nel foglio sintetico «vento» è sulla seconda riga, verso il margine sinistro.
+        assert.ok(Math.abs(pagina.x-.16)<.035 && Math.abs(pagina.y-.18)<.015,JSON.stringify(pagina));
+    }
+    assert.deepEqual(p.errori,[]);
+    assert.deepEqual(p.esterne,[]);
+});
+
+test('Annullare la condivisione o fallire lascia la mappa aperta e rimuove il PDF temporaneo',conChrome,async t=>{
+    const p = await prepara(t);
+    await premi(p,'Esporta');
+    await formato(p,'PDF sottolineato');
+    await premi(p,'Annulla');
+    assert.equal(await p.evaluate(()=>condivisione.file.length),0);
+    await p.evaluate(()=>condivisione.errore='Share canceled');
+    await premi(p,'Esporta');
+    await premi(p,'Esporta PDF');
+    await p.waitForFunction(()=>condivisione.rimossi.length===1);
+    assert.equal(await p.getByText(/Non riesco a esportare/).count(),0);
+    await p.evaluate(()=>condivisione.errore='Error sharing item');
+    await premi(p,'Esporta');
+    await premi(p,'Esporta PDF');
+    await p.waitForFunction(()=>condivisione.rimossi.length===2);
+    assert.ok(await p.getByText(/Non riesco a esportare il PDF/).isVisible());
+    assert.ok(await p.getByRole('button',{name:'Esporta',exact:true}).isEnabled());
+    assert.equal(await p.locator('.il-nodo').count(),3);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Uscire dalla mappa durante la preparazione rimuove la copia senza aprire la condivisione',conChrome,async t=>{
+    const p = await prepara(t);
+    await p.evaluate(()=>{
+        const fs = Capacitor.Plugins.Filesystem;
+        const scrivi = fs.writeFile;
+        fs.writeFile = async dati=>{
+            const risultato = await scrivi(dati);
+            await new Promise(r=>condivisione.riprendi=r);
+            return risultato;
+        };
+    });
+    await premi(p,'Esporta');
+    await formato(p,'PDF sottolineato');
+    await premi(p,'Esporta PDF');
+    await p.waitForFunction(()=>!!condivisione.riprendi);
+    await avanza(p,'Mappa');
+    await p.locator('.il-tavola').waitFor({state:'hidden'});
+    await p.evaluate(()=>condivisione.riprendi());
+    await p.waitForFunction(()=>condivisione.rimossi.length===1);
+    assert.equal(await p.evaluate(()=>condivisione.chiamate.length),0);
+    assert.deepEqual(p.errori,[]);
+});

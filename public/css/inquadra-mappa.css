@@ -175,6 +175,20 @@
   padding: 10px 20px; margin: 0; max-width: 90%; line-height: 1.4; width: max-content;
   pointer-events: none;
 }
+.il-esporta > strong { overflow-wrap: anywhere; }
+.il-esporta .il-formati { display: grid; gap: 10px; }
+.il-esporta .il-formato {
+  display: grid; grid-template-columns: 24px 1fr 24px; gap: 14px; align-items: center;
+  background: var(--rs-pannello); border: 2px solid transparent; border-radius: var(--rs-raggio);
+  padding: 12px 14px; cursor: pointer;
+}
+.il-esporta .il-formato:has(:checked) { border-color: var(--rs-hover); background: var(--rs-pieno); }
+.il-esporta .il-formato:has(:focus-visible) { outline: 3px solid var(--rs-focus); outline-offset: 2px; }
+.il-esporta .il-formato b { font-weight: 600; }
+.il-esporta .il-formato .il-aiuto { display: block; margin-top: 2px; }
+.il-esporta .il-formato svg { width: 24px; height: 24px; color: var(--rs-hover); }
+.il-esporta .il-formato input { width: 22px; height: 22px; margin: 0; accent-color: var(--rs-hover); }
+.il-esporta p { margin: 0; }
 .il-modulo, .il-rivedi, .il-assistente { display: grid; gap: 14px; }
 .il-modulo .il-detta-riga, .il-modulo .il-frase {
   display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
