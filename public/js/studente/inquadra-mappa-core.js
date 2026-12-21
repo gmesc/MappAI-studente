@@ -39,7 +39,10 @@
         const nodo = trova(p,id);
         if (![x,y].every(Number.isFinite)) rifiuta('POSIZIONE');
         const punto = {x:Math.max(CARD.w/2 + 8,Math.round(x)), y:Math.max(CARD.h/2 + 8,Math.round(y)), area:nodo.area};
-        return {...p,mappa:{...p.mappa,posizioni:{...p.mappa.posizioni,[id]:punto}}};
+        const posizioni = {...p.mappa.posizioni};
+        delete posizioni[id];
+        posizioni[id] = punto;
+        return {...p,mappa:{...p.mappa,posizioni}};
     }
     function riordina(p) { return {...p,mappa:{...p.mappa,posizioni:{}}}; }
     function genitori(legami) {
@@ -142,18 +145,36 @@
             const n = ordine[i];
             larghezze.set(n.id, figli.get(n.id).reduce((w,f) => w + larghezze.get(f.id), 0) || CARD.dx);
         }
-        radice.y = 75;
-        for (const n of ordine) {
-            let inizio = inizi.get(n.id);
-            n.x = inizio + larghezze.get(n.id) / 2;
-            const manuale = m.posizioni[n.id];
-            if (manuale && (n.area === manuale.area || n.parent)) {
-                n.x = manuale.x;
-                n.y = manuale.y;
+        // Una posizione scelta a mano ha precedenza. Teniamo libero lo spazio
+        // dei pulsanti anche quando cambia il ramo o si aggiunge una parola.
+        const occupati = new Map();
+        function posiziona(n, x, y) {
+            const fascia = Math.floor(y/(CARD.h+8));
+            const vicini = [fascia-1,fascia,fascia+1].flatMap(i => occupati.get(i) || [])
+                .filter(v => Math.abs(v.y-y)<CARD.h+8);
+            const minX = CARD.w/2+8, iniziale = Math.max(minX,x);
+            let passo = 0, candidato = iniziale;
+            while (vicini.some(v=>Math.abs(v.x-candidato)<CARD.w+8)) {
+                passo++;
+                candidato = iniziale + (passo%2 ? 1 : -1)*Math.ceil(passo/2)*CARD.dx;
+                if (candidato < minX) candidato = iniziale;
             }
+            n.x = candidato;
+            n.y = y;
+            if (!occupati.has(fascia)) occupati.set(fascia,[]);
+            occupati.get(fascia).push(n);
+        }
+        for (const [id, manuale] of Object.entries(m.posizioni).reverse()) {
+            const n = perId.get(id);
+            if (n && (n.area === manuale.area || n.parent)) posiziona(n,manuale.x,manuale.y);
+        }
+        for (const n of ordine) {
+            const meta = larghezze.get(n.id) / 2;
+            if (n.x == null) posiziona(n,inizi.get(n.id)+meta,n.y ?? 75);
+            let inizio = n.x-meta;
             for (const f of figli.get(n.id)) {
                 inizi.set(f.id,inizio);
-                f.y = n.y + CARD.dy;
+                if (f.y == null) f.y = n.y + CARD.dy;
                 inizio += larghezze.get(f.id);
             }
         }

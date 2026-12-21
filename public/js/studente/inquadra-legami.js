@@ -59,8 +59,7 @@
             if (!nodi.length) return;
             const f = campi.modulo();
             let altro = vicino || nodi[0].id;
-            let tipo = esistente?.isCross ? 'libero' : id === M.RADICE ? 'figlio' : 'padre';
-            if (esistente) tipo = esistente.isCross ? 'libero' : 'figlio';
+            let tipo = esistente?.isCross ? 'libero' : esistente || id === M.RADICE ? 'figlio' : 'padre';
             const titolo = M.trova(p,id).label;
             const riga = el('div','il-scelta-legame');
             const tipi = [
@@ -153,9 +152,11 @@
             }
             gruppo(t('Quali parole vuoi collegare?','Which keywords would you like to connect?'),v.libere,true);
             gruppo(t('Quali parole completano la frase?','What words complete the sentence?'),v.senzaParole);
-            gruppo(t('Come spiegheresti questo legame?','How would you explain this link?'),v.senzaSpiegazione);
+            gruppo(t('Come spiegheresti questo legame?','How would you explain this link?'),
+                v.senzaSpiegazione.filter(id=>!v.senzaParole.includes(id)));
             if (!corpo.children.length) corpo.append(el('p','',t('Ogni parola ha un legame e ogni legame ha una spiegazione.',
                 'Each keyword has a link and each link has an explanation.')));
+            gruppo(t('Legami spiegati','Explained links'),p.mappa.legami.filter(l=>l.rel && l.explanation).map(l=>l.id));
             await aree.finestra(t('Rivedi la mappa','Review map'),'list-checks',corpo);
             vai?.();
         }

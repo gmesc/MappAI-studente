@@ -89,3 +89,21 @@ test('Un raggruppamento visivo non crea cicli quando la parola diventa genitore 
     assert.equal(new Set(v.nodi.map(n=>n.x+','+n.y)).size,6);
     assert.ok(v.nodi.every(n=>Number.isFinite(n.x)&&Number.isFinite(n.y)));
 });
+
+test('Se avvicino un’area al bordo le parole libere la seguono senza impedire il tocco degli altri nodi',()=>{
+    const p = roma();
+    const prima = nodo(p,'a1');
+    const traslata = M.sposta(p,'a1',prima.x + 100,prima.y + 40);
+    const parola = nodo(traslata,'p3');
+    assert.equal(parola.x, nodo(p,'p3').x + 100);
+    assert.equal(parola.y, nodo(p,'p3').y + 40);
+    assert.equal(parola.level,null);
+    const q = M.sposta(p,'a1',nodo(p,'a2').x,nodo(p,'a2').y);
+    const nodi = M.vista(q).nodi;
+    for (const n of nodi) for (const altro of nodi) {
+        if (n === altro) continue;
+        assert.ok(Math.abs(n.x-altro.x)>=M.CARD.w || Math.abs(n.y-altro.y)>=M.CARD.h);
+        assert.ok(n.x>=M.CARD.w/2 && n.y>=M.CARD.h/2);
+    }
+    assert.equal(q.mappa.legami.length,0);
+});

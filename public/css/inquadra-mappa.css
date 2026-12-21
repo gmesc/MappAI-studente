@@ -73,7 +73,7 @@
 .il-laboratorio .il-nodo.il-destinazione { outline: 5px solid #312e81; outline-offset: 4px; }
 .il-laboratorio .il-arco {
   display: flex; align-items: center; justify-content: center; gap: 5px;
-  min-width: 52px; min-height: 48px; max-width: 182px;
+  width: max-content; min-width: max(52px,var(--il-tocco)); min-height: max(48px,var(--il-tocco)); max-width: 182px;
   padding: 5px 10px; border-radius: 12px; border: 1px solid #b5c4d4;
   background: #f4f8fc; color: #243952; font-size: 16px; line-height: 1.15;
 }

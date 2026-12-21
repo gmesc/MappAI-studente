@@ -148,3 +148,100 @@ test('La dettatura parte soltanto dal microfono scelto. Se annullo torna il test
     assert.equal(await p.evaluate(()=>provaFoglio.parlando),false);
     assert.deepEqual(p.errori,[]);
 });
+
+test('Un legame trasversale lascia il livello invariato. Rivedi rende accessibili anche i legami completi', conChrome,async t => {
+    const p = await prepara(t);
+    await disegna(p,true);
+    await nodo(p,'vento').tap();
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Tipo di collegamento'}).selectOption('libero');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'semi'});
+    await campo(p,'Parole del collegamento').fill('trasporta');
+    await campo(p,'Spiegazione del legame').fill('I semi sono leggeri.');
+    await premi(p,'Collega');
+    assert.match(await nodo(p,'vento').innerText(),/Senza livello/);
+    assert.equal(await p.locator('.il-trasversale').count(),1);
+    await p.getByRole('button',{name:/^Rivedi/}).tap();
+    await premi(p,'vento trasporta semi');
+    assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'I semi sono leggeri.');
+    await premi(p,'Annulla');
+    await nodo(p,'vento').tap();
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await premi(p,'Collega');
+    assert.match(await nodo(p,'vento').innerText(),/Livello 2/);
+    assert.equal(await p.locator('.il-trasversale').count(),1);
+    await premi(p,'Collega');
+    assert.equal(await pulsante(p,'Collega').isDisabled(),true);
+    await p.getByRole('checkbox',{name:'Confermo il cambio di genitore'}).check();
+    await premi(p,'Collega');
+    assert.match(await nodo(p,'vento').innerText(),/Livello 1/);
+    await premi(p,'Annulla ultima modifica');
+    assert.match(await nodo(p,'vento').innerText(),/Livello 2/);
+    assert.equal(await p.locator('.il-trasversale').count(),1);
+    await nodo(p,'Trasporto').tap();
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'vento'});
+    await p.getByText(/Un ramo non può tornare/).waitFor();
+    assert.equal(await pulsante(p,'Collega').isDisabled(),true);
+    await premi(p,'Annulla');
+    await p.keyboard.press('Escape');
+    await p.locator('.il-tavola').waitFor({state:'detached'});
+    assert.equal(await p.locator('.il-parola').first().isVisible(),true);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('L’interruzione della dettatura scarta solo il provvisorio. La chiusura stacca il microfono',conChrome,async t=>{
+    const p=await prepara(t);
+    await disegna(p,true);
+    await nodo(p,'vento').tap();
+    await premi(p,'Collega');
+    await campo(p,'Spiegazione del legame').fill('Testo iniziale');
+    await premi(p,'Detta Spiegazione del legame');
+    await p.evaluate(()=>provaFoglio.detta('da scartare'));
+    assert.equal(await pulsante(p,'Collega').isDisabled(),true);
+    await p.evaluate(()=>{
+        Object.defineProperty(document, 'hidden', {value:true,configurable:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden;
+    });
+    assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'Testo iniziale');
+    await premi(p,'Detta Parole del collegamento');
+    await p.keyboard.press('Escape');
+    await p.locator('.il-modulo').waitFor({state:'detached'});
+    assert.equal(await p.evaluate(()=>provaFoglio.detta('ritardo')),false);
+    assert.equal(await p.locator('.il-arco').count(),1);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Su iPad verticale restano toccabili anche le parole dei legami fra due nodi sullo stesso livello',conChrome,async t=>{
+    const p = await prepara(t,{width:820,height:1180});
+    await disegna(p,true);
+    async function collega(da,a,rel,tipo='padre') {
+        await nodo(p,da).tap();
+        await premi(p,'Collega');
+        await p.getByRole('combobox',{name:'Tipo di collegamento'}).selectOption(tipo);
+        await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:a});
+        await campo(p,'Parole del collegamento').fill(rel);
+        await premi(p,'Collega');
+    }
+    await collega('vento','Trasporto','avviene con il');
+    await collega('semi','Trasporto','succede ai');
+    await collega('semi','vento','viaggiano con il','libero');
+    const ostacoli = () => p.locator('.il-arco').evaluateAll(bs => {
+        const tutti = [...document.querySelectorAll('.il-nodo,.il-arco')];
+        return bs.filter(b=>{
+            const r=b.getBoundingClientRect();
+            return r.width < 43.99 || r.height < 43.99 || tutti.some(n => {
+                const a=n.getBoundingClientRect();
+                return n!==b && a.left<r.right && a.right>r.left && a.top<r.bottom && a.bottom>r.top;
+            });
+        }).map(b=>b.textContent);
+    });
+    assert.deepEqual(await ostacoli(),[]);
+    for (let i=0;i<3;i++) await premi(p,'Riduci');
+    assert.deepEqual(await ostacoli(),[]);
+    await p.locator('.il-trasversale').tap();
+    assert.equal(await campo(p,'Parole del collegamento').inputValue(),'viaggiano con il');
+    assert.deepEqual(p.errori,[]);
+});
