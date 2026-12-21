@@ -43,8 +43,8 @@ GUIDA §3, in particolare 1, 4–7, 10–16 e 21–22. Interruttore della lettur
 
 ## 7. Criterio Done
 
-- [ ] L'allievo ritrova la parola e la fonte dopo la riapertura.
-- [ ] Suite, perimetro e prove con documenti sintetici documentati.
+- [x] In Chrome il 21 dicembre, salvata una selezione su due righe, rilette foto e parole dopo il riavvio, modificata la legenda, seguiti rimandi anche tra due pagine. In presenza di fonti il comando di rifacimento offre l'aggiunta del nuovo scatto mantenendo la pagina originale.
+- [x] `e86d386` e `42c09f0`. Confrontati i file del §2 con gli elenchi di Git, 223/223 prove con Chrome, 179 copie identiche. Su foglio sintetico ottenuto con Vision, osservata in Affiancata l'evidenziazione a colori su foto e testo. Le modalità verifica e progetto spento non espongono la raccolta.
 - [ ] Prova sul dispositivo fisico con Giacomo.
 
 ## 8. Condizioni di stop

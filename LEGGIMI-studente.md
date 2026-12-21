@@ -16,6 +16,13 @@ In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo
 2. Dal primo nome in alto scegli **Biblioteca**. Cerca il titolo e toccalo. **Riprendi** legge dal punto in cui ti sei fermato. Se aggiungi una foto o rifai una pagina, usa di nuovo **Salva** per conservare la modifica.
 3. Con la matita puoi cambiare il titolo. Per spostare una lettura nel cestino scrivi il titolo esatto. In **Cestino** puoi recuperarla con **Ripristina**.
 
+## Raccogliere le parole chiave
+
+1. Scegli **Evidenzia**. Con **Nuova area** dai un nome e un colore a un tema. Per esempio, verde per Economia e giallo per Politica. Se ancora non sai dove mettere una parola, scegli **Da sistemare**.
+2. Tocca una parola sulla foto o nel testo. Per scegliere una frase, tocca anche l'ultima parola. Puoi correggere il titolo senza cambiare il testo del foglio. Tocca **Aggiungi parola**, poi **Fine**.
+3. Apri **Parole** per filtrare per tema, cambiare area o toccare il numero della pagina. Se la parola compare più volte, aggiungi un rimando oppure crea una voce distinta.
+4. Tocca **Salva** per conservare le modifiche. Se una pagina ha già dei rimandi, puoi aggiungere una nuova foto e tenere l'originale.
+
 ## Studiare una mappa del docente
 
 1. Il docente ti dà la **cartella della mappa** (dentro ci sono `index.yaml`, `Nodi`,
