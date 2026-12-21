@@ -210,7 +210,7 @@
   .il-piede .il-barra-mappa .il-btn { font-size: 16px; padding-inline: 6px; }
   .il-piede .il-vista-mappa { width: 288px; }
 }
-@container (max-width: 900px) {
+@container (max-width: 710px) {
   .il-piede .il-pannello-nodo .il-azione-barra svg { display: block; }
   .il-piede .il-pannello-nodo .il-azione-barra span {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);

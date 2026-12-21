@@ -188,7 +188,8 @@ test('L’assistente riprende la legenda. La mappa si salva passando a Studia e 
     await premi(p,'Descrivi');
     assert.equal(await campo(p,'Descrizione').inputValue(),'Sposta i semi più leggeri.');
     await premi(p,'Annulla');
-    await premi(p,'Fonte');
+    assert.equal(await pulsante(p,'Fonte').count(),0);
+    await premi(p,'Mostra vento a pagina 1');
     await p.locator('.il-foto img').waitFor();
     await vista(p,'Mista');
     assert.equal(await p.locator('.il-parola[aria-current]').innerText(),'vento');
@@ -430,7 +431,7 @@ test('Una sola riga sotto la mappa con la vista centrata fra le azioni del nodo 
     const foto = () => p.locator('.il-quadro-mappa').boundingBox();
     const altezza = (await foto()).height;
     await nodo(p,'vento').tap();
-    assert.deepEqual(await comandi.allInnerTexts(),['Descrivi','Collega','Fonte','Sposta','Aree','Parole','Rivedi · 3','']);
+    assert.deepEqual(await comandi.allInnerTexts(),['Descrivi','Collega','Sposta','Aree','Parole','Rivedi · 3','']);
     assert.doesNotMatch(await barra.innerText(),/vento/);
     assert.equal(await pulsante(p,'Deseleziona').count(),0);
     assert.equal((await foto()).height,altezza);
@@ -443,10 +444,10 @@ test('Una sola riga sotto la mappa con la vista centrata fra le azioni del nodo 
         assert.ok(bordo.y+bordo.height <= height-12);
         assert.equal(await barra.evaluate(n=>n.scrollWidth-n.clientWidth),0);
         const pos = await comandi.evaluateAll(el=>el.map(b=>b.getBoundingClientRect().toJSON()));
-        assert.equal(pos.length,8);
+        assert.equal(pos.length,7);
         const centro = await chip.boundingBox();
         assert.ok(Math.abs(centro.x+centro.width/2-width/2)<1,JSON.stringify({width,centro}));
-        assert.ok(pos[3].right<=centro.x && centro.x+centro.width<=pos[4].left,JSON.stringify({width,centro,pos}));
+        assert.ok(pos[2].right<=centro.x && centro.x+centro.width<=pos[3].left,JSON.stringify({width,centro,pos}));
         assert.ok(Math.abs(centro.y+centro.height/2-pos[0].top-pos[0].height/2)<1);
         assert.ok(await chip.locator('button,input').evaluateAll(bs=>bs.every(b=>b.offsetWidth>=44 && b.offsetHeight>=44)));
         assert.equal(await comandi.evaluateAll(bs=>bs.filter(b=>
@@ -580,7 +581,9 @@ test('Cinque parole su iPad Pro entrano in orizzontale e scorrono solo in vertic
     await dito('touchEnd');
     await p.waitForFunction(x=>document.querySelector('.il-tavola').scrollLeft>x+40,x0);
     await nodo(p,'mela.').tap();
-    assert.ok(await pulsante(p,'Fonte').isVisible());
+    assert.ok(await pulsante(p,'Sposta').isVisible());
+    assert.ok(await pulsante(p,'Mostra mela. a pagina 1').isVisible());
+    assert.equal(await pulsante(p,'Fonte').count(),0);
     assert.deepEqual(p.errori,[]);
 });
 
@@ -875,7 +878,8 @@ test('Correggere una selezione richiede il nome esatto. Ripristina recupera paro
     assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'Il vento sposta i semi.');
     await premi(p,'Annulla');
     await nodo(p,'vento').tap();
-    await premi(p,'Fonte');
+    assert.equal(await pulsante(p,'Fonte').count(),0);
+    await premi(p,'Mostra vento a pagina 1');
     await vista(p,'Mista');
     assert.equal(await p.locator('.il-parola[aria-current]').innerText(),'vento');
     assert.equal(await p.locator('.il-tratto').count(),2);

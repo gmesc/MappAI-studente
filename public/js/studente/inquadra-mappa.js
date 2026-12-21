@@ -251,17 +251,10 @@
                 return;
             }
             tavola.trova(id);
-            const n = M.trova(progetto(),id);
             const descrivi = azioneBarra(t('Descrivi','Describe'),'notebook-pen',()=>legami.descrivi(id));
             const collega = azioneBarra(t('Collega','Link'),'link',()=>legami.collega(id),'il-primario');
             collega.disabled = progetto().aree.length + progetto().voci.length === 0;
-            pannello.replaceChildren(descrivi,collega);
-            if (n.tipo==='parola') pannello.append(azioneBarra(t('Fonte','Source'),'book-open',()=>{
-                const v = progetto().voci.find(v=>v.id===id);
-                const fonte = v.fonti[0];
-                raggiungi(fonte);
-            }));
-            pannello.append(azioneBarra(t('Sposta','Move'),'move',()=>sposta(id)));
+            pannello.replaceChildren(descrivi,collega,azioneBarra(t('Sposta','Move'),'move',()=>sposta(id)));
             window.safeCreateIcons?.();
         }
         function sposta(id) {
