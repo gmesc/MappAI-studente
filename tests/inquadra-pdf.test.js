@@ -63,7 +63,7 @@ async function leggiPDF(p) {
             const ctx = c.getContext('2d');
             await pagina.render({viewport:vista,canvasContext:ctx}).promise;
             const pixel = ctx.getImageData(0,0,c.width,c.height).data;
-            let verde = 0, scuro = 0, x = 0, y = 0;
+            let verde = 0, scuro = 0, griglia = 0, casella = 0, x = 0, y = 0;
             for (let j=0;j<pixel.length;j+=4) {
                 const r = pixel[j], g = pixel[j+1], b = pixel[j+2];
                 if (g>195 && g-r>50 && g-b>20) {
@@ -72,8 +72,10 @@ async function leggiPDF(p) {
                     y += Math.floor((j/4)/c.width);
                 }
                 if (r<120 && g<120 && b<120) scuro++;
+                if ((j/4)%c.width < 32 && r<249 && b-r>=4) griglia++;
+                if (r===244 && g===248 && b===252) casella++;
             }
-            pagine.push({testo,verde,scuro,x:verde && x/verde/c.width,y:verde && y/verde/c.height});
+            pagine.push({testo,verde,scuro,griglia,casella,x:verde && x/verde/c.width,y:verde && y/verde/c.height});
         }
         await doc.destroy();
         return {pagine,rimossi,chiamate,path,directory,cartella:!!provaFoglio.cartella};
@@ -87,6 +89,23 @@ function verificaCondivisione(r) {
     assert.deepEqual(r.rimossi,[{path:r.path,directory:r.directory}]);
     assert.equal(r.cartella,false);
 }
+
+test('Il PDF riprende la griglia e i nodi della mappa senza comandi, caselle vuote o pagine superflue',conChrome,async t=>{
+    const p = await prepara(t);
+    assert.ok(await p.getByText('Scrivi legame',{exact:true}).isVisible());
+    await premi(p,'Riordina');
+    await premi(p,'Condividi');
+    await premi(p,'Esporta PDF');
+    const r = await leggiPDF(p);
+    verificaCondivisione(r);
+    assert.equal(r.pagine.length,1);
+    const foglio = r.pagine[0];
+    assert.doesNotMatch(foglio.testo,/Scrivi legame|Livelli|Mappa dei concetti|Concetti \d|Rivedi/);
+    assert.match(foglio.testo,/Natura/);
+    assert.ok(foglio.verde>100 && foglio.griglia>15,JSON.stringify(foglio));
+    assert.equal(foglio.casella,0);
+    assert.deepEqual(p.errori,[]);
+});
 
 test('Mappa in PDF comprende rami nascosti, testi lunghi e spiegazioni senza includere la pagina',conChrome,async t=>{
     const p = await prepara(t);

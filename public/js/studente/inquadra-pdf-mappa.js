@@ -6,9 +6,10 @@ const T = window.MappAIInquadraTavola;
 const {w,h} = M.CARD;
 const inchiostro = '#202835', viola = '#4f46e5', grigio = '#526782';
 
-// Gli stessi otto simboli della legenda, senza testo proveniente dal documento.
+// Solo icone locali della legenda e delle note, senza testo della fonte.
 async function pittogramma(nome) {
-    const icona = window.lucide.icons[nome[0].toUpperCase()+nome.slice(1)];
+    const chiave = nome.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join('');
+    const icona = window.lucide.icons[chiave];
     const svg = window.lucide.createElement(icona);
     svg.setAttribute('stroke',inchiostro);
     svg.setAttribute('width',80);
@@ -46,21 +47,27 @@ function impagina(doc, font, p, stile) {
     for (const n of nodi) {
         const area = K.stile(p,n.area);
         n.colore = area.hex;
-        n.simbolo = stile!=='colore' && n.area ? area.icona : null;
-        n.testo = testo(n.label,w-20,h-(n.simbolo?34:16),18,'bold');
+        n.icone = [];
+        if (stile!=='colore' && n.area) n.icone.push(area.icona);
+        if (n.desc) n.icone.push('notebook-text');
+        n.testo = testo(n.label,w-28,h-(n.icone.length?40:18),19,'bold');
         if (n.desc || n.testo.lungo) note.push({titolo:n.label,corpo:n.desc});
     }
     const archi = legami.slice().sort((a,b)=>Number(a.isCross)-Number(b.isCross)).map(l=>{
         const a=perId.get(l.source), b=perId.get(l.target);
-        const max = p.mappa.orizzontale && !l.isCross ? 102 : 164;
-        const parole = testo(l.rel,max,52,15,'normal');
-        const larghezza = l.rel ? Math.min(max,Math.max(...parole.righe.map(r=>doc.getTextWidth(r))))+18 : 0;
-        const altezza = l.rel ? parole.righe.length*parole.corpo*1.15+12 : 0;
+        const corto = p.mappa.orizzontale && !l.isCross;
+        const icona = !!(l.rel && l.explanation);
+        const margini = (corto?14:22)+(icona?22:0);
+        const max = (corto?118:182)-margini;
+        const parole = l.rel ? testo(l.rel,max,40,16,'normal') : null;
+        // Il percorso conserva lo spazio del comando anche quando non va stampato.
+        const larghezza = parole ? Math.max(52,Math.min(max,Math.max(...parole.righe.map(r=>doc.getTextWidth(r))))+margini) : 118;
+        const altezza = parole ? Math.max(48,parole.righe.length*parole.corpo*1.15+12) : 48;
         const posto = T.spazio(a,b,{w:larghezza,h:altezza},occupati);
         occupati.push(posto);
-        if (l.explanation || parole.lungo || a.testo.lungo || b.testo.lungo)
+        if (l.explanation || parole?.lungo || a.testo.lungo || b.testo.lungo)
             note.push({titolo:[a.label,l.rel,b.label].filter(Boolean).join(' → '),corpo:l.explanation});
-        return {posto,parole,punti:T.arco(a,b,posto),trasversale:l.isCross};
+        return {posto,parole,icona,punti:T.freccia(a,b,posto,l),trasversale:l.isCross};
     });
     // Includere anche i vertici delle curve che girano intorno agli altri nodi.
     for (const {punti:{x,y}} of archi) occupati.push({x,y,w:0,h:0});
@@ -79,56 +86,75 @@ function testata(doc,font,titolo,destra) {
     doc.setDrawColor(viola).setLineWidth(3).line(32,52,72,52);
 }
 
-function disegna(doc,font,d,stile,icone,t) {
+function griglia(doc,L,A,s) {
+    // File di punti vettoriali a passo costante come sulla tavola dell'app.
+    const passo = Math.max(12,22*s);
+    doc.setDrawColor('#d6dce5').setLineWidth(2*s).setLineCap(1);
+    doc.setLineDashPattern([.01,passo-.01],0);
+    for (let y=passo/2; y<A-1; y+=passo) doc.line(passo/2,y,L-1,y);
+    doc.setLineDashPattern([],0).setLineCap(0);
+}
+
+function disegna(doc,font,d,stile,icone) {
     const {larghezza:W,altezza:H} = d;
     const orizzontale = W>H;
     // Per le mappe grandi allargare la pagina prima di ridurre il carattere.
     const L = Math.min(14400,Math.max(orizzontale?842:595, W*.74+72));
-    const A = Math.min(14400,Math.max(orizzontale?595:842, H*.74+114));
+    const A = Math.min(14400,Math.max(orizzontale?595:842, H*.74+72));
     doc.addPage([L,A],L>A?'landscape':'portrait');
     doc.deletePage(1);
-    const s = Math.min(1.15,(L-72)/W,(A-114)/H);
+    const s = Math.min(1.15,(L-72)/W,(A-72)/H);
     const X = x=>(L-W*s)/2+(x-d.sx)*s;
-    const Y = y=>76+(A-114-H*s)/2+(y-d.alto)*s;
-    testata(doc,font,t('Mappa dei concetti','Concept map'),
-        t('Concetti ','Concepts ')+d.nodi.length+t('   ·   Legami ','   ·   Links ')+d.archi.length);
+    const Y = y=>(A-H*s)/2+(y-d.alto)*s;
+    griglia(doc,L,A,s);
+    function simbolo(nome,x,y,lato) {
+        doc.addImage(icone.get(nome),'PNG',X(x-lato/2),Y(y-lato/2),lato*s,lato*s,nome);
+    }
     function scrivi({righe,corpo,peso},x,y,colore) {
         doc.setFont(font,peso).setFontSize(corpo*s).setTextColor(colore);
         const inizio = y-(righe.length-1)*corpo*.575+corpo*.34;
         righe.forEach((r,i)=>doc.text(r,X(x),Y(inizio+i*corpo*1.15),{align:'center'}));
     }
     for (const {punti,trasversale} of d.archi) {
-        const {ax,ay,bx,by,x,y} = punti;
-        const tinta = trasversale ? '#6653b5' : grigio;
+        const {ax,ay,bx,by,x,y,tinta,spessore,punta} = punti;
         const dx = bx-ax, dy = by-ay;
         // Da quadratica SVG a cubica PDF, mantenendo le due tangenti.
         doc.setLineDashPattern(trasversale?[7*s,4*s]:[],0);
-        doc.setLineWidth(2*s).setDrawColor(tinta);
+        doc.setLineWidth(spessore*s).setDrawColor(tinta);
         doc.lines([[(x-ax)*2/3,(y-ay)*2/3,dx+(x-bx)*2/3,dy+(y-by)*2/3,dx,dy]],X(ax),Y(ay),[s,s],'S');
         doc.setLineDashPattern([],0);
-        const angolo = Math.atan2(by-y,bx-x);
-        const punta = a=>[X(bx-12*Math.cos(a)),Y(by-12*Math.sin(a))];
-        doc.setFillColor(tinta).triangle(X(bx),Y(by),...punta(angolo-.4),...punta(angolo+.4),'F');
+        doc.setFillColor(tinta).triangle(...punta.map((v,i)=>i%2 ? Y(v) : X(v)),'F');
     }
-    for (const {posto:b,parole,trasversale} of d.archi) {
-        if (!b.w) continue;
-        doc.setFillColor(trasversale?'#f1edff':'#f4f8fc').setDrawColor(trasversale?'#806db8':'#b2c2d5').setLineWidth(s);
-        doc.roundedRect(X(b.x-b.w/2),Y(b.y-b.h/2),b.w*s,b.h*s,9*s,9*s,'FD');
-        scrivi(parole,b.x,b.y,inchiostro);
+    for (const {posto:b,parole,trasversale,icona} of d.archi) {
+        if (!parole) continue;
+        doc.setFillColor(trasversale?'#f1edff':'#f4f8fc').setDrawColor(trasversale?'#806db8':'#b5c4d4').setLineWidth(s);
+        if (trasversale) doc.setLineDashPattern([4*s,3*s],0);
+        doc.roundedRect(X(b.x-b.w/2),Y(b.y-b.h/2),b.w*s,b.h*s,12*s,12*s,'FD');
+        doc.setLineDashPattern([],0);
+        scrivi(parole,b.x-(icona?11:0),b.y,'#243952');
+        if (icona) simbolo('message-square-text',b.x+b.w/2-17,b.y,17);
     }
     for (const n of d.nodi) {
         const colore = stile!=='simboli';
         const centro = n.id===M.RADICE, area = n.tipo==='area';
         const fondo = colore && centro ? viola : colore && area ? n.colore : '#ffffff';
         const x = X(n.x-w/2), y = Y(n.y-h/2), r = (centro?28:18)*s;
-        doc.setFillColor(fondo).setDrawColor(fondo==='#ffffff'?'#bdc9d6':fondo).setLineWidth(1.5*s);
-        doc.roundedRect(x,y,w*s,h*s,r,r,'FD');
-        if (colore && n.tipo==='parola' && n.area) {
-            doc.setFillColor(n.colore).roundedRect(x+13*s,y+2*s,(w-26)*s,6*s,3*s,3*s,'F');
+        doc.setFillColor('#eef0f4').roundedRect(x,y+3*s,w*s,h*s,r,r,'F');
+        doc.setFillColor(fondo).setDrawColor('#c0cbd7').setLineWidth(2*s);
+        doc.roundedRect(x,y,w*s,h*s,r,r,fondo==='#ffffff'?'FD':'F');
+        const fascia = colore && n.tipo==='parola';
+        if (fascia) {
+            // Seguire gli angoli superiori della scheda come fa il bordo CSS.
+            doc.saveGraphicsState();
+            doc.roundedRect(x-s,y-s,(w+2)*s,(h+2)*s,r,r,null);
+            doc.clip().discardPath();
+            doc.setFillColor(n.colore).rect(x-s,y-s,(w+2)*s,7*s,'F');
+            doc.restoreGraphicsState();
         }
-        scrivi(n.testo,n.x,n.y-(n.simbolo?11:0),centro&&colore?'#ffffff':inchiostro);
-        if (n.simbolo) doc.addImage(icone.get(n.simbolo),'PNG',X(n.x-9),
-            Y(n.y+n.testo.righe.length*n.testo.corpo*.575-7),18*s,18*s,n.simbolo);
+        const centroY = n.y + (fascia?2.5:0) - (n.icone.length?11:0);
+        scrivi(n.testo,n.x,centroY,centro&&colore?'#ffffff':inchiostro);
+        const yIcone = centroY+n.testo.righe.length*n.testo.corpo*.575+13;
+        n.icone.forEach((nome,i)=>simbolo(nome,n.x+(i-(n.icone.length-1)/2)*23,yIcone,18));
     }
 }
 
@@ -164,10 +190,10 @@ export async function mappa(p,stile,t) {
     const doc = new window.jspdf.jsPDF({unit:'pt',compress:true,putOnlyUsedFonts:true});
     const font = await window.MappAIFont.registraIn(doc,'atkinson') || 'helvetica';
     const d = impagina(doc,font,p,stile);
-    const icone = new Map();
-    for (const n of d.nodi) if (n.simbolo && !icone.has(n.simbolo))
-        icone.set(n.simbolo,await pittogramma(n.simbolo));
-    disegna(doc,font,d,stile,icone,t);
+    const icone = new Map(), nomi = new Set(d.nodi.flatMap(n=>n.icone));
+    if (d.archi.some(l=>l.icona)) nomi.add('message-square-text');
+    for (const nome of nomi) icone.set(nome,await pittogramma(nome));
+    disegna(doc,font,d,stile,icone);
     dettagli(doc,font,d.note,t);
     return doc.output('blob');
 }

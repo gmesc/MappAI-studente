@@ -301,5 +301,5 @@
         }
         return {quadro, vista, disegna, seleziona, trova, nodo:id=>perId.get(id), chiudi:()=>osserva.disconnect()};
     }
-    window.MappAIInquadraTavola = {crea, arco, freccia, spazio};
+    window.MappAIInquadraTavola = {crea, freccia, spazio};
 })();
