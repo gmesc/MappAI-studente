@@ -1,0 +1,684 @@
+/* MappAI Studente · Regia 1.0. Estensione locale per iPad.
+   I caratteri scelti in Cabina e le misure didattiche restano quelli del Reader. */
+html.studente {
+  --rs-primario: #6ee7b7;
+  --rs-azione: #f4f4f4;
+  --rs-testo: #404040;
+  --rs-secondario: #475569;
+  --rs-hover: #4f46e5;
+  --rs-focus: #ea580c;
+  --rs-raggio: 10px;
+  --rs-scheda: 16px;
+  --rs-gap: 14px;
+  --rs-margine: clamp(12px, 2vw, 28px);
+  --rs-bordo: #cbd5e1;
+  --rs-pannello: #f1f4f8;
+  --rs-pieno: #fff;
+}
+
+/* Il messaggio sulle mappe di prova lascia liberi i comandi della testata. */
+html.studente #toast-container {
+  top: auto;
+  right: var(--rs-margine);
+  bottom: calc(var(--rs-gap) + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100% - 2 * var(--rs-margine));
+  pointer-events: none;
+}
+/* STUDIA · gerarchia e spazi di INSEGNA. Il carattere resta quello della Cabina. */
+html.studente.manifesto .mm-box--piena.mm-box--console {
+  position: relative;
+  --rs-maniglia: 44px;
+}
+html.studente.manifesto .mm-box--piena.mm-box--console > .mm-head {
+  padding-inline: var(--rs-margine) calc(var(--rs-margine) + var(--rs-maniglia) + var(--rs-gap)) !important;
+  gap: var(--rs-gap);
+  border: 0;
+}
+html.studente.manifesto .mm-box--console .mn-briciole .mn-briciole__l {
+  color: var(--rs-testo);
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.studente.manifesto .mm-box--console .mn-briciole .mn-briciole__l:not(:first-child) {
+  font-size: 18px;
+  color: #666;
+}
+html.studente.manifesto .mm-box--console .mn-briciole button.mn-briciole__l {
+  min-height: 44px;
+  min-width: 44px;
+  opacity: 1;
+}
+html.studente.manifesto .mm-box--console .mn-briciole button.mn-briciole__l:not(:first-child) {
+  max-width: 35%;
+}
+html.studente.manifesto .mm-box--console .mn-briciole button.mn-briciole__l:focus-visible {
+  outline-offset: -2px;
+}
+/* Il comando della colonna resta raggiungibile anche se la lista scorre. */
+html.studente.manifesto .mm-box--piena.mm-box--console > .mm-body--console {
+  position: static;
+  background: var(--rs-pannello);
+  border: 0;
+  margin: 7px var(--rs-margine) max(var(--rs-gap), env(safe-area-inset-bottom, 0px));
+  border-radius: var(--rs-scheda);
+}
+html.studente.manifesto .mm-box--piena.mm-box--console .mm-console__man {
+  --mnc-man-size: var(--rs-maniglia);
+  left: auto;
+  right: var(--rs-margine);
+  top: calc(env(safe-area-inset-top, 0px) + (var(--mnc-testata) - var(--rs-maniglia)) / 2);
+  background: var(--rs-azione);
+  border-radius: var(--rs-raggio);
+  color: var(--rs-testo);
+}
+html.studente.manifesto .mm-box--console .mm-console__side {
+  align-self: flex-start;
+  max-height: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding-block: var(--rs-gap);
+}
+html.studente.manifesto .mm-box--console .mm-nav {
+  background: var(--rs-pieno);
+  border-radius: var(--rs-scheda);
+  margin-inline: var(--rs-gap) 0;
+  padding-block: 7px;
+  gap: 7px;
+  --rs-freccia: 13px;
+  --rs-spazio-titolo: 6px;
+}
+html.studente.manifesto .mm-box--console .mm-nav__g.mm-nav__g--tog {
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 10px;
+  gap: var(--rs-spazio-titolo);
+  border-radius: var(--rs-raggio);
+  background: transparent;
+  color: var(--rs-testo);
+  font-size: 20px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  text-transform: none;
+  letter-spacing: normal;
+}
+html.studente.manifesto .mm-box--console .mm-nav__g--tog svg {
+  width: var(--rs-freccia);
+  flex: none;
+}
+html.studente.manifesto .mm-box--console .mm-nav__g--tog[aria-expanded] .mm-nav__gn {
+  background: var(--rs-pannello);
+  color: var(--rs-secondario);
+}
+html.studente.manifesto .mm-box--console .mm-nav__gc { gap: 7px; }
+html.studente.manifesto .mm-box--console .mm-nav__v {
+  padding: 10px;
+  padding-inline-start: calc(10px + var(--rs-freccia) + var(--rs-spazio-titolo));
+  margin: 0;
+  min-height: 44px;
+  gap: 6px;
+  text-align: start;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--rs-testo);
+}
+html.studente.manifesto .mm-box--console .mm-nav .mm-nav__v.is-attiva {
+  background: var(--rs-azione);
+  color: var(--rs-testo);
+  font-weight: 700;
+  box-shadow: none;
+}
+html.studente.manifesto .mm-box--console .mm-nav__v > svg { width: 18px; height: 18px; }
+html.studente .mm-box--console .mm-nav__v .mm-nav__t {
+  font-weight: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html.studente .mm-box--console .mm-nav__v .mm-nav__s {
+  color: var(--rs-secondario);
+  opacity: 1;
+  font-weight: 400;
+}
+html.studente.manifesto .mm-box--console .mm-console__area {
+  background: var(--rs-pieno);
+  margin: var(--rs-gap);
+  padding: var(--rs-gap);
+  border-radius: var(--rs-scheda);
+  min-width: 0;
+}
+html.studente.manifesto .mm-box--console .mm-console__area:has(.mn-materiali) {
+  background: transparent;
+  /* Lo spazio per il focus e l'ingrandimento resta dentro l'area scorrevole. */
+  margin: calc(var(--rs-gap) - 6px);
+  padding: 6px;
+  border-radius: 0;
+}
+html.studente .mm-console__area:has([data-mod="ricevi"]) > .mm-foot { justify-content: center; }
+html.studente.manifesto .mm-box--console .mn-bento-area {
+  gap: var(--rs-gap);
+}
+html.studente .mm-box--console .mn-card:is([data-mod="mappa-azioni"], [data-mod="mappa-materiali"]) {
+  padding: 0;
+  min-height: 0 !important; /* Annulla i 145 px scritti in linea dal bento. */
+  overflow: visible;
+  border-radius: 0;
+}
+html.studente .mm-box--console .mn-card[data-mod="mappa-azioni"] > .mn-card__b {
+  gap: var(--rs-gap);
+}
+html.studente.manifesto .mm-box--console .mn-materiali {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rs-gap);
+  background: var(--rs-pieno);
+  padding: clamp(12px, 1.9vw, 22px);
+  border-radius: var(--rs-scheda);
+}
+html.studente .mm-box--console .mn-card .mn-btn.mn-cmd {
+  --mn-btn-bg: var(--rs-pieno);
+  --mn-btn-txt: var(--rs-testo);
+  --mn-btn-hover: var(--rs-hover);
+  --mn-btn-hover-txt: var(--rs-pieno);
+}
+html.studente .mm-box--console [data-mod="mappa-azioni"] .mn-cmd {
+  border-radius: var(--rs-raggio);
+  border: 0;
+  padding: 10px 6px;
+}
+html.studente .mm-box--console [data-mod="ricevi"] .mn-btn.mn-cmd {
+  --mn-btn-bg: var(--rs-primario);
+  --mn-btn-hover: var(--rs-primario);
+  --mn-btn-hover-txt: var(--rs-testo);
+}
+@media (hover: none), (pointer: coarse) {
+  html.studente .mm-box--console [data-mod="mappa-azioni"] .mn-btn.mn-cmd {
+    --mn-btn-hover: var(--mn-btn-bg);
+    --mn-btn-hover-txt: var(--mn-btn-txt);
+  }
+}
+html.studente .mm-box--console .mm-tabg__t.mm-sez__t--tog {
+  min-height: 44px;
+  color: var(--rs-testo);
+  font-size: 16px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+html.studente .mm-box--console .mm-head .mm-head__ico--cabina {
+  min-width: 44px;
+  min-height: 44px;
+}
+html.studente.manifesto .mm-box--console .mn-materiali .mm-tab-wrap { border: 0; border-radius: 0; }
+html.studente .mm-box--console .mm-tab th {
+  background: #f8fafc;
+  color: var(--rs-testo);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 1em;
+}
+html.studente .mm-box--console .mm-tab td { height: 46px; color: var(--rs-testo); }
+/* Tutta l'altezza della testata ordina, senza aumentare quella della riga. */
+html.studente .mm-tabg .mm-tab__ord { min-height: 44px; min-width: 44px; }
+html.studente .mm-tabg .mm-tab th { padding: 0 12px; }
+html.studente .mm-tabg .mm-tab td:first-child { white-space: normal; overflow-wrap: anywhere; }
+html.studente .mm-box--console [data-sez="mat-sintesi"] col[style="width:90px"] { width: 110px !important; }
+/* Le colonne a dimensione fissa delle prove lasciano spazio al titolo Documento.
+   La larghezza scelta manualmente dall'allievo resta libera a barra chiusa. */
+@media (max-width: 820px) {
+  html.studente .mm-box--console .mn-card[data-mod="mappa-azioni"] > .mn-card__b {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr));
+    gap: 6px;
+  }
+}
+@media (max-width: 1000px) {
+  html.studente .mm-box--console:not(.is-nav-chiusa) [data-sez="sessioni"] col[style="width:150px"] { width: 24% !important; }
+  html.studente .mm-box--console:not(.is-nav-chiusa) [data-sez="sessioni"] col[style="width:116px"] { width: 24% !important; }
+  html.studente .mm-box--console:not(.is-nav-chiusa) [data-sez="sessioni"] col[style="width:96px"] { width: 21% !important; }
+  html.studente .mm-box--console .mm-tab :is(th, td) { padding-inline: 8px; }
+}
+
+/* Finestre, scambio e Cabina. I comandi di ricezione mantengono i 52/96 px. */
+html.studente .mm-box:not(.mm-box--console) {
+  background: var(--rs-pieno);
+  color: var(--rs-testo);
+  border-radius: 16px;
+}
+html.studente .mm-box select.mm-campo {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 48px;
+  padding: 10px 36px 10px 10px;
+}
+/* Anche in hover la freccia deve prevalere sul background del campo generico. */
+html.studente .mm-box select.mm-campo:enabled:hover,
+html.studente .mm-box select.mm-campo,
+html.studente #sf-nodi select.sf-liv {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='10' viewBox='0 0 11 10'%3E%3Cpath fill='%23475569' d='M0 0h11L5.5 10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+html.studente .mm-box .mm-campo {
+  background-color: var(--rs-pieno);
+  color: var(--rs-testo);
+  border: 1px solid var(--rs-bordo);
+  border-radius: var(--rs-raggio);
+  font-weight: 400;
+}
+html.studente .mm-box .mm-btn,
+html.studente .mm-box .mm-voce,
+html.studente .mm-box .mm-rimando,
+html.studente .mm-box:has([data-sez^="sc-"]) .mm-foot .mm-btn {
+  background: var(--rs-azione);
+  border: none;
+  border-radius: var(--rs-raggio);
+  color: var(--rs-testo);
+  padding: 10px;
+  min-height: 44px;
+}
+html.studente .mm-box:has([data-sez^="sc-"]) .mm-foot button.mm-btn { min-height: 52px; }
+html.studente .mm-box .mm-foot button.mm-btn--primario,
+html.studente .mm-box:has([data-sez^="sc-"]) [data-sez="sc-ricevi"] .mm-voce:first-of-type {
+  background: var(--rs-primario);
+  border: none;
+  color: var(--rs-testo);
+}
+html.studente .mm-box .mm-voce .mm-voce__i { color: inherit; }
+html.studente .mm-box .mm-btn:disabled { opacity: .6; }
+html.studente .mm-box :is(button, .mm-campo):focus-visible {
+  outline: 2px solid var(--rs-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.studente.manifesto .mm-box--console .mm-nav button.mm-nav__v:enabled:hover {
+    font-weight: 700;
+    color: var(--rs-testo);
+  }
+  html.studente.manifesto .mm-box .mm-nav button.mm-nav__g--tog:enabled:hover,
+  html.studente.manifesto .mm-box .mm-foot .mm-btn:not(.mm-btn--primario):enabled:hover,
+  html.studente.manifesto .mm-box :is(.mm-console__man, .mm-voce, .mm-rimando):enabled:hover:not(:where([data-sez="sc-ricevi"] .mm-voce:first-of-type)) {
+    background: var(--rs-hover);
+    color: var(--rs-pieno);
+  }
+  html.studente .mm-box button:enabled:hover .mm-voce__s { color: inherit; }
+}
+
+/* La vista ad albero mantiene i colori dei rami. Scurire solo il titolo,
+   senza toccare il bollino bianco della numerazione o i nodi della mappa libera. */
+html.studente #d3-container g[data-op] > rect + title + text { fill: var(--rs-testo); }
+
+/* La radice della mappa libera usa l'inchiostro scuro anche come sfondo. */
+html.studente #d3-container .node-circle[fill="#0f172a" i] ~ .node-text {
+  fill: var(--rs-pieno);
+  stroke: #0f172a;
+}
+
+/* Quando l'indice è aperto insieme a un documento il cursore non deve
+   scivolare dietro il pannello. A spazio ridotto usa una riga propria. */
+html.studente #map-control-card:has(#level-filter-control:not(.hidden)) {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+html.studente #map-control-card:has(#level-filter-control:not(.hidden)) > .w-px { display: none; }
+html.studente #map-control-card #level-filter-control {
+  position: relative;
+  flex: 1 1 11rem;
+  min-width: 0;
+  max-width: 11rem;
+  padding-inline: 4px;
+}
+html.studente #level-filter-control > span {
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  width: 44px;
+  text-align: center;
+  color: var(--rs-secondario);
+  font-size: 10px;
+  pointer-events: none;
+}
+html.studente #level-slider-val { flex-shrink: 0; text-align: center; padding-top: 12px; }
+html.studente :is(#level-slider, #sidebar-panel-vista input[type="range"]) {
+  min-width: 0;
+  height: 44px;
+}
+
+/* Indice, ricerca, studio e impostazioni di vista condividono i bersagli
+   tattili del Reader. Le etichette conservano la distinzione fra livelli. */
+html.studente #map-view:not(.sidebar-collapsed) #sidebar :is(button, [role="button"], label:has(input[type="checkbox"]), #super-finder-input) {
+  min-height: 44px;
+  min-width: 44px;
+}
+html.studente #sidebar :is(.text-slate-400, .text-slate-500),
+html.studente #super-finder-input::placeholder,
+html.studente #super-finder-results .text-slate-300,
+html.studente .mm-box .mm-opz__d {
+  color: var(--rs-secondario);
+}
+html.studente #project-title-container { align-items: center; }
+html.studente #project-title-container .opacity-30,
+html.studente #super-finder-results .opacity-50 { opacity: 1; }
+html.studente #node-details .animate-pulse { animation: none; }
+html.studente #sidebar .tree-dot-toggle {
+  padding: 10px;
+  margin-left: -10px;
+  background-clip: content-box !important;
+  box-shadow: none;
+  transform: none;
+}
+html.studente #sidebar [data-albero-nodo] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html.studente #sidebar [data-albero-nodo] span { color: var(--rs-hover); }
+html.studente #super-finder-input { font-size: 16px; padding-right: 44px; text-overflow: ellipsis; }
+html.studente #super-finder-input:placeholder-shown { padding-right: 10px; }
+html.studente #super-finder-clear { inset: 0 0 auto auto; border-radius: var(--rs-raggio); }
+html.studente #sidebar-panel-finder svg:has(+ input) { top: 14px; color: var(--rs-hover); }
+html.studente #sidebar-panel-vista :is(button, label, .text-slate-400) { font-size: 13px; }
+html.studente #sidebar-panel-vista button:is([data-v], [data-sv-fmode]),
+html.studente #sidebar-panel-study button {
+  padding: 10px;
+  border-radius: var(--rs-raggio);
+  background: var(--rs-azione);
+  color: var(--rs-testo);
+  border-color: transparent;
+}
+html.studente #sidebar-panel-vista button:is([data-v], [data-sv-fmode]).bg-indigo-600 {
+  background: var(--rs-hover);
+  color: var(--rs-pieno);
+}
+html.studente #sidebar-panel-study button.bg-emerald-50,
+html.studente #pomodoro-sessions-badge {
+  background: var(--rs-primario);
+  color: var(--rs-testo);
+}
+html.studente #sidebar-panel-study div:has(> div > #pomodoro-preset-15) {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+html.studente #sidebar-panel-study button > svg { margin: auto; }
+html.studente #sidebar-panel-study h3 { font-size: 16px; letter-spacing: normal; hyphens: none; }
+html.studente #sidebar-panel-study :is(#stats-done, #stats-review, #stats-todo) { color: var(--rs-testo); }
+html.studente #sidebar :is(button, input, [role="button"]):focus-visible,
+html.studente #level-slider:focus-visible {
+  outline: 2px solid var(--rs-focus);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  html.studente.manifesto .mm-box--console .mn-briciole button.mn-briciole__l:hover,
+  html.studente #sidebar [data-albero-nodo]:enabled:hover { color: var(--rs-hover); }
+  html.studente #sidebar :is([id^="sidebar-tab-"], #super-finder-clear, #sidebar-panel-study button, #sidebar-panel-vista button:is([data-v], [data-sv-fmode])):enabled:hover {
+    background: var(--rs-hover);
+    color: var(--rs-pieno);
+  }
+}
+
+/* Mappa e lettore. style.css imposta i pulsanti flottanti con !important.
+   Non si cambiano le coordinate della mappa, i nodi e le maniglie dello split. */
+html.studente :is(#sidebar-toggle-btn, #floating-actions-toggle) {
+  color: var(--rs-hover) !important;
+  outline: none !important;
+  box-shadow: 0 3px 10px rgb(15 23 42 / 12%) !important;
+}
+html.studente #floating-actions-menu { border-radius: 16px !important; }
+html.studente #floating-actions-menu button {
+  min-height: 44px;
+  padding: 10px !important;
+  background-color: var(--rs-azione) !important;
+  color: var(--rs-testo) !important;
+  font-size: max(16px, 1rem) !important;
+  font-weight: 400 !important;
+  border-radius: var(--rs-raggio) !important;
+}
+html.studente #map-control-card button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--rs-raggio);
+}
+html.studente #map-control-card button:not(.bg-indigo-100),
+html.studente #studente-dock .sd-chiudi,
+html.studente #studente-foto .sf-btn {
+  background: var(--rs-azione);
+  color: var(--rs-testo);
+  border-radius: var(--rs-raggio);
+}
+html.studente #map-control-card .bg-indigo-100 { color: var(--rs-hover); }
+html.studente #studente-foto .sf-btn:not([data-sf="torna"]),
+html.studente #studente-dock .sd-stampa-pdf { font-size: 16px; padding: 10px; }
+/* La stampante della Sintesi resta viola come Stampa / PDF (26 ottobre). */
+html.studente #studente-dock .sd-testa .mai-tts-chip { height: 46px; }
+html.studente #studente-dock .sd-testa .mai-tts-wrap {
+  flex: 1 1 330px;
+  min-width: min(100%, 330px);
+  flex-wrap: wrap;
+  gap: 6px;
+}
+html.studente #studente-dock .sd-testa .mai-tts-progress { flex-basis: 80px; }
+/* La testata è bianca anche in modalità scura. La fila sganciata ha un fondo proprio. */
+html.studente #studente-dock .sd-testa .mai-fila:not(.mai-fila--libera) .mai-tts-time {
+  color: var(--rs-secondario);
+}
+html.studente #studente-dock .sd-testa .mai-fila { gap: 6px; }
+html.studente #studente-dock .sd-testa .mai-tts-seg { padding-inline: 8px; }
+html.studente #studente-dock .sd-chiudi { flex: 0 0 44px; min-width: 44px; }
+html.studente #studente-dock .sd-testa :is(.mai-fila-bt:not(.mai-fila-grip), .mai-tts-seg) {
+  min-height: 44px;
+  min-width: 44px;
+}
+html.studente :is(#sidebar-toggle-btn, #floating-actions-toggle, #map-control-card button, #floating-actions-menu button,
+  #studente-dock .sd-testa button, #studente-foto .sf-btn):focus-visible {
+  outline: 2px solid var(--rs-focus) !important;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  html.studente :is(#sidebar-toggle-btn, #floating-actions-toggle, #map-control-card button, #floating-actions-menu button,
+    #studente-dock .sd-testa button:not(.mai-fila-grip), #studente-foto .sf-btn):enabled:hover {
+    background-color: var(--rs-hover) !important;
+    color: var(--rs-pieno) !important;
+  }
+}
+
+/* Studio nello split. Conservare i corpi didattici e le misure 0126/0128
+   anche quando la view condivisa aggiunge i propri stili dopo l'avvio. */
+html.studente #studente-dock .sc-wrap,
+html.studente #studente-dock #study-player-modal.sd-player,
+html.studente #sf-nodi .sf-ante {
+  background: var(--rs-pannello);
+  color: var(--rs-testo);
+}
+html.studente #studente-dock :is(.sc-top, .sc-foot, .sc-q:not(.on), .sc-fine__recap),
+html.studente #sf-nodi .sf-barra {
+  background: var(--rs-pieno);
+  border-color: var(--rs-bordo);
+}
+html.studente #studente-dock :is(.sc-wrap, .qmc, .sc-giudizio__box, .sc-fine, #flashcard-front-text, #flashcard-back-text) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html.studente #studente-dock .sc-q--voce { grid-template-columns: minmax(0, 1fr) auto; }
+html.studente #studente-dock :is(.sc-ramo-testa, .sc-fine__top) { flex-wrap: wrap; }
+html.studente #studente-dock :is(.sc-ramo--titolo, .sc-fine__recap) { max-width: 100%; }
+html.studente #studente-dock .sc-giudizio__box {
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--rs-pieno);
+}
+html.studente #studente-dock :is(.sc-cmd, .sc-go, .sc-prendi, .sc-nav__b, .sc-tts, :where(.qmc) .tts, .sd-esito__b),
+html.studente #sf-nodi :is(.sf-seg button, .sf-pdf, .sf-x, .sf-pag button) {
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--rs-testo);
+  background: var(--rs-azione);
+  border: 0;
+  border-radius: var(--rs-raggio);
+}
+html.studente #studente-dock :is(.sc-cmd, .sc-go, .sc-prendi, .sd-esito__b),
+html.studente #sf-nodi :is(.sf-seg button, .sf-pdf) {
+  padding: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+html.studente #studente-dock .sc-go { min-height: 52px; }
+html.studente #studente-dock :is(.sc-prendi, .sc-nav__b) { min-height: 48px; }
+html.studente #studente-dock .qmc .tts { min-height: 56px; }
+html.studente #studente-dock .sc-go:not(.sc-go--quieto),
+html.studente #sf-nodi button.sf-pdf { background: var(--rs-primario); font-weight: 700; }
+html.studente #studente-dock :is(.sc-prendi.on, .sc-tts.on, .qmc .tts.on),
+html.studente #sf-nodi .sf-seg button[aria-checked="true"] {
+  background: var(--rs-hover);
+  color: var(--rs-pieno);
+}
+
+/* La domanda, la risposta, il verdetto e il giudizio usano le misure della view. */
+html.studente #studente-dock :is(.sc-take, .sc-opt, .sc-chip, .qmc .opt) {
+  padding: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html.studente #studente-dock :is(.sc-opt, .qmc .opt) {
+  background: var(--rs-pieno);
+  color: var(--rs-testo);
+  border-color: var(--rs-bordo);
+  border-radius: var(--rs-raggio);
+  min-height: 48px;
+}
+html.studente #studente-dock :is(.sc-q.on, .sc-opt[aria-checked="true"], .qmc .opt.sel, .qmc .opt[aria-checked="true"]),
+html.studente .mm-sez:is([data-sez="dove"], [data-sez="quali"], [data-sez="fc-forma"], [data-sez="fc-lato"]) .mm-opz:has(input:checked) {
+  border-color: var(--rs-hover);
+  background: color-mix(in srgb, var(--rs-hover) 9%, var(--rs-pieno));
+}
+html.studente #studente-dock .sc-chips .sc-chip { font-size: 16px; }
+html.studente #studente-dock :is(.sc-hint, .sc-eco) { font-size: 16px; }
+html.studente #studente-dock .sc-fine { color: var(--rs-testo); }
+html.studente #studente-dock .sc-fine__salva { background: var(--rs-hover); color: var(--rs-pieno); }
+html.studente #studente-dock :is(.sc-ta, .sc-nota, .sc-oss),
+html.studente #sf-nodi .sf-liv,
+html.studente .mm-sez:is([data-sez="dove"], [data-sez="quali"]) select.mm-campo {
+  min-height: 44px;
+  border: 1px solid var(--rs-bordo);
+  border-radius: var(--rs-raggio);
+  background-color: var(--rs-pieno);
+  color: var(--rs-testo);
+  font-size: 16px;
+  font-weight: 400;
+}
+html.studente #studente-dock :is(.sc-ta, .sc-nota, .sc-oss) { padding: 10px; }
+html.studente #studente-dock .sc-ta { min-height: 110px; }
+html.studente #studente-dock .sc-ta--live { min-height: 130px; font-size: 19px; }
+
+/* Flashcard. Le tre pillole mantengono i colori di autovalutazione e la
+   risposta mantiene lo stesso zoom della domanda. */
+html.studente #studente-dock .sd-player > div { background: var(--rs-pannello); }
+html.studente #studente-dock :is(#flashcard-front, #flashcard-back-container > div:first-child) {
+  border: 1px solid var(--rs-bordo);
+  border-radius: 16px;
+  background: var(--rs-pieno);
+  box-shadow: none;
+}
+html.studente #studente-dock :is(#flashcard-front-text, #flashcard-back-text) { color: var(--rs-testo); }
+html.studente #studente-dock #flashcard-front > p:last-child {
+  font-size: 16px;
+  color: var(--rs-hover);
+  letter-spacing: normal;
+  text-transform: none;
+}
+html.studente #studente-dock #flashcard-back-container > div:last-child {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+html.studente #studente-dock #flashcard-back-container button[onclick*="nextStudyItem"] {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+
+/* Impostazione delle domande e PDF delle flashcard. Il corpo largo e le
+   due colonne in orizzontale restano quelli della variante iPad. */
+@media (orientation: landscape) {
+  html.studente .mm-box--l:has(.mm-sez[data-sez="dove"]) { width: min(var(--mm-xl), 94vw); }
+}
+html.studente .mm-sez:is([data-sez="dove"], [data-sez="quali"], [data-sez="fc-forma"], [data-sez="fc-lato"]) .mm-opz {
+  padding: 10px;
+  border-radius: var(--rs-raggio);
+  border-color: var(--rs-bordo);
+  background: var(--rs-pieno);
+  overflow-wrap: anywhere;
+}
+html.studente .mm-sez:is([data-sez="dove"], [data-sez="quali"]) select.mm-campo {
+  min-height: 52px;
+  font-size: 19px !important;
+  text-overflow: ellipsis;
+}
+/* Classe, ramo, angolo e livello. Lo spazio del vecchio bordo resta interno.
+   Il focus da tastiera usa l'outline, gli errori conservano la segnalazione. */
+html.studente :is(.mm-box select.mm-campo, #sf-nodi select.sf-liv):not(.is-errore, [aria-invalid="true"]) {
+  border: 0;
+  box-shadow: none;
+  background-color: var(--rs-azione);
+  font-weight: 400;
+}
+html.studente .mm-box select.mm-campo:not(.is-errore, [aria-invalid="true"]) {
+  padding-block: 11px;
+}
+/* Riservare la misura del livello in Space Mono anche ai caratteri proporzionali. */
+html.studente #sf-nodi select.sf-liv { min-inline-size: 166px; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Stesso gesto del docente. Il tocco e i comandi disabilitati restano fermi. */
+  html.studente :is(
+    .mm-box .mm-foot .mm-btn:not(.mm-btn--icona),
+    .mm-box [data-sez="sc-ricevi"] .mm-voce:first-of-type,
+    .mm-box--console .mn-cmd,
+    #sidebar-panel-study button.bg-emerald-50,
+    #studente-dock .sc-go:not(.sc-go--quieto),
+    #sf-nodi button.sf-pdf
+  ):enabled:not([aria-disabled="true"]) {
+    transition: scale .2s ease-in-out;
+    &:hover { scale: 1.02; }
+  }
+  html.studente :is(.mm-box select.mm-campo, #sf-nodi select.sf-liv):enabled:not([aria-disabled="true"], .is-errore, [aria-invalid="true"]) {
+    transition: scale .2s ease-in-out;
+  }
+  html.studente :is(.mm-box select.mm-campo, #sf-nodi select.sf-liv):enabled:not([aria-disabled="true"], .is-errore, [aria-invalid="true"]):hover { scale: 1.02; }
+}
+html.studente .mm-box:has(.mm-sez:is([data-sez="dove"], [data-sez="fc-forma"])) .mm-btn:not(.mm-btn--icona) {
+  min-height: 52px !important;
+  padding: 10px !important;
+  font-size: 19px !important;
+  border-radius: var(--rs-raggio) !important;
+  color: var(--rs-testo);
+  background: var(--rs-azione);
+}
+html.studente .mm-box:has(.mm-sez:is([data-sez="dove"], [data-sez="fc-forma"])) .mm-btn.mm-btn--primario {
+  background: var(--rs-primario);
+}
+html.studente #studente-dock :is(.sc-wrap, .qmc, .sc-fine, #study-player-modal.sd-player) :is(button, textarea, input):focus-visible,
+html.studente #sf-nodi :is(button, select):focus-visible,
+html.studente .mm-box:has(.mm-sez:is([data-sez="dove"], [data-sez="fc-forma"])) :is(.mm-btn, select):focus-visible,
+html.studente .mm-box:has(.mm-sez:is([data-sez="dove"], [data-sez="fc-forma"])) .mm-opz:has(input:focus-visible),
+html.studente #studente-dock :is(.sc-ta, .sc-nota, .sc-oss):focus {
+  outline: 2px solid var(--rs-focus);
+  outline-offset: 1px;
+}
+html.studente #studente-dock .sc-take:focus-visible { outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) {
+  html.studente #studente-dock #flashcard-front:hover {
+    border-color: var(--rs-hover);
+    background: color-mix(in srgb, var(--rs-hover) 9%, var(--rs-pieno));
+  }
+  html.studente #studente-dock :is(.sc-cmd, .sc-prendi, .sc-nav__b, .sc-tts, .qmc .tts, .sd-esito__b, .sc-opt, .qmc .opt, .sc-go--quieto, .sc-take):enabled:hover,
+  html.studente #sf-nodi :is(.sf-seg button, .sf-x, .sf-pag button):enabled:hover,
+  html.studente .mm-box:has(.mm-sez:is([data-sez="dove"], [data-sez="fc-forma"])) .mm-btn:not(.mm-btn--primario):enabled:hover {
+    background: var(--rs-hover);
+    color: var(--rs-pieno);
+  }
+  html.studente #studente-dock .sc-go:not(.sc-go--quieto):enabled:hover,
+  html.studente #sf-nodi .sf-pdf:enabled:hover,
+  html.studente .mm-box:has(.mm-sez:is([data-sez="dove"], [data-sez="fc-forma"])) .mm-btn.mm-btn--primario:enabled:hover {
+    background: color-mix(in srgb, var(--rs-primario) 80%, var(--rs-pieno));
+    color: var(--rs-testo);
+  }
+}

@@ -3,12 +3,22 @@
 > L'unico documento di stato di questo repo. Il *come si costruisce* è in `RIUSO.md` (le
 > copie) e nel piano `docs/PIANO-reader.md` (v2, con i bivi sciolti). Il repo madre è
 > `~/Claude/MappAI re`: la sua guida (`GUIDA-ARCHITETTO.md`) vale anche qui.
-> Ultimo allineamento: **7 settembre 2026** — **guscio, autotest, launcher-console e split in piedi nel browser; mai sull'iPad**.
+> Ultimo aggiornamento grafico del 21 dicembre 2026. [Pelli per iPad e verifiche](tasks/restyle-studente-ipad.md). Il pulsante di apertura dei menu mantiene il peso 400 e si ingrandisce del 2% con il puntatore. Tocco e movimento ridotto mantengono la dimensione iniziale.
 > Progetto: Giacomo Meschini — giacomo@insegnai.ch
 
 ## 0. Dove si riprende
 
+**21 dicembre 2026 · STUDIA e INSEGNA**. Studente usa la stessa gerarchia visiva di Docente per il percorso, la barra laterale, i materiali e le azioni. Il carattere iniziale è Atkinson Hyperlegible Next. Le preferenze salvate in Cabina restano valide. Superati i 10 test grafici e 172 test su 173 con Chrome attivo. L’unico errore riguarda 38 copie ancora diverse da Docente, tutte già divergenti prima del consolidamento. Dettagli e limiti nel [resoconto delle prove](tasks/restyle-studente-ipad.md#12-studia-e-insegna).
+
 17 dicembre 2026. [Copia del modulo delle finestre](tasks/avvio-silenzioso-chiave-ai.md) dopo la correzione dell’avvio del docente. Verificata la corrispondenza byte per byte di `mappai-ui-modals.js`. Le 45 divergenze precedenti sono rimaste invariate. Il catalogo dei modelli rimane disattivato. Con un profilo vuoto Studente continua a presentare le due mappe dimostrative.
+
+**15 dicembre 2026 · [Tendine e filtri Classe](tasks/restyle-studente-ipad.md#9-tendine-e-filtri-classe)**. Regola applicata al Reader. Nessun bordo, peso 400 al tocco e 600 al passaggio del puntatore. Verificati anche la freccia e l’indicatore di focus.
+
+**15 dicembre 2026 · [Riesame grafico iPad](tasks/restyle-studente-ipad.md#8-riesame-autonomo-del-15-dicembre)**. Montate le correzioni di navigazione, mappa, barra affiancata, lettura e flashcard. Controllate 157 schermate con dati dimostrativi. Per le annotazioni usare la galleria locale `Regia-riesame.html`. La prova riguarda le risorse web e lascia intatta la build iOS. Confermati i limiti sui testi per il mouse e le 45 copie divergenti.
+
+**15 dicembre 2026 · Regia grafica di MappAI Studente**. La console STUDIA, lo scambio con il docente, le impostazioni, i documenti, la mappa e le attività usano la [pelle locale](../public/css/regia-studente.css). La revisione ha mantenuto le misure di lettura e le varianti didattiche. Il solo renderer del quiz è stato riallineato byte per byte al progetto madre. Nessuna sincronizzazione generale delle copie o modifica del progetto iOS.
+
+Avvio di Studia confermato su simulatore iPad A16 con la build locale di sviluppo e le nuove risorse web. Le prove delle altre schermate sono nel [packet](tasks/restyle-studente-ipad.md#7-risultati). Restano da provare su dispositivo la ricezione reale, la voce, la stampa e i gesti nativi. I 45 file già divergenti rispetto al repo madre richiedono una valutazione separata prima del prossimo aggiornamento generale.
 
 **⟵ 16/10, VIA GOOGLE FONTS** (ramo `lavoro/senza-google-fonts`). Giacomo: «sì, togli Google Fonts su un ramo», dopo che
 App Review (Guideline 2.1) ha chiesto l'elenco dei servizi esterni. `public/index.html` caricava da `fonts.googleapis.com` il
