@@ -41,9 +41,11 @@ Interfacce pubbliche del lettore e della Biblioteca. Ricarica immediata sui coll
 
 ## 7. Criterio Done
 
-- [ ] Riapertura da Biblioteca con tutti i collegamenti, modifiche e annullamenti senza Salva nelle tre viste.
-- [ ] Errori, ripresa, integrità del documento e regressioni verificati.
+- [x] Riapertura da Biblioteca con tutti i collegamenti, modifiche e annullamenti senza Salva nelle tre viste — `ae3254a`, `f724bbc`. Il 22 dicembre 2026 la prova in WKWebView su iPadOS 26.5 simulato ha recuperato cinque legami con l’ultima modifica in attesa. Dopo la ricarica in Codex verificati i cinque archi originali.
+- [x] Errori, ripresa, integrità del documento e regressioni verificati — 291 prove su 291 con `MAPPAI_TEST_IPAD=1 node --test --test-concurrency=2 tests/*.test.js`, incluse quota, conflitto, ricarica durante la scrittura, cambio pagina e Verifica. Confrontata anche una lettura sintetica salvata dall’archivio di `6eef0ae` e riaperta due volte con quello attuale. `npm run verifica` conferma 179 copie identiche. Controllati `git diff --check` e perimetro da `6eef0ae`.
 - [ ] Prova su iPad fisico — aspetta Giacomo.
+
+> Contabilità chiusa da «contabile» il 22/12/2026: 2 con prova · 1 aspettano Giacomo · 0 non verificabili.
 
 ## 8. Condizioni di stop
 

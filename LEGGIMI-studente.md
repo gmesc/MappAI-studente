@@ -21,18 +21,18 @@ In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo
 
 ## Ritrovare una lettura
 
-1. Dal primo nome in alto puoi tornare a **Studia**, iniziare un'altra lettura con **Leggi** o aprire l'elenco di **Biblioteca**. Quando lasci la pagina, l'app salva su questo iPad le modifiche e anche un foglio appena fotografato. Per scegliere subito il titolo e la materia, tocca **Salva** prima di uscire. Per una lettura temporanea, attiva **Modalità verifica** prima dello scatto.
+1. Dal primo nome in alto puoi tornare a **Studia**, iniziare un'altra lettura con **Leggi** o aprire l'elenco di **Biblioteca**. Appena termina il riconoscimento, l’app salva la lettura in **Biblioteca** su questo iPad. Usa la prima riga come titolo. Le nuove pagine e quelle rifatte aggiornano lo stesso documento. Per una lettura temporanea, attiva **Modalità verifica** prima dello scatto.
 2. In **Biblioteca** scegli la **Materia** nella colonna a sinistra. Le foto salvate in automatico si trovano in **Senza materia**. Per vedere tutte le letture, scegli **Tutte**. Cerca il titolo e toccalo. **Riprendi** legge dal punto in cui ti sei fermato. Foto e testo restano nell'app e chi usa lo stesso profilo iPad può aprirli.
-3. Con la matita puoi cambiare il titolo e la materia. Per spostare una lettura nel cestino scrivi il titolo esatto. In **Cestino** puoi recuperarla con **Ripristina**.
+3. Con la matita puoi cambiare il titolo e la materia. Tocca **Fatto** per confermare. Per spostare una lettura nel cestino scrivi il titolo esatto. In **Cestino** puoi recuperarla con **Ripristina**.
 
 ## Raccogliere le parole chiave
 
 1. Tocca **Leggi** con gli occhiali. Il pulsante ora mostra **Evidenzia**. Nella colonna a sinistra trovi gli evidenziatori. Con **Nuova area** dai un nome e un colore a un tema. Per esempio, verde per Economia e giallo per Politica. Se ancora non sai dove mettere una parola, scegli **Da sistemare**.
 2. Tocca una parola sulla foto o nel testo. Per scegliere una frase, tocca anche l'ultima parola. Puoi correggere il titolo senza cambiare il testo del foglio. Conferma con **Aggiungi parola** sotto la pagina.
 3. Apri **Parole** e scegli un filtro sotto **Area tematica**. Se selezioni un'area, puoi modificarne nome e colore. Per cambiare area a una parola tocca il simbolo accanto al titolo. Tocca il numero della pagina per tornare alla fonte. Se la parola compare più volte, aggiungi un rimando oppure crea una voce distinta.
-4. Tocca **Salva** per conservare le modifiche. Se una pagina ha già dei rimandi, puoi aggiungere una nuova foto e tenere l'originale.
+4. L’app salva in automatico le parole, le evidenziazioni e le modifiche alle aree che confermi. Se una pagina ha già dei rimandi, puoi aggiungere una nuova foto e tenere l'originale.
 
-Se hai evidenziato per sbaglio, in **Parole** tocca la matita accanto alla voce e scegli **Togli parola**. Controlla quali legami andranno via con la parola, poi scrivi il nome esatto. Il foglio resta intatto. Puoi usare subito **Ripristina** oppure **Annulla ultima modifica** nella mappa. Usa **Salva** per conservare la correzione.
+Se hai evidenziato per sbaglio, in **Parole** tocca la matita accanto alla voce e scegli **Togli parola**. Controlla quali legami andranno via con la parola, poi scrivi il nome esatto. Il foglio resta intatto. Puoi usare subito **Ripristina** oppure **Annulla ultima modifica** nella mappa. Anche le correzioni vengono salvate automaticamente.
 
 ## Dalle parole alla tua mappa
 
@@ -43,7 +43,9 @@ Se hai evidenziato per sbaglio, in **Parole** tocca la matita accanto alla voce 
 5. Tocca un nodo per mostrare i suoi comandi a sinistra, sotto il riquadro grigio. **Descrivi** serve per dare una definizione. Per tornare al brano tocca il numero di pagina accanto alla parola nella colonna di sinistra. Tocca di nuovo il nodo o lo sfondo per deselezionarlo. In modalità **Evidenzia** puoi anche scegliere una parola con le frecce sulla tastiera e premere Invio.
 6. Al centro della barra sotto la mappa, tocca i quattro angoli (**Centra**) per ritrovare il nodo scelto o il concetto centrale. Se la mappa è più larga dello schermo, scorri sullo sfondo libero o chiudi la colonna di sinistra. Tocca la freccia (**Riordina**) per disporre i rami nella direzione indicata, verso destra o verso il basso. Per recuperare le posizioni precedenti, tocca la freccia **Annulla ultima modifica** in alto.
 7. Tocca l’icona dell’etichetta per nascondere o mostrare le parole dei legami. Una freccia più spessa indica che il legame ha una spiegazione. Trascina il cursore per vedere meno livelli. I concetti senza livello restano visibili. Se scegli nella colonna una parola nascosta, si riaprono i livelli. A destra del cursore trovi **Aree**, **Parole** e **Rivedi**.
-8. Tocca **Salva** per conservare il lavoro insieme alla lettura. Quando la copia in Biblioteca è aggiornata, **Salva** scompare. Ricompare se modifichi il documento. Passando tra le tre viste mantieni le modifiche aperte. Se esci dal primo nome in alto, l’app le salva su questo iPad. Tocca **Mappa** in alto per tornare a **Leggi**. Funziona anche prima di confermare il concetto centrale. In quel caso ritrovi il nome in bozza al giro successivo. Confermalo con **Avanti** prima di salvare.
+8. Quando confermi il centro, aggiungi un legame, scrivi una descrizione, sposti un nodo o annulli una modifica, l’app aggiorna la mappa in Biblioteca. Tocca **Mappa** per tornare a **Leggi**. Se stai ancora scegliendo il nome del centro, confermalo con **Avanti** prima di ricaricare. I campi ancora in bozza non vengono salvati.
+
+**Se il salvataggio si interrompe** tieni aperta la lettura, controlla lo spazio disponibile e tocca **Riprova**. Dopo una ricarica riapri la lettura in Biblioteca nella stessa scheda per recuperare le modifiche confermate ancora in attesa. Se un’altra scheda ha modificato il documento, scegli **Resta qui** per tenere aperto il lavoro locale. **Scarta modifiche locali** torna in Biblioteca e conserva la versione già presente lì.
 
 Per scegliere come riconoscere le aree sui nodi, apri la **Cabina** di Leggi o di Biblioteca e cerca **Nodi della mappa**. All'inizio è attivo **Solo colore**. Puoi scegliere **Solo simboli** o **Colore e simboli**. L'iPad ricorda la scelta per tutte le letture. Gli evidenziatori e la colonna delle parole restano uguali.
 

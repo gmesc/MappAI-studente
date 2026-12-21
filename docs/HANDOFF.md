@@ -8,6 +8,14 @@
 
 ## 0. Dove si riprende
 
+**22 dicembre 2026 · [Salvataggio automatico delle letture](tasks/lettura-mappa-autosalvataggio.md)**. Giacomo ha approvato l’ADR 0047, le prove e l’estensione a tutte le viste della lettura. Da `ae3254a` la scansione, le pagine aggiunte o rifatte e ogni modifica confermata in Leggi, Evidenzia e Mappa si salvano sul dispositivo. Salva è rimosso dalle tre viste. Titolo e materia si modificano dalla matita della Biblioteca con Fatto. Verifica resta temporanea.
+
+Il progetto si scrive separatamente dalle foto nello stesso archivio IndexedDB. La lettura dei vecchi documenti resta compatibile. Finché la scrittura è in sospeso, la scheda tiene il solo progetto in sessionStorage. Dopo una ricarica lo recupera riaprendo quel documento se la versione corrisponde. Un’altra scheda più recente è protetta. In caso di errore controllare il messaggio e usare Riprova. Il recupero in attesa richiede la stessa scheda e spazio di sessione disponibile. `f724bbc` conserva anche il punto di lettura cambiato durante una scrittura.
+
+Sul simulatore iPadOS 26.5, WKWebView con scansione sintetica e IndexedDB reale ha riaperto i cinque collegamenti dopo una ricarica con conferma della penultima scrittura sospesa. Nell’anteprima Codex la mappa salvata con la versione precedente ha mantenuto tutti i cinque legami. Resta la prova di Giacomo sull’iPad fisico, non aggiornato in questo ciclo.
+
+Prove finali del 22 dicembre con Chrome locale e due processi in parallelo, 291 superate su 291. `npm run verifica` conferma 179 copie condivise identiche.
+
 **22 dicembre 2026 · [Condividi per attività e mappa in PDF](tasks/lettura-esportazioni.md)**. Da `7344630` Condividi è accanto a Salva e resta disattivato nell’elenco e nel cestino. Leggi ed Evidenzia propongono il PDF sottolineato dopo conferma delle foto incluse. Mappa offre il PDF con tutti i livelli e le parole di legame compilate, anche quando nascoste sullo schermo. La voce Vault è sospesa, il formato resta compatibile. `634c4f1` riproduce il disegno della mappa e `b187f6c` raccoglie le descrizioni dei nodi e le spiegazioni dei legami in pagine successive solo se presenti.
 
 Superate 285 prove su 285 con il banco Chrome e due processi in parallelo, 179 copie identiche. Provati i tre percorsi in WKWebView sul simulatore iPadOS 26.5 in entrambi gli orientamenti con dati e condivisione simulati. Nessun invio. Resta da provare sul dispositivo fisico, fermo alla 1.1 (9).
