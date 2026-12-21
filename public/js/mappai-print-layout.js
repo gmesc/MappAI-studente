@@ -279,7 +279,7 @@
         quiz: { corpo: 13, interlinea: 1.55 },
         openq: { corpo: 13, interlinea: 1.55 },
         synthesis: { corpo: 13, interlinea: 1.7 },
-        causal: { corpo: 9, interlinea: 1.7 }
+        causal: { corpo: 12, interlinea: 1.7 }
     };
     var TIPO_CORPO = [8, 20], TIPO_INTERL = [1.2, 2], _tipoMem = {};
     function _tipoRaw(kind) {
@@ -320,7 +320,7 @@
     function r2(n) { return Math.round(n * 100) / 100; }
 
     // Misure derivate di un formato. Sempre definita: chiave sconosciuta → 2x2.
-    function geom(fmtKey, tokens) {
+    function geom(fmtKey, tokens, metriche) {
         var tk = tokens || get();
         var F = tk.flash;
         var key = (F.formats && F.formats[fmtKey]) ? fmtKey : FLASH_DEFAULT_FMT;
@@ -352,8 +352,8 @@
             wordSpace: F.type.wordSpace || 0,
             headLineH: F.type.headLineH, step: F.type.step,
             // parametri dell'impaginazione deterministica (vedi fitFlash)
-            floor: F.type.floor, advance: _adv(F),
-            headAdvance: _advHead(F),
+            floor: F.type.floor, advance: _adv(F, metriche),
+            headAdvance: _advHead(F, metriche),
             answerRatio: aRatio,
             splitMode: F.type.split, splitMin: F.type.splitMin, splitMax: F.type.splitMax,
             card: clone(F.card), cut: clone(F.cut), fold: clone(F.fold),
@@ -494,10 +494,10 @@
     /* Le metriche del CARATTERE in vigore (vedi setFontMetrics più sotto).
        null = nessun annuncio → valgono quelle del modello, cioè Space Mono. */
     var _fm = null;
-    function _adv(F) { return (_fm && _fm.advance) || F.type.advance; }
-    function _advHead(F) {
-        if (_fm && _fm.headAdvance) return _fm.headAdvance;
-        return r2(_adv(F) + (F.type.headLetterSpacing || 0));
+    function _adv(F, metriche = _fm) { return (metriche && metriche.advance) || F.type.advance; }
+    function _advHead(F, metriche = _fm) {
+        if (metriche && metriche.headAdvance) return metriche.headAdvance;
+        return r2(_adv(F, metriche) + (F.type.headLetterSpacing || 0));
     }
 
     // Altezza in mm di un testo mandato a capo su `width` mm.
@@ -630,7 +630,7 @@
         var aLines = lineCount(item.answer, charsPerLine(backW, pt.a, g.advance), sp);
         var eLines = pt.e && item.explanation
             ? lineCount(item.explanation, charsPerLine(backW, pt.e, g.advance), sp) : 0;
-        var front = g.card.padTop
+        var front = g.card.padTop + (retro?.allineaTestata ? retro.safe : 0)
             + blockH(headLines, pt.head, g.headLineH) + g.card.headGap
             + blockH(qLines, pt.q, g.lineH) + g.card.padBottom;
         // L'etichetta «RISPOSTA» occupa una riga: se è vuota (default), quella
@@ -767,8 +767,11 @@
             };
         });
         var innerW = g.cardW - 2 * g.card.padX;
-        // La testata è spaziata → carattere più largo (headAdvance).
-        var headCpl = charsPerLine(innerW, g.head, g.headAdvance || g.advance);
+        var duplex = !!opts.duplex;
+        // Il retro rifinito ha il margine di registro. Il PDF può usarlo anche per la testatina anteriore.
+        var retro = (duplex && opts.retro) ? { safe: opts.retro.safe || 0, allineaTestata: !!opts.retro.allineaTestata } : null;
+        var rientroTestata = retro?.allineaTestata ? retro.safe : 0;
+        var headCpl = charsPerLine(innerW - 2 * rientroTestata, g.head, g.headAdvance || g.advance);
         // Si contano le righe delle stringhe DAVVERO stampate: le compone il
         // chiamante (che sa se mette un prefisso, e su quale ripiego cade se la
         // mappa non ha un titolo). Contare qualcos'altro significa promettere
@@ -785,11 +788,6 @@
         if (splitFixed != null) splits.push(splitFixed);
         else for (var s = g.splitMin; s <= g.splitMax + 0.01; s += 2) splits.push(Math.round(s * 10) / 10);
 
-        // Fronte/retro: le due facce stanno su carte INTERE (pagine diverse),
-        // non su due metà della stessa carta.
-        var duplex = !!opts.duplex;
-        // il retro rifinito (0128): testata e margine sul retro, corpo libero di crescere
-        var retro = (duplex && opts.retro) ? { safe: opts.retro.safe || 0 } : null;
         var qTop = retro ? g.qMaxDuplex : g.qMax;
 
         function fitsAll(qPt, split, subset) {
@@ -927,7 +925,7 @@
         list.forEach(function (it, i) {
             var n = cardNeeds(it, g, headLines, floorPt, retro);
             if (n.front > fH) {
-                var availQ = fH - g.card.padTop - blockH(headLines, floorPt.head, g.headLineH)
+                var availQ = fH - g.card.padTop - rientroTestata - blockH(headLines, floorPt.head, g.headLineH)
                     - g.card.headGap - g.card.padBottom;
                 out.clip.push({
                     i: i, where: 'question',

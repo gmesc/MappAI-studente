@@ -143,6 +143,8 @@ test('STUDIA mantiene la gerarchia di INSEGNA e la navigazione con nomi lunghi',
   const apri = await demoLocale(t);
   const page = await apri(768, 1024);
   const maniglia = page.locator('.mm-console__man');
+  const box = await maniglia.boundingBox();
+  assert.ok(box.width >= 44 && box.height >= 44);
   await maniglia.tap();
   await page.locator('.mm-box--console.is-nav-chiusa').waitFor();
   await maniglia.tap();
@@ -177,6 +179,49 @@ test('STUDIA mantiene la gerarchia di INSEGNA e la navigazione con nomi lunghi',
   await page.reload();
   await page.locator('.mn-briciole__l').first().waitFor();
   assert.equal(await page.evaluate(() => window.MappAIFont.attivo()), 'space-mono');
+});
+
+test('STUDIA apre con un tocco il report consegnato e lo ritrova dopo il riavvio', conChrome, async t => {
+  const apri = await demoLocale(t);
+  const page = await apri(1180, 820);
+  const errori = [];
+  page.on('pageerror', e => errori.push(e.message));
+  const albero = page.locator('[data-nav]').filter({ hasText: 'Sistema Albero' });
+  await albero.tap();
+  await page.locator('tr[data-azione^="mc:"]').first().tap();
+  const dock = page.locator('#studente-dock');
+  const avanti = dock.locator('.sc-nav__b').last();
+  await avanti.waitFor();
+  const n = Number((await dock.locator('.sc-nav__n').innerText()).split('/').pop());
+  assert.ok(n > 0);
+  for (let i = 0; i < n; i++) {
+    await dock.locator('.opt').first().tap();
+    if (i < n - 1) await avanti.tap();
+  }
+  await dock.getByRole('button', { name: 'Consegna' }).tap();
+  const apriReport = dock.locator('.sc-fine__salva');
+  await apriReport.waitFor();
+  const box = await apriReport.boundingBox();
+  assert.equal(box.width, 62);
+  assert.equal(box.height, 62);
+  assert.match(await apriReport.getAttribute('aria-label'), /report/i);
+  await apriReport.tap();
+  const stampa = dock.locator('.sd-stampa-pdf');
+  const report = dock.frameLocator('iframe');
+  await stampa.waitFor();
+  assert.equal(await stampa.count(), 1);
+  const titolo = await report.locator('h1').first().innerText();
+  assert.match(titolo, /Sistema Albero.*Scelta multipla.*Report allievo/);
+  assert.ok((await report.locator('body').innerText()).includes(n + '/' + n));
+  const originale = report.locator('.no-print button[onclick*="print"]');
+  assert.equal(await originale.count(), 1);
+  assert.equal(await originale.isVisible(), false);
+  await page.reload();
+  await albero.tap();
+  await page.locator('tr[data-azione^="apri:"]').tap();
+  await stampa.waitFor();
+  assert.equal(await report.locator('h1').first().innerText(), titolo);
+  assert.deepEqual(errori, []);
 });
 
 test('Ricevi dal docente resta verde e cresce del 2% solo con il puntatore abilitato', conChrome, async t => {

@@ -38,7 +38,7 @@ const FILES = [
   'js/mappai-text-utils.js', 'js/mappai-math.js', 'js/mappai-relations.js',
   'js/app.js',
   'js/mappai-font-core.js', 'js/mappai-font.js',
-  'js/mappai-modal-core.js', 'js/mappai-modal.js',
+  'js/mappai-modal-core.js', 'js/mappai-modal.js', 'js/mappai-nome-pdf.js',
   'js/mappai-console-bento.js',
   'js/mappai-bento-composizione.js',   /* MappAIBento: colori e disposizione dei riquadri bento (senza, la console resta nuda e scura) */
   'js/mappai-ui-modals.js', 'js/mappai-teach-core.js', 'js/mappai-storage-lang.js',

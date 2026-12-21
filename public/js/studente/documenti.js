@@ -851,5 +851,24 @@
         });
     };
 
+    /* I pulsanti condivisi hanno due destinazioni in Docente. Qui la consegna
+       scrive già il report e le due viste salvano in MAPPE PDF. Un solo tocco,
+       senza passare un evento o una destinazione al posto di `modo`. */
+    var azioniPdf = window.MappAINomePdf;
+    if (azioniPdf) {
+        var collegaConMenu = azioniPdf.collega;
+        azioniPdf.collega = function (b, azione, etichetta) {
+            if (b.classList.contains('sc-fine__salva')) {
+                b.textContent = '💾';
+                b.title = t('ds_apri_foglio', 'Apri') + ' ' + t('lv_rep_s', 'report allievo');
+                b.setAttribute('aria-label', b.title);
+            } else if (b.id !== 'sv-pdf' && b.id !== 'sv-map-pdf') {
+                return collegaConMenu(b, azione, etichetta);
+            }
+            b.onclick = function () { return azione(); };
+            return b;
+        };
+    }
+
     window.MappAIStudenteDocumenti = { aperto: function () { return !!(dock && !dock.hidden); }, apri: apri, pieno: pieno, stampaPdfB64: stampaPdfB64, chiudi: chiudi, chiudiChiedendo: chiudiChiedendo, orientamento: orientamento, materiali: materiali, apriFile: apriFile, apriScheda: apriScheda, mostraFoto: mostraFoto, togliFoto: togliFoto, dossier: dossierAperto, azione: azione, genere: genere, corpo: function () { return corpo; } };
 }());

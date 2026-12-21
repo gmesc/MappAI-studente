@@ -56,8 +56,37 @@ test('prova-core: le «Osservazioni» del foglio compilato con l\'interlinea del
 
 test('l\'iPad nasconde ancora la barra e il piè dei report (vestiReport cerca il bottone di stampa dentro .no-print)', () => {
     const h = LR.buildStudentsReportHtml({ mapTitle: 'M' }, { joined: 1, questionCount: 0, perStudent: [{ displayName: 'Io', items: [] }] }, { unAllievo: true });
-    assert.ok(/<div class="no-print"[^>]*>[\s\S]*?<button onclick="window\.print\(\)"/.test(h), 'la barra col bottone');
+    const barra = h.match(/<div class="no-print"[^>]*>([\s\S]*?)<\/div>/);
+    assert.ok(barra && /<button\b[^>]*\bonclick="window\.print\(\)"/.test(barra[1]), 'la barra col bottone');
     assert.ok(h.includes('<div class="mm-dh-pie no-print">'), 'il piè è no-print');
+});
+
+test('iPad apre il report e salva le due viste direttamente, conservando il menu PDF per gli altri comandi', () => {
+    const vm = require('node:vm');
+    const contesto = vm.createContext({ window: {} });
+    const moduli = ['js/mappai-nome-pdf.js', 'js/studente/documenti.js'];
+    const caricati = Array.from(leggi('public/index.html').matchAll(/<script src="([^"?]+)/g), m => m[1]);
+    assert.deepStrictEqual(caricati.filter(f => moduli.includes(f)), moduli);
+    for (const f of moduli) vm.runInContext(leggi('public/' + f), contesto);
+    const pdf = contesto.window.MappAINomePdf;
+    function bottone(id, classe) {
+        return {
+            id, classList: { contains: nome => nome === classe },
+            setAttribute(k, v) { this[k] = v; },
+            addEventListener() {}, removeEventListener() {}
+        };
+    }
+    for (const b of [bottone('', 'sc-fine__salva'), bottone('sv-map-pdf'), bottone('sv-pdf')]) {
+        const chiamate = [];
+        pdf.collega(b, (...args) => chiamate.push(args));
+        b.onclick({ type: 'click' });
+        assert.deepStrictEqual(chiamate, [[]], 'una sola azione senza destinazione o evento');
+        assert.ok(!b['aria-haspopup']);
+        if (!b.id) assert.match(b['aria-label'], /report/i);
+    }
+    const altro = bottone('nl-pdf');
+    pdf.collega(altro, () => {});
+    assert.equal(altro['aria-haspopup'], 'menu');
 });
 
 test('index.html: il segno 0132 nel ?v= dei cinque file cambiati (come prefisso, senza la virgoletta)', () => {

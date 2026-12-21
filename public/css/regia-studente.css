@@ -64,8 +64,10 @@ html.studente.manifesto .mm-box--piena.mm-box--console > .mm-body--console {
   margin: 7px var(--rs-margine) max(var(--rs-gap), env(safe-area-inset-bottom, 0px));
   border-radius: var(--rs-scheda);
 }
-html.studente.manifesto .mm-box--piena.mm-box--console .mm-console__man {
-  --mnc-man-size: var(--rs-maniglia);
+html.studente.manifesto.mn-bento-app .mm-box--piena.mm-box--console .mm-console__man {
+  position: absolute;
+  width: var(--rs-maniglia);
+  height: var(--rs-maniglia);
   left: auto;
   right: var(--rs-margine);
   top: calc(env(safe-area-inset-top, 0px) + (var(--mnc-testata) - var(--rs-maniglia)) / 2);
@@ -142,17 +144,19 @@ html.studente .mm-box--console .mm-nav__v .mm-nav__s {
   font-weight: 400;
 }
 html.studente.manifesto .mm-box--console .mm-console__area {
+  /* La maniglia è nella testata. Anche il margine sinistro usa lo spazio iPad. */
+  --mnc-area-pad-x: var(--rs-gap);
   background: var(--rs-pieno);
   margin: var(--rs-gap);
-  padding: var(--rs-gap);
+  padding: var(--mnc-area-pad-x);
   border-radius: var(--rs-scheda);
   min-width: 0;
 }
 html.studente.manifesto .mm-box--console .mm-console__area:has(.mn-materiali) {
   background: transparent;
   /* Lo spazio per il focus e l'ingrandimento resta dentro l'area scorrevole. */
-  margin: calc(var(--rs-gap) - 6px);
-  padding: 6px;
+  --mnc-area-pad-x: 6px;
+  margin: calc(var(--rs-gap) - var(--mnc-area-pad-x));
   border-radius: 0;
 }
 html.studente .mm-console__area:has([data-mod="ricevi"]) > .mm-foot { justify-content: center; }
