@@ -78,8 +78,21 @@ html.studente .il-archivio .il-materia select.mn-filtro__v {
 .il-box .mm-head .il-salvata svg { width: 22px; }
 html.studente .il-box .mm-head__testi { min-width: 0; flex: 1; }
 html.studente .il-box .mn-briciole .mn-briciole__l:last-child { flex-shrink: 0; }
-@media (max-width: 680px) {
-  html.studente .mm-box.il-box > .mm-head { gap: 5px; flex-wrap: wrap; }
+/* Si accorcia solo il titolo del documento. La sezione e la pagina
+   restano leggibili anche con la colonna degli evidenziatori aperta. */
+@media (max-width: 960px) {
+  html.studente.manifesto .mm-box--piena.il-lettura > .mm-head { gap: 8px; }
+  html.studente .il-lettura .mm-head .il-salva { min-width: 84px; font-size: 16px; padding-inline: 8px; gap: 5px; }
+  html.studente .il-lettura .mn-briciole { --mn-tit-fs: 25px; --mn-bric-scale: .64; gap: 4px; }
+}
+@media (max-width: 760px) {
+  html.studente.manifesto.mn-bento-app .mm-box--piena.mm-box--console.il-lettura > .mm-head {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--mnc-testata);
+    padding-block: 7px;
+  }
+  html.studente.manifesto .il-lettura .mm-head .mm-head__testi { flex: 1 1 0; }
   .il-box .il-azioni-lettura:has(.il-btn, .il-salvata) { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; }
   html.studente .mm-box.il-box .mn-briciole { --mn-tit-fs: 24px; --mn-bric-scale: .67; gap: 5px; }
   .il-box .mm-head .il-salvata { gap: 10px; white-space: nowrap; }

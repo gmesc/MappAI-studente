@@ -3,24 +3,26 @@
 ## Leggere un foglio in classe
 
 1. Tocca **Studia** in alto e scegli **Leggi**. Puoi iniziare anche senza mappe.
-2. Scegli la lingua del foglio. Se vuoi sentire le indicazioni mentre inquadri, attiva **Guida vocale**. Se hai più fogli, scegli **Più pagine**.
+2. La freccia accanto al cerchio apre o nasconde la colonna a sinistra. Scegli la lingua del foglio. Se vuoi sentire le indicazioni mentre inquadri, attiva **Guida vocale**. Se hai più fogli, scegli **Più pagine**.
 3. Tocca **Fotografa**. Tieni tutti gli angoli dentro l'immagine. Quando il foglio è fermo l'iPad scatta. Puoi anche toccare **Scatta**. Con più pagine, cambia foglio e tocca **Pagina successiva**. Concludi con **Fine**.
 4. In basso, tocca **Foto** per passare a **Testo** e poi a **Mista**. Tocca un paragrafo per ascoltarlo. Tocca **Frasi** per passare a **Parola**, poi tocca la parola che vuoi ascoltare. Puoi anche tenerla premuta.
 5. Usa **Zona** sulla foto. Tocca due angoli opposti o trascina. In **Testo** e **Mista**, **Riga** ti aiuta a seguire la voce.
 6. Allarga o stringi due dita sulla foto per cambiare lo zoom. Il cerchio in alto a sinistra apre la **Cabina**, dove puoi anche cambiare zoom, contrasto, carattere, dimensione e spaziatura. Se appare **Da controllare**, confronta il testo con la foto.
 
+In basso a destra puoi cambiare velocità, ripetere la frase e avviare o sospendere l'ascolto. **Aggiungi pagina** mette la nuova foto in fondo al documento. **Rifai foto** sostituisce la pagina aperta. Se hai già evidenziato delle parole, puoi tenere l'originale e aggiungere la nuova foto in fondo.
+
 In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo della verifica spariscono. L'app non blocca le altre funzioni dell'iPad.
 
 ## Ritrovare una lettura
 
-1. Dal primo nome in alto puoi tornare a **Studia**, iniziare un'altra lettura con **Leggi** o aprire l'elenco di **Biblioteca**. Quando lasci la pagina, l'app salva su questo iPad le modifiche e anche un foglio appena fotografato. Per scegliere subito il titolo, tocca **Salva** prima di uscire. Per una lettura temporanea, attiva **Modalità verifica** prima dello scatto.
-2. In **Biblioteca** cerca il titolo e toccalo. **Riprendi** legge dal punto in cui ti sei fermato. Foto e testo restano nell'app e chi usa lo stesso profilo iPad può aprirli.
-3. Con la matita puoi cambiare il titolo. Per spostare una lettura nel cestino scrivi il titolo esatto. In **Cestino** puoi recuperarla con **Ripristina**.
+1. Dal primo nome in alto puoi tornare a **Studia**, iniziare un'altra lettura con **Leggi** o aprire l'elenco di **Biblioteca**. Quando lasci la pagina, l'app salva su questo iPad le modifiche e anche un foglio appena fotografato. Per scegliere subito il titolo e la materia, tocca **Salva** prima di uscire. Per una lettura temporanea, attiva **Modalità verifica** prima dello scatto.
+2. In **Biblioteca** scegli la **Materia** nella colonna a sinistra. Le foto salvate in automatico si trovano in **Senza materia**. Per vedere tutte le letture, scegli **Tutte**. Cerca il titolo e toccalo. **Riprendi** legge dal punto in cui ti sei fermato. Foto e testo restano nell'app e chi usa lo stesso profilo iPad può aprirli.
+3. Con la matita puoi cambiare il titolo e la materia. Per spostare una lettura nel cestino scrivi il titolo esatto. In **Cestino** puoi recuperarla con **Ripristina**.
 
 ## Raccogliere le parole chiave
 
-1. Scegli **Evidenzia**. Con **Nuova area** dai un nome e un colore a un tema. Per esempio, verde per Economia e giallo per Politica. Se ancora non sai dove mettere una parola, scegli **Da sistemare**.
-2. Tocca una parola sulla foto o nel testo. Per scegliere una frase, tocca anche l'ultima parola. Puoi correggere il titolo senza cambiare il testo del foglio. Tocca **Aggiungi parola**, poi **Fine**.
+1. Scegli **Evidenzia**. Nella colonna a sinistra trovi gli evidenziatori. Con **Nuova area** dai un nome e un colore a un tema. Per esempio, verde per Economia e giallo per Politica. Se ancora non sai dove mettere una parola, scegli **Da sistemare**.
+2. Tocca una parola sulla foto o nel testo. Per scegliere una frase, tocca anche l'ultima parola. Puoi correggere il titolo senza cambiare il testo del foglio. Tocca **Aggiungi parola**. Per tornare a leggere, tocca **Lettura** con gli occhiali.
 3. Apri **Parole** e scegli un filtro sotto **Area tematica**. Se selezioni un'area, puoi modificarne nome e colore. Per cambiare area a una parola tocca il simbolo accanto al titolo. Tocca il numero della pagina per tornare alla fonte. Se la parola compare più volte, aggiungi un rimando oppure crea una voce distinta.
 4. Tocca **Salva** per conservare le modifiche. Se una pagina ha già dei rimandi, puoi aggiungere una nuova foto e tenere l'originale.
 

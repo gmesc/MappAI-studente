@@ -105,3 +105,12 @@ html.studente .mm-box.il-box .il-opzione { font-size: 18px; font-weight: 400; }
 .il-box select { background-color: var(--rs-pieno); padding: 6px 12px; text-align: left; }
 .il-box .il-avviso { margin: 0 14px 10px; background: #fff3da; color: #623407; padding: 12px 16px; border-radius: var(--rs-raggio); font-size: 17px; }
 .il-box .il-contenuto[aria-busy=true] { pointer-events: none; opacity: .7; }
+@media (max-width: 700px) {
+  html.studente.manifesto .mm-box--console.il-box .mm-console__side {
+    width: 100%;
+    max-height: 36%;
+    padding-bottom: 0;
+  }
+  html.studente.manifesto .mm-box--console.il-box .mm-nav { margin-inline-end: var(--rs-gap); }
+  .il-lettura .il-penne { grid-template-columns: repeat(auto-fit,minmax(min(180px,100%),1fr)); }
+}

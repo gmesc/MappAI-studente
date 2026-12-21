@@ -101,16 +101,18 @@
         const precedente = comando(t('Pagina precedente','Previous page'), () => paginaA(indice - 1), 'chevron-left');
         const successiva = comando(t('Pagina successiva','Next page'), () => paginaA(indice + 1), 'chevron-right');
         const numero = el('span', 'il-numero');
-        const altre = comando(t('Aggiungi pagina', 'Add page'), () => acquisisci(), 'file-plus-2');
-        const rifai = comando(t('Rifai foto', 'Retake photo'), () => acquisisci('rifai'), 'camera');
+        const altre = bottone(t('Aggiungi pagina', 'Add page'), () => acquisisci());
+        altre.prepend(icona('file-plus-2'));
+        const rifai = bottone(t('Rifai foto', 'Retake photo'), () => acquisisci('rifai'));
+        rifai.prepend(icona('camera'));
         const richiamo = el('span');
         const verifica = el('span', 'il-verifica', t('Verifica', 'Test mode'));
         verifica.hidden = !opzioni.verifica;
         strumenti.append(verifica);
         consiglio.append(richiamo);
-        ascolto.append(azione, ripeti, rate);
+        ascolto.append(rate, ripeti, azione);
         sfoglia.append(precedente, numero, successiva, altre, rifai);
-        comandi.append(viste, ascolto, sfoglia);
+        comandi.append(viste, sfoglia, ascolto);
         contenuto.append(strumenti, consiglio, pannelli, comandi);
         const voce = window.MappAIInquadraVoce.crea({
             sintesi: window.speechSynthesis,

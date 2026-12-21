@@ -8,6 +8,7 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
   display: flex;
   flex-direction: column;
   min-width: 0;
+  container-type: inline-size;
 }
 .il-lettura :is(.il-strumenti, .il-comandi, .il-ascolto, .il-sfoglia, .il-viste, .il-indizio) {
   display: flex;
@@ -18,10 +19,32 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
 }
 .il-lettura :is(.il-strumenti, .il-comandi, .il-indizio) { justify-content: space-between; }
 .il-lettura .il-strumenti:has(> :not([hidden])) { padding-top: 10px; }
-.il-lettura .il-comandi { padding-block: 12px; }
+.il-lettura .il-comandi {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  padding-block: 12px 0;
+}
+.il-lettura .il-sfoglia { justify-content: center; }
+.il-lettura .il-ascolto { justify-content: end; }
+.il-lettura .il-comandi:has(.il-viste[hidden]) { grid-template-columns: 1fr; }
+.il-lettura .il-sfoglia .il-btn { padding-inline: 10px; gap: 6px; }
+@container (max-width: 1060px) {
+  .il-lettura .il-comandi { grid-template-columns: minmax(0,1fr) auto; }
+  .il-lettura .il-sfoglia { grid-row: 1; grid-column: 1 / -1; }
+}
+@container (max-width: 605px) {
+  .il-lettura .il-comandi { grid-template-columns: minmax(0,1fr); }
+  .il-lettura .il-sfoglia { gap: 5px; }
+}
+@container (max-width: 460px) {
+  .il-lettura .il-sfoglia .il-btn:not([aria-label]) svg { display: none; }
+  .il-lettura .il-sfoglia .il-numero { min-width: 2.6em; }
+}
+
 .il-lettura .il-indizio { color: var(--rs-secondario); font-size: 16px; min-height: 44px; padding: 4px; }
 .il-lettura .il-viste { gap: 8px; }
-.il-lettura .il-btn { min-height: 46px; background: var(--rs-pieno); }
+.il-lettura .il-btn { min-height: 46px; background: var(--rs-azione); }
 .il-lettura .il-btn[aria-label] { padding: 8px 12px; }
 .il-lettura .il-btn.il-primario { background: var(--rs-primario); min-width: 132px; font-weight: 700; }
 .il-lettura .il-verifica { color: #62420d; background: #ffedbe; padding: 6px 12px; border-radius: var(--rs-raggio); }
@@ -49,6 +72,7 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
   min-height: 0;
   position: relative;
 }
+.il-lettura .il-doppia > :is(.il-originale, .il-testo) { border: 1px solid var(--rs-pannello); }
 .il-lettura :is(.il-originale, .il-testo):focus-visible { outline-offset: -3px; }
 .il-lettura .il-foto {
   width: min(calc(100% * var(--il-scala-foto, 1)), calc(820px * var(--il-scala-foto, 1)));

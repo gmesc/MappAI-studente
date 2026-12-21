@@ -121,6 +121,32 @@ async function tocca(p, x, y) {
     await p.touchscreen.tap(b.x + b.width * x, b.y + b.height * y);
 }
 
+test('In orizzontale e verticale la voce è in fondo a destra e le due azioni sulla foto sono distinte', conChrome, async t => {
+    const p = await leggi(t,{scelte:['Più pagine']});
+    for (const [width,height] of [[1180,820],[768,1024]]) {
+        await p.setViewportSize({width,height});
+        const comandi = p.locator('.il-comandi');
+        const barra = await comandi.boundingBox();
+        const foto = await pulsante(p,'Foto').boundingBox();
+        const velocita = await p.getByRole('button',{name:/^Velocità di lettura/}).boundingBox();
+        const ripeti = await pulsante(p,'Ripeti frase').boundingBox();
+        const ascolta = await pulsante(p,'Ascolta').boundingBox();
+        assert.ok(velocita.x < ripeti.x && ripeti.x < ascolta.x);
+        assert.equal(foto.y, ascolta.y);
+        assert.ok(Math.abs(barra.x + barra.width - ascolta.x - ascolta.width) < 1);
+        for (const azione of ['Aggiungi pagina','Rifai foto']) {
+            assert.equal(await pulsante(p,azione).innerText(),azione);
+        }
+    }
+    await pulsante(p,'Evidenzia').tap();
+    await pulsante(p,'Pagina successiva').tap();
+    assert.ok(await pulsante(p,'Lettura').isVisible());
+    assert.ok(await pulsante(p,'Nuova area').isVisible());
+    await pulsante(p,'Lettura').tap();
+    assert.ok(await pulsante(p,'Ascolta').isVisible());
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Foto, Testo e Mista mantengono le misure e regolano Zona e Riga', conChrome, async t => {
     const p = await leggi(t);
     const cmd = name => pulsante(p,name);
@@ -209,6 +235,29 @@ test('Evidenzia libera il foglio e sospende i comandi e i segni della lettura', 
     assert.equal(await penne.count(),0);
     assert.ok(await pulsante(p,'Frasi').isVisible());
     assert.equal(await evidenzia.getAttribute('aria-pressed'),'false');
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Con una lettura dal titolo lungo la pagina e i comandi restano visibili anche in finestra stretta', conChrome, async t => {
+    const p = await leggi(t);
+    await pulsante(p,'Salva').tap();
+    await p.getByLabel('Titolo della lettura').fill('Storia delle antiche civiltà del Mediterraneo e dell’Asia Minore');
+    await pulsante(p,'Salva sul dispositivo').tap();
+    await p.locator('.il-salvata').waitFor();
+    for (const width of [820,768,564]) {
+        await p.setViewportSize({width,height:1024});
+        for (const nome of ['Evidenzia','Lettura']) {
+            const b = pulsante(p,nome);
+            const raggiungibile = await b.evaluate(n => {
+                const r = n.getBoundingClientRect();
+                return n.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+            });
+            assert.ok(raggiungibile,nome+' a '+width);
+            const percorso = p.locator('.il-lettura .mn-briciole');
+            assert.ok(await percorso.evaluate(n=>n.scrollWidth <= n.clientWidth+1),'Pagina a '+width);
+            await b.tap();
+        }
+    }
     assert.deepEqual(p.errori,[]);
 });
 
