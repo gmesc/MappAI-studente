@@ -283,3 +283,46 @@ test('L’esportazione richiede conferma. Rileggendo la copia il Reader conserva
     assert.deepEqual(p.esterne,[]);
     assert.deepEqual(p.errori,[]);
 });
+
+test('Correggere una selezione richiede il nome esatto. Ripristina recupera parola, legame e fonte', conChrome, async t=>{
+    const p=await prepara(t);
+    await disegna(p,true);
+    await nodo(p,'vento').tap();
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await campo(p,'Parole del collegamento').fill('grazie al');
+    await campo(p,'Spiegazione del legame').fill('Il vento sposta i semi.');
+    await premi(p,'Collega');
+    await salva(p,'Vento e semi');
+    await premi(p,'Parole');
+    async function togli() {
+        await premi(p,'Rinomina vento');
+        await premi(p,'Togli parola');
+        await p.getByText('Trasporto grazie al vento',{exact:true}).last().waitFor();
+        const input=campo(p,'Scrivi la parola esatta');
+        await input.fill('Vento');
+        assert.equal(await pulsante(p,'Togli').isDisabled(),true);
+        await input.fill('vento');
+        await premi(p,'Togli');
+        await pulsante(p,'Ripristina vento').waitFor();
+        assert.equal(await p.locator('.il-termine').count(),1);
+    }
+    await togli();
+    await premi(p,'Ripristina vento');
+    assert.equal(await p.locator('.il-termine').count(),2);
+    await togli();
+    await p.keyboard.press('Escape');
+    await nodo(p,'vento').waitFor({state:'detached'});
+    assert.equal(await p.locator('.il-arco').count(),1);
+    await premi(p,'Annulla ultima modifica');
+    await nodo(p,'vento').waitFor();
+    await premi(p,'Collegamento Trasporto grazie al vento');
+    assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'Il vento sposta i semi.');
+    await premi(p,'Annulla');
+    await nodo(p,'vento').tap();
+    await premi(p,'Fonte');
+    await premi(p,'Affiancata');
+    assert.equal(await p.locator('.il-parola[aria-current]').innerText(),'vento');
+    assert.equal(await p.locator('.il-tratto').count(),2);
+    assert.deepEqual(p.errori,[]);
+});

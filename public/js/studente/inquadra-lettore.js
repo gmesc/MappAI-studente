@@ -151,12 +151,30 @@
             paginaA(fonte.pagina, {blocco, da});
             if (vista === 'testo') mostra('entrambi');
         }
+        // Parole e Mappa modificano lo stesso progetto. La cronologia rimane
+        // in memoria solo per queste pagine e non entra nel salvataggio.
+        const cronologia = [];
+        const modifiche = {
+            progetto,
+            precedente: () => cronologia.at(-1),
+            ripristina() { if (cronologia.length) aggiorna(cronologia.pop()); },
+            aggiorna(p) {
+                const prima = progetto();
+                if (p === prima) return;
+                if (!prima.mappa && p.mappa) cronologia.length = 0;
+                else {
+                    cronologia.push(prima);
+                    if (cronologia.length > 30) cronologia.shift();
+                }
+                aggiorna(p);
+            }
+        };
         const raccolta = progetto && window.MappAIInquadraParole.monta({
-            elementi, progetto, aggiorna, foto, parole, pagina:() => pagina, paginaDi:i => pagine[i]?.pagina, indice:() => indice,
+            elementi, ...modifiche, foto, parole, pagina:() => pagina, paginaDi:i => pagine[i]?.pagina, indice:() => indice,
             pannelli, consiglio, strumenti, gesti, pausa:voce.pausa, raggiungi, rettangolo
         });
         const mappa = raccolta && window.MappAIInquadraMappa.monta({
-            elementi, contenuto, progetto, aggiorna, opzioni, raccolta, ferma:voce.ferma,
+            elementi, contenuto, ...modifiche, opzioni, raccolta, ferma:voce.ferma,
             testata:() => testata(indice), raggiungi, avvisa
         });
         function ascolta(parti) {

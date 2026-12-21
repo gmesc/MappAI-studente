@@ -3,7 +3,7 @@
 (function () {
     'use strict';
     const K = window.MappAIInquadraParoleCore;
-    function monta({elementi, progetto, aggiorna, foto, parole, pagina, paginaDi, indice, pannelli, consiglio, strumenti,
+    function monta({elementi, progetto, aggiorna, precedente, ripristina, foto, parole, pagina, paginaDi, indice, pannelli, consiglio, strumenti,
         gesti, pausa, raggiungi, rettangolo}) {
         const { t, el, bottone, icona, scelta } = elementi;
         const aree = window.MappAIInquadraAree.crea({elementi,progetto,aggiorna});
@@ -93,6 +93,7 @@
         }
         function inizia() {
             pausa();
+            if (!K.tema(progetto(),selezionata)) selezionata = '';
             gesti.azzera();
             consiglio.hidden = true;
             barra.hidden = false;
@@ -148,6 +149,41 @@
                 t('Aggiunta alla raccolta. Tocca un’altra parola o scegli Fine.', 'Added. Tap another word or choose Done.');
         }
 
+        async function togli(v) {
+            const p = progetto(), M = window.MappAIInquadraMappaCore;
+            const corpo = el('div','il-assistente');
+            const legami = p.mappa?.legami.filter(l => l.source === v.id || l.target === v.id) || [];
+            corpo.append(el('p','',t('Il foglio resta intatto. Rimandi da togliere · ',
+                'The original page stays intact. References to remove · ') + v.fonti.length));
+            if (p.mappa) corpo.append(el('p','',t('Scompariranno anche il nodo e la sua descrizione. Gli altri nodi resteranno nella mappa.',
+                'The concept and its description will also be removed. Other concepts will stay on the map.')));
+            if (legami.length) {
+                corpo.append(el('strong','',t('Legami e spiegazioni da togliere','Links and explanations to remove')));
+                const lista = el('ul');
+                for (const l of legami) lista.append(el('li','',M.frase(p,l)));
+                corpo.append(lista);
+            }
+            const campo = aree.oggetto(t('Scrivi la parola esatta','Type the exact keyword'));
+            campo.setAttribute('autocapitalize','none');
+            campo.setAttribute('autocorrect','off');
+            const esatto = () => campo.value.normalize('NFC') === v.titolo;
+            const et = el('label','',t('Per confermare scrivi «','To confirm, type “') + v.titolo + t('».','”.'));
+            et.append(campo);
+            corpo.append(et);
+            const r = await aree.finestra(t('Togliere la parola?','Remove keyword?'),'trash-2',corpo,{
+                conferma:t('Togli','Remove'),distruttiva:true,pronta(box) {
+                    const ok = box.querySelector('[data-azione=ok]');
+                    ok.disabled = true;
+                    campo.addEventListener('input',()=>{ ok.disabled = !esatto(); });
+                    campo.focus();
+                }
+            });
+            if (r?.azione !== 'ok' || !esatto() || progetto() !== p) return false;
+            aggiorna(M.togliParola(p,v.id));
+            dipingi();
+            return true;
+        }
+
         async function elenco() {
             pausa();
             const corpo = el('div','il-raccolta');
@@ -176,6 +212,19 @@
                     if (await aree.area()) { dipingi(); componi(); }
                 }));
                 corpo.replaceChildren(filtri);
+                const prima = precedente();
+                if (prima && prima.voci.length > p.voci.length) {
+                    const tolta = prima.voci.find(v=>!p.voci.some(q=>q.id===v.id));
+                    const recupera = bottone(t('Ripristina ','Restore ') + tolta.titolo, () => {
+                        ripristina();
+                        filtro = null;
+                        dipingi();
+                        componi();
+                        corpo.querySelector('.il-filtri button')?.focus();
+                    });
+                    recupera.prepend(icona('undo-2'));
+                    corpo.append(recupera);
+                }
                 const voci = K.filtra(p,filtro);
                 if (!voci.length) corpo.append(el('p','il-aiuto',p.voci.length ? t('Non ci sono parole in questa area.', 'No keywords in this area.') :
                     t('Scegli Evidenzia e tocca una parola sulla foto o nel testo.', 'Choose Highlight and tap a word in the photo or text.')));
@@ -186,11 +235,20 @@
                     const nome = el('strong','',v.titolo);
                     const modifica = bottone('', async () => {
                         const input = aree.oggetto(t('Parola chiave','Keyword'),v.titolo);
-                        const riga = el('div');
-                        riga.append(input);
-                        const ris = await aree.finestra(t('Rinomina parola','Rename keyword'),'pencil',riga,{
+                        const riga = el('div','il-assistente');
+                        let rimuovi = false;
+                        riga.append(input,bottone(t('Togli parola','Remove keyword'), () => {
+                            rimuovi = true;
+                            riga.closest('.mm-box').querySelector('.mm-close').click();
+                        }));
+                        const ris = await aree.finestra(t('Modifica parola','Edit keyword'),'pencil',riga,{
                             conferma:t('Aggiorna','Update'), pronta() { input.select(); }
                         });
+                        if (rimuovi && await togli(v)) {
+                            componi();
+                            corpo.querySelector(':scope > button')?.focus();
+                            return;
+                        }
                         if (ris?.azione === 'ok' && input.value.trim()) {
                             aggiorna(K.modifica(progetto(),v.id,{titolo:input.value}));
                             componi();

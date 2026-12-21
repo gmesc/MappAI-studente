@@ -86,6 +86,18 @@
         if (legami.length === p.mappa.legami.length) rifiuta('LEGAME');
         return {...p,mappa:{...p.mappa,legami}};
     }
+    function togliParola(p,id) {
+        const voci = p.voci.filter(v => v.id !== id);
+        if (voci.length === p.voci.length) rifiuta('PAROLA');
+        if (!p.mappa) return {...p,voci};
+        // Nessun collegamento implicito tra il vecchio genitore e i figli.
+        // Gli altri concetti restano disponibili, anche se ora senza livello.
+        const legami = p.mappa.legami.filter(l => l.source !== id && l.target !== id);
+        const descrizioni = {...p.mappa.descrizioni}, posizioni = {...p.mappa.posizioni};
+        delete descrizioni[id];
+        delete posizioni[id];
+        return {...p,voci,mappa:{...p.mappa,descrizioni,posizioni,legami}};
+    }
     function rami(p) {
         for (const a of p.aree) {
             if (!p.mappa.legami.some(l => (!l.isCross || l.source === RADICE) && l.target === a.id))
@@ -181,5 +193,5 @@
         return {nodi,legami,larghezza:Math.max(...nodi.map(n=>n.x)) + CARD.dx/2,
             altezza: Math.max(...nodi.map(n=>n.y)) + 84};
     }
-    return { RADICE, CARD, centro, trova, descrivi, sposta, riordina, collega, stacca, rami, frase, rivedi, vista };
+    return { RADICE, CARD, centro, trova, descrivi, sposta, riordina, collega, stacca, togliParola, rami, frase, rivedi, vista };
 });

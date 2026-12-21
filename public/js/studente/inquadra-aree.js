@@ -9,13 +9,13 @@
             lilla:t('Lilla','Lilac'), arancio:t('Arancio','Orange'), acqua:t('Acqua','Aqua'), lime:t('Lime','Lime')
         };
         const senza = t('Da sistemare','Unsorted');
-        function finestra(titolo, simbolo, corpo, { conferma, annulla, taglia = 'm', pronta } = {}) {
+        function finestra(titolo, simbolo, corpo, { conferma, annulla, taglia = 'm', pronta, distruttiva } = {}) {
             return window.MappAIModal.open({
                 titolo, icona:simbolo, taglia, invio:false, veloChiude:false,
                 sezioni:[{id:'progetto',testo:titolo}],
                 azioni:conferma ? [
                     {id:'annulla',etichetta:annulla || t('Annulla','Cancel')},
-                    {id:'ok',etichetta:conferma,ruolo:'primario'}
+                    {id:'ok',etichetta:conferma,ruolo:distruttiva ? 'distruttivo' : 'primario'}
                 ] : [],
                 suApertura(box) {
                     box.classList.add('il-finestra');

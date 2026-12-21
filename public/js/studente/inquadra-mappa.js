@@ -3,7 +3,7 @@
 (function () {
     'use strict';
     const M = window.MappAIInquadraMappaCore;
-    function monta({elementi, contenuto, progetto, aggiorna, opzioni, raccolta, ferma, testata, raggiungi, avvisa}) {
+    function monta({elementi, contenuto, progetto, aggiorna, precedente, ripristina, opzioni, raccolta, ferma, testata, raggiungi, avvisa}) {
         const {t,el,bottone,icona,opzione} = elementi;
         const {aree,comandi} = raccolta;
         const campi = window.MappAIInquadraCampi.crea({elementi,aree,lingua:opzioni.lingua});
@@ -11,7 +11,6 @@
         apri.prepend(icona('network'));
         comandi.append(apri);
         let aperta = false, tavola, editor, pannello, indicazione, annulla, rivedi;
-        const cronologia = [];
         function comando(nome, simbolo, azione) {
             const b = bottone('',azione);
             b.append(icona(simbolo));
@@ -21,10 +20,6 @@
         }
         function cambia(p,id) {
             if (progetto() === p) return;
-            if (progetto().mappa) {
-                cronologia.push(progetto());
-                if (cronologia.length > 30) cronologia.shift();
-            }
             aggiorna(p);
             raccolta.dipingi();
             if (aperta) disegna(id);
@@ -59,7 +54,6 @@
                 'palette',corpo,{conferma:prima?t('Apri mappa','Open map'):t('Fatto','Done'),
                     annulla:t('Lo decido dopo','Decide later')});
             if (r?.azione==='ok' && creaRami) cambia(M.rami(progetto()));
-            cronologia.length = 0;
             if (aperta) disegna();
         }
         async function avvia() {
@@ -85,14 +79,12 @@
             foglio.prepend(icona('arrow-left'));
             const parole = bottone(t('Parole','Keywords'),async () => {
                 await raccolta.elenco();
-                cronologia.length = 0;
                 if (aperta) disegna();
             });
             const macro = bottone(t('Aree','Areas'),()=>guida(false));
             rivedi = bottone(t('Rivedi','Review'),()=>legami.rivedi());
             annulla = comando(t('Annulla ultima modifica','Undo last change'),'undo-2',()=>{
-                if (!cronologia.length) return;
-                aggiorna(cronologia.pop());
+                ripristina();
                 raccolta.dipingi();
                 disegna();
             });
@@ -158,7 +150,7 @@
         function disegna(id) {
             if (!aperta) return;
             tavola.disegna();
-            annulla.disabled = !cronologia.length;
+            annulla.disabled = !precedente();
             const v = M.rivedi(progetto());
             const n = v.libere.length + new Set([...v.senzaParole,...v.senzaSpiegazione]).size;
             rivedi.textContent = t('Rivedi','Review') + (n ? ' · '+n : '');
@@ -208,7 +200,6 @@
         function chiudi() {
             if (!aperta) return false;
             aperta=false;
-            cronologia.length = 0;
             tavola.chiudi();
             editor.remove();
             contenuto.classList.remove('il-in-mappa');

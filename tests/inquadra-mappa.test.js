@@ -107,3 +107,29 @@ test('Se avvicino un’area al bordo le parole libere la seguono senza impedire 
     }
     assert.equal(q.mappa.legami.length,0);
 });
+
+test('Togliere una parola elimina solo quel nodo e i legami diretti. Nessun rimando o testo riappare nella copia',()=>{
+    const E=require('../public/js/studente/inquadra-esporta.js');
+    let p = collega(M.rami(roma()),'a1','p3','comprende');
+    p = collega(p,'p3','p4','finanziano',{explanation:'Motivazione da togliere'});
+    p = collega(p,'p5','p3','decide',{isCross:true});
+    p = collega(p,'p4','p5','legame che resta',{isCross:true});
+    p = M.sposta(M.descrivi(p,'p3','Contenuto da togliere'),'p3',420,420);
+    const q = M.togliParola(p,'p3');
+    assert.deepEqual(q.voci.map(v=>v.id),['p4','p5']);
+    assert.equal(nodo(q,'p4').level,null);
+    assert.equal(q.mappa.legami.length,3);
+    assert.equal(q.mappa.legami.at(-1).rel,'legame che resta');
+    assert.equal(q.mappa.posizioni.p3,undefined);
+    assert.equal(q.mappa.descrizioni.p3,undefined);
+    assert.doesNotMatch(JSON.stringify(E.cartella(q)),/p3|Tributi|da togliere/);
+    assert.equal(nodo(p,'p4').level,3);
+    assert.equal(p.mappa.legami.length,6);
+    assert.throws(()=>M.togliParola(p,'a1'),{code:'PAROLA'});
+    assert.throws(()=>M.togliParola(q,'p3'),{code:'PAROLA'});
+    const {mappa,...soleParole}=p;
+    const r=M.togliParola(soleParole,'p3');
+    assert.equal(r.mappa,undefined);
+    assert.equal(r.sequenza,p.sequenza);
+    assert.equal(K.aggiungi(r,{titolo:'Tributi',fonte:p.voci[0].fonti[0]}).voci.at(-1).id,'p6');
+});
