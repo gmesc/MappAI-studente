@@ -338,6 +338,101 @@ test('L’interruzione della dettatura scarta solo il provvisorio. La chiusura s
     assert.deepEqual(p.errori,[]);
 });
 
+test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrova anche un nodo nascosto',conChrome,async t=>{
+    const p = await prepara(t);
+    await disegna(p,true);
+    const zona = p.getByRole('region',{name:'Mappa dei concetti'});
+    const vista = zona.getByRole('group',{name:'Vista mappa'});
+    const livelli = vista.getByRole('slider',{name:'Livelli'});
+    assert.deepEqual(await vista.getByRole('button').allInnerTexts(),['Centra','Riordina']);
+    assert.equal(await livelli.getAttribute('max'),'1');
+    assert.equal(await livelli.inputValue(),'1');
+    assert.equal(await p.getByRole('button',{name:/^(Riduci|Ingrandisci|Vista iniziale)$/}).count(),0);
+    const sotto = p.locator('.il-barra-mappa');
+    assert.deepEqual(await sotto.getByRole('button').allInnerTexts(),['Aree','Parole','Rivedi · 3','Esporta']);
+    for (const [width,height] of [[1180,820],[820,1180],[768,1024]]) {
+        await p.setViewportSize({width,height});
+        await premi(p,'Centra');
+        const area = await zona.boundingBox(), gruppo = await vista.boundingBox();
+        assert.ok(area.height > 300);
+        assert.ok(gruppo.x>=area.x && gruppo.x+gruppo.width<=area.x+area.width);
+        assert.ok(gruppo.y>=area.y && gruppo.y+gruppo.height<=area.y+area.height);
+        assert.ok((await sotto.boundingBox()).y>=area.y+area.height-1);
+        for (const el of await vista.locator('input,button').all()) {
+            const r = await el.boundingBox();
+            assert.ok(r.width>=44 && r.height>=44);
+        }
+    }
+    const direzione = async ()=>{
+        const centro = await nodo(p,'I semi in viaggio').boundingBox(), area = await nodo(p,'Trasporto').boundingBox();
+        return Math.abs(area.x-centro.x)>Math.abs(area.y-centro.y) ? 'destra':'basso';
+    };
+    assert.equal(await direzione(),'basso');
+    await premi(p,'Riordina');
+    assert.equal(await direzione(),'destra');
+    await premi(p,'Riordina');
+    assert.equal(await direzione(),'basso');
+    await premi(p,'Annulla ultima modifica');
+    assert.equal(await direzione(),'destra');
+    await indiceParole(p).getByRole('button',{name:'vento',exact:true}).tap();
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await premi(p,'Collega');
+    assert.equal(await livelli.getAttribute('max'),'2');
+    assert.equal(await livelli.inputValue(),'2');
+    await salva(p,'Il viaggio');
+    await livelli.press('ArrowLeft');
+    assert.equal(await nodo(p,'vento').count(),0);
+    assert.equal(await nodo(p,'semi').count(),1);
+    assert.equal(await zona.locator('.il-arco').count(),1);
+    assert.equal(await pulsante(p,'Descrivi').count(),0);
+    await livelli.press('Home');
+    assert.equal(await zona.locator('.il-nodo').count(),2);
+    assert.equal(await zona.locator('.il-arco').count(),0);
+    assert.equal(await p.locator('.il-salvata').count(),1);
+    await indiceParole(p).getByRole('button',{name:'vento',exact:true}).tap();
+    assert.equal(await livelli.inputValue(),'2');
+    assert.equal(await nodo(p,'vento').getAttribute('aria-pressed'),'true');
+    await zona.locator('.il-tavola').evaluate(el=>el.scrollLeft=0);
+    await premi(p,'Centra');
+    const r = await nodo(p,'vento').boundingBox(), quadro = await zona.boundingBox();
+    assert.ok(r.x>=quadro.x-1 && r.x+r.width<=quadro.x+quadro.width+1);
+    assert.equal(await p.locator('.il-salvata').count(),1);
+    await premi(p,'Foglio');
+    assert.equal(await pulsante(p,'Annulla ultima modifica').count(),0);
+    await premi(p,'Mappa');
+    assert.equal(await direzione(),'destra');
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Una mappa breve entra in orizzontale e la rotazione conserva in vista la parola scelta',conChrome,async t=>{
+    const p=await prepara(t);
+    await disegna(p,true);
+    await premi(p,'Riordina');
+    const quadro = p.locator('.il-tavola');
+    const tutta = await quadro.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
+    assert.ok(tutta,'Le tre colonne devono stare nei 723 px del pannello');
+    await indiceParole(p).getByRole('button',{name:'semi',exact:true}).tap();
+    const maniglia = pulsante(p,'Mostra o nascondi la navigazione');
+    for (const [width,height] of [[820,1180],[564,920],[768,1024],[1180,820]]) {
+        await p.setViewportSize({width,height});
+        await p.evaluate(()=>new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f))));
+        const q = await quadro.boundingBox(), n = await nodo(p,'semi').boundingBox();
+        assert.ok(n.x>=q.x-1 && n.x+n.width<=q.x+q.width+1,'Parola fuori campo a '+width);
+    }
+    await maniglia.tap();
+    await indiceParole(p).waitFor({state:'hidden'});
+    await premi(p,'Riordina');
+    assert.equal(await maniglia.getAttribute('aria-expanded'),'false');
+    await maniglia.tap();
+    await indiceParole(p).waitFor();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).waitFor();
+    assert.equal(await pulsante(p,'Foglio').count(),0);
+    assert.equal(await pulsante(p,'Annulla ultima modifica').count(),0);
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Su iPad verticale restano toccabili anche le parole dei legami fra due nodi sullo stesso livello',conChrome,async t=>{
     const p = await prepara(t,{width:820,height:1180});
     await disegna(p,true);
@@ -363,7 +458,10 @@ test('Su iPad verticale restano toccabili anche le parole dei legami fra due nod
         }).map(b=>b.textContent);
     });
     assert.deepEqual(await ostacoli(),[]);
-    for (let i=0;i<3;i++) await premi(p,'Riduci');
+    await premi(p,'Riordina');
+    await premi(p,'Centra');
+    assert.deepEqual(await ostacoli(),[]);
+    await premi(p,'Riordina');
     assert.deepEqual(await ostacoli(),[]);
     await p.locator('.il-trasversale').tap();
     assert.equal(await campo(p,'Parole del collegamento').inputValue(),'viaggiano con il');
@@ -380,6 +478,8 @@ test('L’esportazione richiede conferma. Rileggendo la copia il Reader conserva
     const spiegazione = '<b>Il vento</b> sposta i semi.';
     await campo(p,'Spiegazione del legame').fill(spiegazione);
     await premi(p,'Collega');
+    await p.getByRole('slider',{name:'Livelli'}).press('Home');
+    assert.equal(await nodo(p,'vento').count(),0);
     await premi(p,'Esporta');
     await p.getByText(/foto.*audio/i).waitFor();
     await premi(p,'Annulla');

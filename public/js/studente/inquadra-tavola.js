@@ -35,8 +35,9 @@
             return x>=b.w/2+8 && y>=b.h/2+8 && !occupati.some(o=>
                 Math.abs(o.x-x)<(o.w+b.w)/2+8 && Math.abs(o.y-y)<(o.h+b.h)/2+8);
         }
-        // Prima proviamo vicino al punto medio. I legami orizzontali
-        // fanno un arco sotto alle parole, anche se sono letti da destra.
+        // Tra due colonne può esserci spazio per una linea orizzontale
+        // diretta. Tra fratelli più vicini la facciamo passare sotto.
+        if (piano && Math.abs(a.x-z.x)>=w+b.w+16 && libero(x,y)) return {...b,x,y};
         const centro = piano ? sotto : y;
         for (let i=0; i<=8; i++) {
             for (const lato of [verso,-verso]) {
@@ -51,10 +52,57 @@
 
     function crea({elementi,progetto,cambia,scegli,aggancia,modifica,anteprima}) {
         const {el,t,icona,bottone} = elementi;
+        const quadro = el('div','il-quadro-mappa');
+        quadro.setAttribute('role','region');
+        quadro.setAttribute('aria-label',t('Mappa dei concetti','Concept map'));
         const tavola = el('div','il-tavola');
         tavola.tabIndex = 0;
-        tavola.setAttribute('role','region');
-        tavola.setAttribute('aria-label',t('Mappa dei concetti','Concept map'));
+        tavola.setAttribute('role','group');
+        tavola.setAttribute('aria-label',t('Nodi e legami','Concepts and links'));
+        const vista = el('div','il-vista-mappa');
+        vista.setAttribute('role','group');
+        vista.setAttribute('aria-label',t('Vista mappa','Map view'));
+        const centra = bottone(t('Centra','Center'),ricentra);
+        centra.prepend(icona('scan'));
+        const riordina = bottone(t('Riordina','Arrange'),()=>{
+            cambia(M.riordina(progetto()),selezione);
+            ricentra();
+        });
+        const livelli = el('label','il-livelli');
+        const cursore = el('input');
+        cursore.type = 'range';
+        cursore.min = '0';
+        cursore.step = '1';
+        cursore.setAttribute('aria-label',t('Livelli','Levels'));
+        const numero = el('span');
+        numero.setAttribute('aria-hidden','true');
+        livelli.append(t('Livelli','Levels'),cursore,numero);
+        vista.append(centra,riordina,livelli);
+        quadro.append(tavola,vista);
+        // Il cursore non modifica il progetto né la cronologia.
+        let limite = Infinity;
+        cursore.addEventListener('input',()=>{
+            limite = cursore.valueAsNumber;
+            disegna();
+            scegli(perId.has(selezione) ? selezione : undefined);
+            ricentra();
+        });
+        function aggiornaComandi(p) {
+            const max = dati.livelli;
+            if (limite >= max) limite = Infinity;
+            cursore.max = String(max);
+            cursore.disabled = !max;
+            cursore.value = String(Math.min(limite,max));
+            numero.textContent = cursore.value + '/' + max;
+            cursore.setAttribute('aria-valuetext',!max ? t('Nessun ramo collegato','No connected branches') :
+                limite===Infinity ? t('Tutti i livelli','All levels') :
+                t('Fino al livello ','Up to level ')+limite+t(' di ',' of ')+max);
+            const orizzontale = p.mappa.orizzontale;
+            riordina.title = orizzontale ? t('Riordina dall’alto','Arrange top to bottom') :
+                t('Riordina da sinistra','Arrange left to right');
+            riordina.setAttribute('aria-description',riordina.title);
+            riordina.replaceChildren(icona(orizzontale ? 'arrow-down' : 'arrow-right'),t('Riordina','Arrange'));
+        }
         const foglio = el('div','il-spazio');
         const piano = el('div','il-piano');
         const linee = svg('svg',{'aria-hidden':'true',class:'il-linee'});
@@ -67,7 +115,7 @@
         linee.append(definizioni);
         foglio.append(piano);
         tavola.append(foglio);
-        let dati, perId, scala = 1, impostata, gesto, selezione;
+        let dati, perId, scala = 1, gesto, selezione;
         const bottoni = new Map(), archi = new Map();
         function posiziona(nodo,x,y) { nodo.style.left=x+'px'; nodo.style.top=y+'px'; }
         function lineeTra(n) {
@@ -98,19 +146,26 @@
         function ridimensiona() {
             if (!dati || !tavola.clientWidth) return;
             const fit = Math.min(1,tavola.clientWidth/dati.larghezza,tavola.clientHeight/dati.altezza);
-            scala = impostata || Math.max(.82,fit);
+            scala = Math.max(.82,fit);
             piano.style.transform = 'scale('+scala+')';
             piano.style.setProperty('--il-tocco', Math.ceil(44/scala)+'px');
             lineeTra();
         }
-        const osserva = new ResizeObserver(ridimensiona);
+        const osserva = new ResizeObserver(ricentra);
         osserva.observe(tavola);
-        function zoom(delta) {
-            impostata = delta ? Math.max(.65,Math.min(1.7,scala+delta)) : undefined;
+        function ricentra() {
+            if (!dati || !tavola.clientWidth || gesto) return;
             ridimensiona();
-            if (selezione) trova(selezione);
+            const n = perId.get(selezione) || perId.get(M.RADICE);
+            tavola.scrollLeft = n.x*scala - tavola.clientWidth/2;
+            tavola.scrollTop = n.y*scala - tavola.clientHeight/2;
         }
         function seleziona(id) {
+            // Una parola nella colonna può appartenere a un livello nascosto.
+            if (id && !perId.has(id) && limite !== Infinity) {
+                limite = Infinity;
+                disegna();
+            }
             selezione = id;
             for (const [k,b] of bottoni) b.setAttribute('aria-pressed',String(id===k));
         }
@@ -162,9 +217,11 @@
         function disegna() {
             gesto = null;
             const p = progetto(), prima = !dati;
-            dati = M.vista(p);
+            dati = M.vista(p,limite);
+            aggiornaComandi(p);
+            piano.classList.toggle('il-orizzontale',!!p.mappa.orizzontale);
             perId = new Map(dati.nodi.map(n => [n.id,n]));
-            const conLegame = new Set(dati.legami.flatMap(l=>[l.source,l.target]));
+            const conLegame = new Set(p.mappa.legami.flatMap(l=>[l.source,l.target]));
             bottoni.clear(); archi.clear();
             linee.replaceChildren(definizioni);
             piano.replaceChildren(linee);
@@ -182,7 +239,7 @@
                 archi.set(l.id,[path,b]);
             }
             for (const n of dati.nodi) {
-                const b = bottone('', () => { if (!b.sopprimi) scegli(n); });
+                const b = bottone('', () => { if (!b.sopprimi) scegli(n.id); });
                 b.className = 'il-nodo il-nodo-' + n.tipo;
                 b.style.width = w+'px'; b.style.height = h+'px';
                 const colore = K.stile(p,n.area);
@@ -209,12 +266,11 @@
                 piano.append(b);
                 bottoni.set(n.id,b);
             }
-            seleziona(selezione);
             window.safeCreateIcons?.();
-            ridimensiona();
-            if (prima) trova(M.RADICE);
+            if (prima) ricentra();
+            else ridimensiona();
         }
-        return {tavola, disegna, zoom, seleziona, trova, chiudi:()=>osserva.disconnect()};
+        return {quadro, disegna, seleziona, trova, nodo:id=>perId.get(id), chiudi:()=>osserva.disconnect()};
     }
     window.MappAIInquadraTavola = {crea};
 })();

@@ -172,7 +172,7 @@
         const orizzontale = m.orizzontale;
         const lato = orizzontale ? 'y' : 'x', asse = orizzontale ? 'x' : 'y';
         const passo = orizzontale ? 150 : CARD.dx;
-        const profondita = orizzontale ? 384 : CARD.dy;
+        const profondita = orizzontale ? 324 : CARD.dy;
         const inizio = orizzontale ? CARD.dx/2 : 75;
         const spazio = (orizzontale ? CARD.w : CARD.h) + 8;
         const ingombro = (orizzontale ? CARD.h : CARD.w) + 8;

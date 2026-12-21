@@ -31,17 +31,19 @@ Se hai evidenziato per sbaglio, in **Parole** tocca la matita accanto alla voce 
 ## Dalle parole alla tua mappa
 
 1. Scegli **Mappa** e scrivi il concetto centrale. Puoi anche dettarlo. Ritrovi i colori e i nomi già scelti. Crea altre aree oppure scegli **Lo decido dopo**. Se vuoi creare i primi rami, seleziona **Collega le aree al centro** prima di aprire la mappa.
-2. In **Parole** scegli un'area per ciascuna parola. Una parola libera appare vicino alla sua area. Per cambiare solo la posizione, trascina il nodo su uno spazio vuoto o scegli **Sposta**.
+2. Nella colonna di sinistra le parole sono raccolte per area. Tocca la parola per trovare il nodo, **p.1** per tornare al punto della prima pagina, oppure il simbolo colorato per aprire **Modifica**. Puoi correggere il titolo, cambiare area o crearne una. I rimandi restano sugli stessi passaggi del foglio. Una parola libera appare vicino alla sua area. Per spostarla trascina il nodo su uno spazio vuoto o scegli **Sposta**.
 3. Trascina la parola sopra un altro concetto oppure toccala e scegli **Collega**. Scegli il tipo di legame e l'altro concetto. Inserisci le parole che li uniscono. L'altoparlante accanto alla frase la legge per intero. Puoi spiegare il perché nel campo **Spiegazione del legame**.
 4. Conferma per vedere i nuovi livelli del ramo. Usa **Legame trasversale** per collegare la stessa parola ad altri concetti senza cambiarle livello. Tocca le parole di un legame per rivederlo. Con **Rivedi** ritrovi anche le parole libere.
 5. Tocca **Descrivi** per dare una definizione. Con **Fonte** torni al brano. In modalità **Evidenzia** puoi anche scegliere una parola con le frecce sulla tastiera e premere Invio.
-6. Tocca **Salva** per conservare il lavoro insieme alla lettura. Con **Foglio** torni alla pagina.
+6. **Centra** riporta in vista il nodo selezionato o il concetto centrale. **Riordina** alterna i rami dall'alto e da sinistra. Per recuperare le posizioni precedenti, tocca la freccia **Annulla ultima modifica** in alto.
+7. Trascina **Livelli** per vedere meno rami. I concetti senza livello restano visibili. Se scegli nella colonna una parola nascosta, si riaprono i livelli. Sotto la mappa trovi **Aree**, **Parole**, **Rivedi** ed **Esporta**.
+8. Tocca **Salva** per conservare il lavoro insieme alla lettura. Con **Foglio** torni alla pagina.
 
 Per dettare tocca il microfono del campo. Al primo uso l'iPad può chiedere il permesso per il microfono e il riconoscimento vocale. Puoi rifiutare e continuare con la tastiera. MappAI avvia la dettatura solo se è disponibile sul dispositivo. Quando leggi **Parla ora**, detta e tocca **Fine**. Controlla prima di confermare. Con **Annulla dettatura** torna il testo precedente.
 
 ## Dare la mappa al docente
 
-Con **Esporta** controlla il riepilogo. Se scegli **Esporta cartella**, indica dove salvare la copia in File. Per tenerla sul dispositivo scegli una cartella in **Sul mio iPad**. I contenuti che hai scritto o scelto come parole chiave sono inclusi. Foto, rimandi al foglio, testo integrale della scansione e audio restano esclusi.
+Con **Esporta** controlla il riepilogo. La copia include anche i livelli che hai nascosto. Se scegli **Esporta cartella**, indica dove salvare la copia in File. Per tenerla sul dispositivo scegli una cartella in **Sul mio iPad**. I contenuti che hai scritto o scelto come parole chiave sono inclusi. Foto, rimandi al foglio, testo integrale della scansione e audio restano esclusi.
 
 La consegna è separata. Passa la cartella intera al docente con il metodo concordato in classe. Il docente potrà aprirla con **Importa dal Vault**.
 

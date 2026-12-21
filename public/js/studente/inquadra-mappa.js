@@ -10,7 +10,7 @@
         const apri = bottone(t('Mappa','Map'), avvia);
         apri.prepend(icona('network'));
         comandi.append(apri);
-        let aperta = false, tavola, editor, pannello, indicazione, annulla, rivedi;
+        let aperta = false, tavola, editor, pannello, indicazione, annulla, rivedi, foglio;
         const indice = window.MappAIInquadraIndice.crea({elementi,progetto,cambia,aree,seleziona,raggiungi});
         function comando(nome, simbolo, azione) {
             const b = bottone('',azione);
@@ -76,7 +76,7 @@
             contenuto.append(editor);
             testata();
             const barra = el('div','il-barra-mappa');
-            const foglio = bottone(t('Foglio','Page'), chiudi);
+            foglio = bottone(t('Foglio','Page'), chiudi);
             foglio.prepend(icona('arrow-left'));
             const parole = bottone(t('Parole','Keywords'),async () => {
                 await raccolta.elenco();
@@ -91,18 +91,13 @@
             });
             const copia = bottone(t('Esporta','Export'),()=>esporta(copia));
             copia.prepend(icona('folder-output'));
-            barra.append(foglio,macro,parole,rivedi,copia,annulla);
-            const scala = el('div','il-zoom-mappa');
-            scala.append(comando(t('Riduci','Zoom out'),'minus',()=>tavola.zoom(-.15)),
-                comando(t('Vista iniziale','Initial view'),'scan',()=>tavola.zoom(0)),
-                comando(t('Ingrandisci','Zoom in'),'plus',()=>tavola.zoom(.15)),
-                comando(t('Riordina i nodi','Arrange nodes'),'layout-dashboard',()=>cambia(M.riordina(progetto()))));
-            barra.append(scala);
+            comandi.after(foglio,annulla);
+            barra.append(macro,parole,rivedi,copia);
             pannello = el('div','il-pannello-nodo');
             indicazione = el('p','il-indicazione');
             indicazione.setAttribute('role','status');
             tavola = window.MappAIInquadraTavola.crea({
-                elementi,progetto,cambia,scegli:n=>seleziona(n.id),modifica:legami.modifica,
+                elementi,progetto,cambia,scegli:seleziona,modifica:legami.modifica,
                 aggancia(n, vicino) {
                     const l = progetto().mappa.legami.find(l=>l.target===n.id && l.source===vicino.id);
                     if (l) return legami.modifica(l);
@@ -116,7 +111,7 @@
                         vicino.label + ' → ' + n.label + lv;
                 }
             });
-            editor.append(barra,tavola.tavola,indicazione,pannello);
+            editor.append(tavola.quadro,indicazione,pannello,barra);
             indicazione.hidden = true;
             disegna();
             foglio.focus({preventScroll:true});
@@ -185,7 +180,7 @@
             window.safeCreateIcons?.();
         }
         function sposta(id) {
-            const n = M.vista(progetto()).nodi.find(n=>n.id===id);
+            const n = tavola.nodo(id);
             const opzioni = [[t('Sinistra','Left'),'arrow-left',-60,0],[t('Alto','Up'),'arrow-up',0,-60],
                 [t('Basso','Down'),'arrow-down',0,60],[t('Destra','Right'),'arrow-right',60,0]];
             pannello.replaceChildren(el('strong','',n.label));
@@ -200,11 +195,17 @@
             pannello.append(bottone(t('Fine','Done'),()=>seleziona(id)));
             window.safeCreateIcons?.();
         }
+        function distruggi() {
+            if (!aperta) return;
+            aperta = false;
+            tavola.chiudi();
+            foglio.remove();
+            annulla.remove();
+            editor.remove();
+        }
         function chiudi() {
             if (!aperta) return false;
-            aperta=false;
-            tavola.chiudi();
-            editor.remove();
+            distruggi();
             contenuto.classList.remove('il-in-mappa');
             testata();
             raccolta.colonna();
@@ -213,7 +214,7 @@
             return true;
         }
         const legami = window.MappAIInquadraLegami.crea({elementi,campi,aree,progetto,cambia,seleziona});
-        return {chiudi, aperta:()=>aperta, distruggi() { if (aperta) tavola.chiudi(); }};
+        return {chiudi, aperta:()=>aperta, distruggi};
     }
     window.MappAIInquadraMappa = {monta};
 })();
