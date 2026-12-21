@@ -6,6 +6,8 @@ che rende l'app «MappAI Studente» quella che era già stata compilata una volt
   · UIFileSharingEnabled            la cartella Documenti compare nell'app File
   · LSSupportsOpeningDocumentsInPlace  i file si aprono sul posto, senza copie
   · TARGETED_DEVICE_FAMILY = 2      solo iPad — nel PROGETTO, non nel plist (5/10)
+  · MARKETING_VERSION e CURRENT_PROJECT_VERSION uguali in Debug e Release
+    anche dopo una nuova generazione del progetto
   · ITSAppUsesNonExemptEncryption = NO  niente crittografia propria (13/10): App Store
                                     Connect non chiede più la conformità all'esportazione
     python3 tools/plist-ipad.py [cartella ios]   (dopo `npx cap add ios`, prima di `cap sync`)
@@ -31,14 +33,52 @@ for f in (P, X):
     if not os.path.exists(f):
         sys.exit('manca ' + f + ': prima `npx cap add ios` (Node ≥ 22)')
 
-# ── il progetto: solo iPad ──────────────────────────────────────────────────
-RIGA = re.compile(r'^(\s*TARGETED_DEVICE_FAMILY = )[^;]*;', re.M)
+# Minimi riproducibili anche quando si riparte dal modello di Capacitor.
+# Per una nuova beta della stessa versione incrementare il solo numero di build.
+VERSIONE = '1.1'
+BUILD = '7'
+
+
+def numero(valore):
+    # In Xcode 1.10 è maggiore di 1.9. A parità di valore mantenere anche
+    # eventuali zeri finali, perché la stringa della versione identifica la beta.
+    parti = tuple(map(int, valore.split('.')))
+    return parti + (0,) * (3 - len(parti)), len(parti)
+
+
+def prepara_progetto(testo):
+    blocchi = re.findall(r'buildSettings = \{(.*?)\};\s*name = (\w+);', testo, re.S)
+    app = [(b, nome) for b, nome in blocchi if 'TARGETED_DEVICE_FAMILY' in b]
+    bundle = 'PRODUCT_BUNDLE_IDENTIFIER = com.insegnai.mappai.studente;'
+    if sorted(nome for _, nome in app) != ['Debug', 'Release'] or any(bundle not in b for b, _ in app):
+        sys.exit('Configurazioni iPad non riconosciute in ' + X)
+
+    modifiche = []
+    for chiave, valore in [('TARGETED_DEVICE_FAMILY', '2'),
+                           ('MARKETING_VERSION', VERSIONE),
+                           ('CURRENT_PROJECT_VERSION', BUILD)]:
+        riga = re.compile(r'^([ \t]*' + chiave + r'[ \t]*=[ \t]*)([^;\n]+);', re.M)
+        righe = [riga.findall(b) for b, _ in app]
+        if any(len(r) != 1 for r in righe) or len(riga.findall(testo)) != 2:
+            sys.exit(chiave + ' non univoca in Debug e Release di ' + X)
+        presenti = [r[0][1].strip() for r in righe]
+        if chiave == 'TARGETED_DEVICE_FAMILY':
+            if any(v not in ('2', '"1,2"') for v in presenti):
+                sys.exit('Configurazioni iPad non riconosciute in ' + X)
+        else:
+            if not all(re.fullmatch(r'[0-9]+(?:\.[0-9]+){0,2}', v) for v in presenti):
+                sys.exit(chiave + ' non numerica in ' + X)
+            valore = max([valore] + presenti, key=numero)
+        aggiornato = riga.sub(r'\g<1>' + valore + ';', testo)
+        if aggiornato != testo:
+            modifiche.append(chiave + ' = ' + valore)
+        testo = aggiornato
+    return testo, modifiche
+
+
 with open(X, encoding='utf-8') as f:
     pbx = f.read()
-trovate = RIGA.findall(pbx)
-if not trovate:
-    sys.exit('in ' + X + ' non c\'è nessuna riga TARGETED_DEVICE_FAMILY: il modello di Capacitor è cambiato, guardalo prima di aggiungerla')
-pbx2 = RIGA.sub(r'\g<1>2;', pbx)
+pbx2, fatto = prepara_progetto(pbx)
 if pbx2 != pbx:
     with open(X, 'w', encoding='utf-8') as f:
         f.write(pbx2)
@@ -73,6 +113,5 @@ if cambiate:
     with open(P, 'wb') as f:
         plistlib.dump(d, f)
 
-fatto = (['TARGETED_DEVICE_FAMILY = 2 (' + str(len(trovate)) + ' configurazioni)'] if pbx2 != pbx else []) + \
-    [('tolta: ' if k not in d else 'scritta: ') + k for k in cambiate]
+fatto.extend(('tolta: ' if k not in d else 'scritta: ') + k for k in cambiate)
 print('ios ok · ' + ('; '.join(fatto) if fatto else 'già a posto'))
