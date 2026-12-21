@@ -1,0 +1,53 @@
+# Studente · Leggi e Biblioteca dopo il collaudo su iPad
+
+Stato — approvato da Giacomo in chat. Prima interfaccia e salvataggio, poi dettatura. Approvato l'ADR 0044 anche per la prima scansione. Feedback dalla build 1.1 (7) installata via cavo. Base Studente `5ff0cd0`.
+
+## 1. Obiettivo unico
+
+Affinare l'interfaccia della lettura e il passaggio tra le sue sezioni, conservando l'impaginazione di Leggi e Biblioteca. Attuare il [salvataggio al cambio di sezione](../../../MappAI%20re/docs/adr/0044-salvataggio-al-cambio-di-sezione.md) dopo la decisione di Giacomo.
+
+## 2. File consentiti
+
+- `public/js/studente/inquadra*.js` per le funzioni di lettura e l'interazione con Biblioteca, Parole e Mappa
+- `public/js/studente/cabina.js`
+- `public/css/inquadra*.css`
+- `public/index.html` per i riferimenti alle risorse interessate
+- `tests/inquadra*.test.js`
+- `tools/inquadra/banco.cjs`
+- `docs/tasks/lettura-ipad-interfaccia.md`
+- `docs/HANDOFF.md`
+- `LEGGIMI-studente.md`
+
+## 3. File vietati
+
+- `public/js/app.js`
+- `public/js/mappai-*.js` e copie condivise
+- `plugins/`
+- `ios/` salvo la copia isolata di compilazione
+- `public/demo/` salvo l'esclusione delle risorse non distribuibili dalla build di prova
+
+## 4. Input e output
+
+In primo livello Studia ha il puntino, Leggi la cornice e Biblioteca i libri. Il cerchio di Biblioteca apre i controlli di Aspetto, togliendo il pulsante dalla sua vista. Il cerchio di Studia continua ad aprire la Cabina attuale. In Leggi il pannello contiene le impostazioni di lettura. Le due sezioni mantengono la loro impaginazione. In alto a destra, nell'ordine, Evidenzia, Parole, Mappa, Salva o Salvata. Nel lettore l'uscita passa dalle briciole.
+
+I comandi di lettura sono in basso a sinistra. Un comando cicla Foto, Testo e Mista. Un altro alterna Parola e Frasi. Ciascuno mantiene la larghezza dell'etichetta più lunga con 10 px per lato. Zona è disponibile in Foto e Mista. Riga è disponibile in Testo e Mista. Il pinch ridimensiona la foto e la posizione di parole ed evidenziatori resta coerente. Un comando utilizzabile senza pinch rimane disponibile. Evidenzia nasconde i comandi e le indicazioni di ascolto durante la selezione, conservando i segni già salvati.
+
+Parole apre il pannello Parole chiave, più largo del 30% in orizzontale entro i bordi dello schermo. Sotto «Area tematica» un menu a bolla mostra Tutte, Da sistemare e le aree con nome, simbolo e sfondo assegnato. Il selettore della singola parola offre colore e simbolo, etichette per VoiceOver e 10 px a destra del chevron. Nuova area e Modifica area seguono il filtro. Modifica area si abilita solo con una delle aree dell'allievo selezionata.
+
+## 5. Vincoli
+
+GUIDA §3. Riusare i componenti grafici locali e coordinare la testata con ADMIN restyle. Conservare modalità verifica temporanea, separazione dal Vault e controlli da tastiera. Nessun cambiamento a Docente o formato di esportazione.
+
+## 6. Prove
+
+Comandi reali del lettore e dei menu nel banco iPad. Studia, Leggi e Biblioteca, ritorno e apertura della Cabina, misure dei toggle, riordino dei comandi e limiti di Zona e Riga, lettura e selezione durante e dopo lo zoom, Evidenzia, filtro e modifica area con tocco e tastiera, orientamenti verticale e orizzontale. Attraverso Biblioteca verificare che i salvataggi automatici riaprano foto e progetto corretti, che un errore lasci aperto il lettore e che Verifica non crei letture. `npm test`, `npm run verifica` e inventario dei file modificati. Pinch fisico e VoiceOver restano prove su iPad.
+
+## 7. Criterio Done
+
+- [ ] Interfaccia del lettore e Parole verificata in verticale e orizzontale.
+- [ ] Salvataggio e navigazione verificati anche se il disco rifiuta la scrittura.
+- [ ] Collaudo sul dispositivo con Giacomo — aspetta Giacomo.
+
+## 8. Condizioni di stop
+
+Layout di ADMIN incompatibile, cambiamento a formati condivisi, rischio di perdita dati, modifica concorrente, esito privacy bloccante oppure test regressivo non spiegato.
