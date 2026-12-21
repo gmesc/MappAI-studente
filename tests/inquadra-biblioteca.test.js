@@ -119,20 +119,30 @@ test('Se manca spazio il documento resta leggibile e si può ritentare', conChro
     assert.deepEqual(p.errori,[]);
 });
 
-test('Aggiungere una pagina richiede un altro salvataggio. Abbandonando la modifica rimane il documento precedente', conChrome, async t => {
+test('La prima scansione si salva passando a Studia e si riapre dalla Biblioteca', conChrome, async t => {
+    const p = await crea(t);
+    await scegli(p, 'Studia');
+    await p.locator('.il-box .il-foto').waitFor({state:'hidden'});
+    assert.equal(await radice(p).innerText(), 'Studia');
+    await scegli(p, 'Biblioteca');
+    await p.locator('.il-libro').getByText('I semi in viaggio', {exact:true}).tap();
+    await p.locator('.il-foto img').waitFor();
+    await premi(p,'Riprendi');
+    assert.equal(await p.evaluate(() => provaFoglio.audio.at(-1)), 'I semi in viaggio');
+    assert.equal(await p.locator('.il-libro').count(), 0);
+    assert.deepEqual(p.errori, []);
+});
+
+test('Il ritorno all’elenco della Biblioteca salva la pagina aggiunta sullo stesso documento', conChrome, async t => {
     const p = await crea(t);
     await salva(p, 'Scienze');
     await premi(p,'Aggiungi pagina');
     await pulsante(p,'Salva').waitFor();
     assert.equal((await p.evaluate(() => MappAIInquadraArchivio.crea().lista()))[0].totale, 1);
     await scegli(p, 'Biblioteca');
-    await premi(p, 'Chiudi lettura');
     await p.locator('.il-libro').getByText('Scienze').tap();
     await p.locator('.il-foto img').waitFor();
-    assert.ok(!await pulsante(p,'Pagina successiva').isVisible());
-    await premi(p,'Aggiungi pagina');
-    await premi(p,'Salva');
-    await p.locator('.il-salvata').waitFor();
+    assert.ok(await pulsante(p,'Pagina precedente').isEnabled());
     const letture = await p.evaluate(() => MappAIInquadraArchivio.crea().lista());
     assert.equal(letture.length, 1);
     assert.equal(letture[0].punto.indice, 1);
@@ -140,7 +150,7 @@ test('Aggiungere una pagina richiede un altro salvataggio. Abbandonando la modif
     assert.deepEqual(p.errori, []);
 });
 
-test('Biblioteca non disponibile, lettura temporanea disponibile senza generare dati', conChrome, async t => {
+test('Una Biblioteca non disponibile lascia aperta la lettura quando si prova a uscire', conChrome, async t => {
     const p = await avvia(t);
     await p.evaluate(() => {
         window.interrogazioni = 0;
@@ -156,8 +166,10 @@ test('Biblioteca non disponibile, lettura temporanea disponibile senza generare 
     await premi(p,'Fotografa');
     await premi(p,'Ascolta');
     assert.equal(await p.evaluate(() => provaFoglio.audio.at(-1)), 'I semi in viaggio');
-    await p.keyboard.press('Escape');
-    await premi(p,'Chiudi lettura');
-    assert.equal(await p.evaluate(() => interrogazioni), 1);
+    await scegli(p, 'Studia');
+    await p.locator('.il-avviso').filter({hasText:/Biblioteca non è disponibile/i}).waitFor();
+    assert.ok(await p.locator('.il-foto img').isVisible());
+    assert.ok(await pulsante(p,'Salva').isVisible());
+    assert.equal(await p.evaluate(() => interrogazioni), 2);
     assert.deepEqual(p.errori, []);
 });

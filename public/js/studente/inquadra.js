@@ -89,7 +89,7 @@
         const pagine = [];
         let box, contenuto, avviso, lettore, occupato = false, chiuso = false;
         const elementi = { t, el, bottone, scelta, opzione, icona };
-        let biblioteca, volume, modifica = false, sezione = destinazione, salvataggio = false;
+        let biblioteca, volume, modifica = false, sezione = destinazione, salvataggio = false, inUscita = false;
         let progetto = K.nuovo();
         function aggiorna(p) {
             if (opzioni.verifica || chiuso || !progettoAttivo()) return;
@@ -114,14 +114,15 @@
                 }
             });
         }
-        async function salva() {
-            if (salvataggio || occupato || !pagine.length || opzioni.verifica || chiuso) return;
+        async function salva(automatico = false) {
+            if (salvataggio || occupato || !pagine.length || opzioni.verifica || chiuso) return false;
             salvataggio = true;
             lettore.pausa();
             avvisa('');
             try {
-                const titolo = volume?.titolo || await biblioteca.chiedi('nuova', titoloIniziale());
-                if (!titolo || chiuso) return;
+                const titolo = volume?.titolo || (automatico ? titoloIniziale() :
+                    await biblioteca.chiedi('nuova', titoloIniziale()));
+                if (!titolo || chiuso) return false;
                 contenuto.setAttribute('aria-busy','true');
                 await scrittura;
                 const punto = lettore.posizione();
@@ -132,10 +133,16 @@
                     lingua:opzioni.lingua, verifica:opzioni.verifica});
                 ultimoSegno = JSON.stringify(punto);
                 modifica = progetto !== versione;
-                sezione = 'biblioteca';
-                testata(lettore.indice());
+                if (!automatico) {
+                    sezione = 'biblioteca';
+                    testata(lettore.indice());
+                }
                 aggiornamento();
-            } catch (e) { avvisa(biblioteca.errore(e)); }
+                return !modifica;
+            } catch (e) {
+                avvisa(biblioteca.errore(e));
+                return false;
+            }
             finally {
                 contenuto.removeAttribute('aria-busy');
                 salvataggio = false;
@@ -145,7 +152,7 @@
             const salvaBtn = box.querySelector('.il-salva');
             if (salvaBtn) salvaBtn.remove();
             if (!pagine.length || opzioni.verifica) return;
-            const comando = modifica ? bottone(t('Salva', 'Save'), salva, 'il-salva il-primario') :
+            const comando = modifica ? bottone(t('Salva', 'Save'), () => salva(), 'il-salva il-primario') :
                 el('span', 'il-salva il-salvata', t('Salvata', 'Saved'));
             comando.prepend(icona(modifica ? 'bookmark' : 'check'));
             if (!modifica) comando.setAttribute('role','status');
@@ -165,16 +172,12 @@
             modifica = false;
             mostraPagina(scheda.punto.indice, scheda.punto);
         }
-        async function confermaUscita() {
-            if (!modifica) return true;
+        async function confermaFineVerifica() {
             lettore?.pausa();
             const scelta = await window.MappAIModal.open({
                 titolo: t('Chiudere la lettura?', 'Close this reading?'), icona: 'book-open', taglia: 's',
-                invio: false, sezioni: [{testo:volume
-                    ? t('Perderai le modifiche non salvate. La copia in Biblioteca resta disponibile.',
-                        'Unsaved changes will be lost. The saved copy stays in Library.')
-                    : t('Le foto e il testo di questa lettura andranno persi.',
-                        'The photos and text from this reading will be discarded.')}],
+                invio: false, sezioni: [{testo: t('Le foto e il testo di questa lettura andranno persi.',
+                    'The photos and text from this reading will be discarded.')}],
                 azioni: [{ id:'resta', etichetta:t('Resta qui', 'Stay here') },
                     { id:'chiudi', etichetta:t('Chiudi lettura', 'Close reading'), ruolo:'distruttivo' }]
             });
@@ -184,9 +187,16 @@
             if (!lettore?.indietro()) return vai(volume ? 'biblioteca' : 'studia');
         }
         async function vai(id) {
-            if (salvataggio || chiuso || (opzioni.verifica && id === 'biblioteca')) return;
+            if (inUscita || salvataggio || chiuso || (opzioni.verifica && id === 'biblioteca')) return;
             if (sezione === id && !pagine.length && id === 'leggi') return;
-            if (pagine.length && !await confermaUscita()) return;
+            inUscita = true;
+            try {
+                if (pagine.length && opzioni.verifica && !await confermaFineVerifica()) return;
+                if (modifica && !opzioni.verifica && !await salva(true)) return;
+                await cambiaSezione(id);
+            } finally { inUscita = false; }
+        }
+        async function cambiaSezione(id) {
             if (chiuso) return;
             Camera.annulla();
             biblioteca.chiudi();
@@ -326,6 +336,7 @@
                 box = finestra;
                 document.body.classList.add('il-aperto');
                 box.classList.add('il-box', 'mm-box--piena');
+                box.querySelector('.mm-close').hidden = true;
                 box.querySelector('.mm-close').addEventListener('click', e => {
                     if (!chiusuraConfermata && pagine.length) { e.stopPropagation(); esci(); }
                 });
