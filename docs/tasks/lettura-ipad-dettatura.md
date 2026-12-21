@@ -14,8 +14,10 @@ Identificare il punto in cui si ferma la dettatura e correggere gli errori ripro
 - `public/js/studente/inquadra-campi.js`
 - `public/index.html` per le risorse aggiornate
 - `tools/plist-ipad.py` per i soli permessi richiesti
-- `tests/inquadra*.test.js` e `tools/inquadra/` per le prove della dettatura
-- `docs/tasks/lettura-ipad-dettatura.md` e `docs/HANDOFF.md`
+- `tests/inquadra*.test.js` per le prove della dettatura
+- `tools/inquadra/` per il banco di prova
+- `docs/tasks/lettura-ipad-dettatura.md`
+- `docs/HANDOFF.md`
 
 ## 3. File vietati
 

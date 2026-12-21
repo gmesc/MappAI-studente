@@ -56,19 +56,22 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             let d = Dettatura(id: id, lingua: call.getString("lingua") ?? "it")
             self.microfono = d
-            d.ricevi = { [weak self] testo, versione, fine in
+            d.ricevi = { [weak self] testo, versione in
                 guard let self = self, self.microfono?.id == id, self.paginaLocale,
-                      let web = self.bridge?.webView else { fine(false); return }
+                      let web = self.bridge?.webView else { return }
                 web.callAsyncJavaScript("return window.MappAIInquadraDettatura.ricevi(id, testo, versione)",
-                    arguments: ["id": id, "testo": testo, "versione": versione], in: nil, in: .page) { risposta in
-                    if case let .success(ok) = risposta { fine(ok as? Bool == true) }
-                    else { fine(false) }
-                }
+                    arguments: ["id": id, "testo": testo, "versione": versione], in: nil, in: .page,
+                    completionHandler: nil)
             }
-            d.conclusione = { [weak self] annullata, errore in
+            d.conclusione = { [weak self] esito in
                 if self?.microfono?.id == id { self?.microfono = nil }
-                if let errore = errore { call.reject("Dettatura interrotta", errore) }
-                else { call.resolve(["annullata": annullata]) }
+                switch esito {
+                case .annullata: call.resolve(["annullata": true])
+                case .errore(let codice): call.reject("Dettatura interrotta", codice)
+                case .testo(let testo):
+                    guard self?.paginaLocale == true else { call.reject("Dettatura interrotta", "INTERROTTA"); return }
+                    call.resolve(["annullata": false, "testo": testo])
+                }
             }
             d.avvia()
         }

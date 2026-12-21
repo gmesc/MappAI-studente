@@ -10,6 +10,7 @@ function finto() {
             return new Promise((ok,ko)=>{ stato.concludi=ok; stato.errore=ko; });
         },
         fineDettatura(parametri) {
+            stato.chiusure = (stato.chiusure || 0) + 1;
             stato.fine = parametri;
             if (parametri.annulla) stato.concludi({annullata:true});
         }
@@ -32,6 +33,18 @@ test('La dettatura non manda contenuto al plugin. Solo la richiesta attiva aggio
     assert.equal(await esito,'Il vento porta i semi.');
     assert.deepEqual(mostrate,['Il vento','Il vento porta i semi.']);
     assert.equal(D.ricevi(sessione,'Dopo',4),false);
+});
+
+test('Fine invia un solo comando e il risultato finale arriva anche senza l’ultima anteprima', async () => {
+    const plugin = finto(), mostrate = [];
+    const esito = D.avvia(plugin,'it',testo=>mostrate.push(testo));
+    D.ricevi(plugin.comandi[0].sessione,'I semi',1);
+    D.fine();
+    D.fine();
+    plugin.concludi({annullata:false, testo:'I semi crescono.'});
+    assert.equal(await esito,'I semi crescono.');
+    assert.equal(plugin.chiusure,1);
+    assert.deepEqual(mostrate,['I semi']);
 });
 
 test('Se annullo o il riconoscimento locale è assente non resta alcuna trascrizione', async () => {

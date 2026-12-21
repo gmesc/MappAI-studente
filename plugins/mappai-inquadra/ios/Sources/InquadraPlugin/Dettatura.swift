@@ -5,6 +5,12 @@ import UIKit
 /// I buffer del microfono vanno direttamente al riconoscitore locale. Le
 /// transizioni e la consegna delle ipotesi alla vista passano dal main thread.
 @MainActor final class Dettatura: NSObject {
+    enum Esito {
+        case annullata
+        case errore(String)
+        case testo(String)
+    }
+
     let id: String
     private let lingua: String
     private let motore = AVAudioEngine()
@@ -19,8 +25,8 @@ import UIKit
     private var ultima = ""
     private var versione = 0
 
-    var ricevi: ((String, Int, @escaping (Bool) -> Void) -> Void)?
-    var conclusione: ((Bool, String?) -> Void)?
+    var ricevi: ((String, Int) -> Void)?
+    var conclusione: ((Esito) -> Void)?
 
     init(id: String, lingua: String) {
         self.id = id
@@ -28,29 +34,24 @@ import UIKit
     }
 
     func avvia() {
-        let regioni = ["it": ["it-IT", "it-CH"], "fr": ["fr-FR", "fr-CH"],
-                       "de": ["de-DE", "de-CH"], "en": ["en-US", "en-GB"]]
-        for locale in regioni[lingua] ?? [] {
-            if let r = SFSpeechRecognizer(locale: Locale(identifier: locale)), r.supportsOnDeviceRecognition {
-                riconoscitore = r
-                break
-            }
-        }
-        guard riconoscitore != nil else { chiudi(errore: "NON_LOCALE"); return }
         // Evitare una seconda richiesta se un permesso è già negato. Nessun
         // ingresso audio prima del consenso a entrambi e del controllo locale.
         let stato = SFSpeechRecognizer.authorizationStatus()
-        guard stato == .authorized || stato == .notDetermined else { chiudi(errore: "RICONOSCIMENTO"); return }
+        guard stato == .authorized || stato == .notDetermined else { chiudi(.errore("RICONOSCIMENTO")); return }
         NotificationCenter.default.addObserver(self, selector: #selector(interrotta),
             name: UIApplication.didEnterBackgroundNotification, object: nil)
         chiediMicrofono()
     }
 
     private func chiediRiconoscimento() {
+        if SFSpeechRecognizer.authorizationStatus() == .authorized {
+            inizia()
+            return
+        }
         SFSpeechRecognizer.requestAuthorization { [weak self] stato in
             DispatchQueue.main.async {
                 guard let self = self, !self.terminata else { return }
-                guard stato == .authorized else { self.chiudi(errore: "RICONOSCIMENTO"); return }
+                guard stato == .authorized else { self.chiudi(.errore("RICONOSCIMENTO")); return }
                 self.inizia()
             }
         }
@@ -60,11 +61,27 @@ import UIKit
         let risposta: @Sendable (Bool) -> Void = { [weak self] si in
             DispatchQueue.main.async {
                 guard let self = self, !self.terminata else { return }
-                if si { self.chiediRiconoscimento() } else { self.chiudi(errore: "MICROFONO") }
+                if si { self.chiediRiconoscimento() } else { self.chiudi(.errore("MICROFONO")) }
             }
         }
         if #available(iOS 17, *) { AVAudioApplication.requestRecordPermission(completionHandler: risposta) }
         else { AVAudioSession.sharedInstance().requestRecordPermission(risposta) }
+    }
+
+    private func riconoscitoreDisponibile() -> SFSpeechRecognizer? {
+        let regioni = ["it": ["it-IT", "it-CH"], "fr": ["fr-FR", "fr-CH"],
+                       "de": ["de-DE", "de-CH"], "en": ["en-US", "en-GB"]]
+        let preferite = Locale.preferredLanguages.filter { $0.hasPrefix(lingua + "-") || $0 == lingua }
+        var visti = Set<String>()
+        var localePrevista = false
+        for id in preferite + (regioni[lingua] ?? []) where visti.insert(id).inserted {
+            guard let alternativa = SFSpeechRecognizer(locale: Locale(identifier: id)),
+                  alternativa.supportsOnDeviceRecognition else { continue }
+            localePrevista = true
+            if alternativa.isAvailable { return alternativa }
+        }
+        chiudi(.errore(localePrevista ? "RICONOSCITORE" : "NON_LOCALE"))
+        return nil
     }
 
     @objc private func inizia() {
@@ -75,11 +92,12 @@ import UIKit
             // La finestra del primo permesso può chiudersi appena dopo il consenso.
             centro.addObserver(self, selector: #selector(inizia),
                 name: UIApplication.didBecomeActiveNotification, object: nil)
+            attendi(5) { [weak self] in self?.chiudi(.errore("INTERROTTA")) }
             return
         }
-        guard let riconoscitore = riconoscitore, riconoscitore.supportsOnDeviceRecognition,
-              riconoscitore.isAvailable else { chiudi(errore: "NON_LOCALE"); return }
-        guard UIApplication.shared.applicationState == .active else { chiudi(annullata: true); return }
+        guard UIApplication.shared.applicationState == .active else { chiudi(.annullata); return }
+        guard let riconoscitore = riconoscitoreDisponibile() else { return }
+        self.riconoscitore = riconoscitore
         let sessione = AVAudioSession.sharedInstance()
         do {
             precedente = (sessione.category, sessione.mode, sessione.categoryOptions)
@@ -87,7 +105,7 @@ import UIKit
             try sessione.setActive(true)
             let ingresso = motore.inputNode
             let formato = ingresso.outputFormat(forBus: 0)
-            guard formato.channelCount > 0 && formato.sampleRate > 0 else { chiudi(errore: "INGRESSO"); return }
+            guard formato.channelCount > 0 && formato.sampleRate > 0 else { chiudi(.errore("INGRESSO")); return }
             let r = SFSpeechAudioBufferRecognitionRequest()
             r.requiresOnDeviceRecognition = true
             r.shouldReportPartialResults = true
@@ -99,25 +117,30 @@ import UIKit
             }
             collegata = true
             motore.prepare()
-            try motore.start()
             lavoro = riconoscitore.recognitionTask(with: r) { [weak self] risultato, errore in
                 let testo = risultato?.bestTranscription.formattedString
-                let finale = risultato?.isFinal == true || errore != nil
+                let finale = risultato?.isFinal == true
+                let motivo = errore.map { DettaturaErrori.codice($0 as NSError) }
                 DispatchQueue.main.async {
                     guard let self = self, !self.terminata else { return }
                     if let testo = testo, !testo.isEmpty { self.ultima = testo }
                     if finale { self.consegna() }
+                    else if let motivo {
+                        if self.inChiusura && !self.ultima.isEmpty { self.consegna() }
+                        else { self.chiudi(.errore(motivo)) }
+                    }
                     else if testo != nil && !self.inChiusura { self.aggiorna() }
                 }
             }
+            try motore.start()
             aggiorna() // ipotesi vuota: l'ingresso è pronto, l'allievo può parlare
             attendi(55) { [weak self] in self?.fine() }
-        } catch { chiudi(errore: "INGRESSO") }
+        } catch { chiudi(.errore("INGRESSO")) }
     }
 
     private func aggiorna() {
         versione += 1
-        ricevi?(ultima, versione) { _ in }
+        ricevi?(ultima, versione)
     }
 
     private func attendi(_ secondi: Double, _ azione: @escaping () -> Void) {
@@ -134,6 +157,9 @@ import UIKit
             motore.inputNode.removeTap(onBus: 0)
             richiesta?.endAudio()
         }
+    }
+
+    private func ripristinaAudio() {
         if let (categoria, modo, opzioni) = precedente {
             precedente = nil
             let s = AVAudioSession.sharedInstance()
@@ -143,44 +169,41 @@ import UIKit
     }
 
     func fine() {
-        guard !terminata, !inChiusura else { return }
-        guard collegata else { annulla(); return }
+        guard !terminata, !inChiusura, collegata else { return }
+        inChiusura = true
         fermaIngresso()
-        lavoro?.finish()
-        attendi(2) { [weak self] in self?.consegna() }
+        attendi(5) { [weak self] in
+            guard let self else { return }
+            if self.ultima.isEmpty { self.chiudi(.errore("RICONOSCITORE")) }
+            else { self.consegna() }
+        }
     }
 
-    func annulla() { chiudi(annullata: true) }
+    func annulla() { chiudi(.annullata) }
 
     @objc private func interrotta() {
         DispatchQueue.main.async { [weak self] in self?.annulla() }
     }
 
     private func consegna() {
-        guard !terminata, !inChiusura else { return }
-        inChiusura = true
-        fermaIngresso()
-        guard !ultima.isEmpty else { chiudi(errore: "SILENZIO"); return }
-        versione += 1
-        attendi(4) { [weak self] in self?.chiudi(errore: "INTERROTTA") }
-        ricevi?(ultima, versione) { [weak self] ok in
-            self?.chiudi(errore: ok ? nil : "INTERROTTA")
-        }
+        let testo = ultima.trimmingCharacters(in: .whitespacesAndNewlines)
+        chiudi(testo.isEmpty ? .errore("SILENZIO") : .testo(testo))
     }
 
-    private func chiudi(annullata: Bool = false, errore: String? = nil) {
+    private func chiudi(_ esito: Esito) {
         guard !terminata else { return }
         terminata = true
         NotificationCenter.default.removeObserver(self)
         scadenza?.cancel()
         fermaIngresso()
         lavoro?.cancel()
+        ripristinaAudio()
         lavoro = nil
         richiesta = nil
         riconoscitore = nil
         ricevi = nil
         ultima = ""
-        conclusione?(annullata, errore)
+        conclusione?(esito)
         conclusione = nil
     }
 }

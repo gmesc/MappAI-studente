@@ -150,6 +150,31 @@ test('La dettatura parte soltanto dal microfono scelto. Se annullo torna il test
     assert.deepEqual(p.errori,[]);
 });
 
+test('Il campo attende il microfono, conferma la frase finale e distingue un errore audio', conChrome, async t=>{
+    const p = await prepara(t);
+    const nome = campo(p,'Concetto centrale');
+    await nome.fill('I semi');
+    await p.evaluate(()=>{provaFoglio.caso='attendeVoce';});
+    await premi(p,'Detta Concetto centrale');
+    const fine = pulsante(p,'Fine dettatura');
+    assert.ok(await fine.isDisabled());
+    assert.ok(await pulsante(p,'Annulla dettatura').isEnabled());
+    await p.evaluate(()=>provaFoglio.microfonoPronto());
+    await p.getByText(/Parla ora/).waitFor();
+    assert.ok(await fine.isEnabled());
+    await p.evaluate(()=>provaFoglio.detta('in'));
+    await fine.tap();
+    assert.ok(await fine.isDisabled());
+    await p.evaluate(()=>provaFoglio.fineVoce({annullata:false,testo:'in viaggio'}));
+    await p.getByText(/Controlla il testo/).waitFor();
+    assert.equal(await nome.inputValue(),'I semi in viaggio');
+    await p.evaluate(()=>{provaFoglio.caso='ingressoAudio';});
+    await premi(p,'Detta Concetto centrale');
+    await p.getByText(/Non riesco ad avviare il microfono/i).waitFor();
+    assert.equal(await nome.inputValue(),'I semi in viaggio');
+    assert.deepEqual(p.errori,[]);
+});
+
 test('Un legame trasversale lascia il livello invariato. Rivedi rende accessibili anche i legami completi', conChrome,async t => {
     const p = await prepara(t);
     await disegna(p,true);

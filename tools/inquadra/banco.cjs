@@ -47,12 +47,16 @@ function installa({ caso, nativa, spento, lingua }) {
             },
             async detta({sessione}) {
                 if (prova.caso === 'microfono') throw {code:'MICROFONO'};
+                if (prova.caso === 'ingressoAudio') throw {code:'INGRESSO'};
                 let versione = 0;
                 prova.detta = testo => window.MappAIInquadraDettatura.ricevi(sessione,testo,++versione);
-                prova.detta('');
+                prova.microfonoPronto = () => prova.detta('');
+                if (prova.caso !== 'attendeVoce') prova.microfonoPronto();
                 return new Promise(r => {prova.fineVoce = r;});
             },
-            async fineDettatura({annulla}) { prova.fineVoce?.({annullata:annulla}); },
+            async fineDettatura({annulla}) {
+                if (annulla || prova.caso !== 'attendeVoce') prova.fineVoce?.({annullata:annulla});
+            },
             async scatta(opzioni) {
                 prova.opzioni.push(opzioni);
                 if (prova.caso === 'negata') throw { code: 'NEGATA' };

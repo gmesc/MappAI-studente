@@ -11,11 +11,13 @@
         if (attiva) throw errore('OCCUPATA');
         if (!plugin?.detta || !plugin?.fineDettatura) throw errore('NON_LOCALE');
         const sessione = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-        const s = {sessione, plugin, testo:'', versione:-1, mostra};
+        const s = {sessione, plugin, testo:'', versione:-1, mostra, inChiusura:false};
         attiva = s;
         try {
             const esito = await plugin.detta({sessione,lingua});
-            return attiva === s && !esito?.annullata ? s.testo.trim() : '';
+            if (attiva !== s || esito?.annullata) return '';
+            const finale = typeof esito?.testo === 'string' ? esito.testo : s.testo;
+            return finale.trim();
         } catch (e) {
             if (attiva !== s) return '';
             throw e;
@@ -31,8 +33,9 @@
     }
     function termina(annulla) {
         const s = attiva;
-        if (!s) return;
+        if (!s || (!annulla && s.inChiusura)) return;
         if (annulla) attiva = null;
+        else s.inChiusura = true;
         try { Promise.resolve(s.plugin.fineDettatura({sessione:s.sessione,annulla})).catch(() => {}); } catch (_) {}
     }
     function inserisci(prima, da, a, dettato) {

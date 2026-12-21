@@ -37,6 +37,16 @@
                 if (e?.code === 'RICONOSCIMENTO') return t('Consenti il riconoscimento vocale nelle impostazioni dell’iPad oppure scrivi.',
                     'Allow speech recognition in iPad settings or type instead.');
                 if (e?.code === 'SILENZIO') return t('Non ho sentito parole. Riprova o scrivi.', 'No words heard. Try again or type.');
+                if (e?.code === 'INGRESSO') return t('Non riesco ad avviare il microfono. Controlla gli accessori audio e riprova.',
+                    'Could not start the microphone. Check audio accessories and try again.');
+                if (e?.code === 'RISORSE_VOCE') return t('Mancano i dati per la dettatura locale in questa lingua.',
+                    'On-device dictation data for this language is missing.');
+                if (e?.code === 'DETTATURA_DISATTIVATA') return t('Controlla che Dettatura sia attiva in Impostazioni › Generali › Tastiera.',
+                    'Check that Dictation is enabled in Settings › General › Keyboard.');
+                if (e?.code === 'OCCUPATA') return t('C’è già una sessione in corso. Attendi e riprova.',
+                    'A session is already running. Wait a moment and try again.');
+                if (e?.code === 'RICONOSCITORE' || e?.code === 'INTERROTTA') return t('Il riconoscimento vocale si è interrotto. Riprova o scrivi.',
+                    'Speech recognition stopped. Try again or type.');
                 return t('Dettatura locale non disponibile. Puoi usare la tastiera.', 'On-device dictation unavailable. You can type instead.');
             }
             function campo(nome, valore, {lungo = false, limite = 120} = {}) {
@@ -53,9 +63,15 @@
                 ripeti.title = ripeti.getAttribute('aria-label');
                 ripeti.append(icona('volume-2'));
                 ripeti.disabled = !campo.value.trim();
+                let pronto = false, finendo = false;
                 const microfono = bottone('', () => {
                     if (!inCorso) detta();
-                    else if (inCorso === campo) D.fine();
+                    else if (inCorso === campo && pronto && !finendo) {
+                        finendo = true;
+                        microfono.disabled = true;
+                        nota.textContent = t('Completo la trascrizione…','Finishing the transcription…');
+                        D.fine();
+                    }
                 });
                 const annulla = bottone(t('Annulla dettatura','Cancel dictation'), () => D.annulla());
                 const titolo = el('span','',nome);
@@ -66,6 +82,7 @@
                     microfono.setAttribute('aria-label',etichetta);
                     microfono.setAttribute('aria-pressed',String(attivo));
                     microfono.title = etichetta;
+                    microfono.disabled = attivo && !pronto;
                     microfono.replaceChildren(icona(attivo ? 'square' : 'mic'));
                     if (attivo) microfono.append(t('Fine','Done'));
                     ripeti.disabled = attivo || !campo.value.trim();
@@ -78,6 +95,7 @@
                     const da = selezionato ? campo.selectionStart : testo.length;
                     const a = selezionato ? campo.selectionEnd : testo.length;
                     inCorso = campo;
+                    pronto = finendo = false;
                     disegna(true);
                     controlla();
                     let finale = testo;
@@ -87,10 +105,12 @@
                     try {
                         const risultato = await D.avvia(window.MappAIStudenteFS.plugin('Inquadra'),lingua, ipotesi => {
                             if (chiuso) return;
+                            pronto = true;
+                            microfono.disabled = finendo;
                             const proposta = D.inserisci(testo,da,a,ipotesi);
                             campo.value = proposta.length > limite ? testo : proposta;
                             campo.dispatchEvent(new Event('input',{bubbles:true}));
-                            nota.textContent = t('Parla ora. Tocca Fine quando hai finito.', 'Speak now. Tap Done when finished.');
+                            if (!finendo) nota.textContent = t('Parla ora. Tocca Fine quando hai finito.', 'Speak now. Tap Done when finished.');
                         });
                         const unione = D.inserisci(testo,da,a,risultato);
                         if (unione.length <= limite) {
