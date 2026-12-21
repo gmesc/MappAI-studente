@@ -27,7 +27,7 @@ function impagina(doc, font, p, stile) {
     const {nodi,legami} = M.vista(p);
     const perId = new Map(nodi.map(n=>[n.id,n]));
     const occupati = nodi.map(n=>({x:n.x,y:n.y,w,h}));
-    const note = [];
+    const note = [], estesi = [];
     function testo(titolo,larghezza,altezza,corpo,peso) {
         let righe;
         doc.setFont(font,peso);
@@ -51,7 +51,8 @@ function impagina(doc, font, p, stile) {
         if (stile!=='colore' && n.area) n.icone.push(area.icona);
         if (n.desc) n.icone.push('notebook-text');
         n.testo = testo(n.label,w-28,h-(n.icone.length?40:18),19,'bold');
-        if (n.desc || n.testo.lungo) note.push({titolo:n.label,corpo:n.desc});
+        if (n.desc) note.push({tipo:'nodo',titolo:n.label,corpo:n.desc});
+        else if (n.testo.lungo) estesi.push({tipo:'testo',titolo:n.label});
     }
     const archi = legami.slice().sort((a,b)=>Number(a.isCross)-Number(b.isCross)).map(l=>{
         const a=perId.get(l.source), b=perId.get(l.target);
@@ -65,21 +66,23 @@ function impagina(doc, font, p, stile) {
         const altezza = parole ? Math.max(48,parole.righe.length*parole.corpo*1.15+12) : 48;
         const posto = T.spazio(a,b,{w:larghezza,h:altezza},occupati);
         occupati.push(posto);
-        if (l.explanation || parole?.lungo || a.testo.lungo || b.testo.lungo)
-            note.push({titolo:[a.label,l.rel,b.label].filter(Boolean).join(' → '),corpo:l.explanation});
+        const titolo = [a.label,l.rel,b.label].filter(Boolean).join(' → ');
+        if (l.explanation) note.push({tipo:'legame',titolo,corpo:l.explanation});
+        else if (parole?.lungo) estesi.push({tipo:'testo',titolo});
         return {posto,parole,icona,punti:T.freccia(a,b,posto,l),trasversale:l.isCross};
     });
     // Includere anche i vertici delle curve che girano intorno agli altri nodi.
     for (const {punti:{x,y}} of archi) occupati.push({x,y,w:0,h:0});
     const sx = Math.min(...occupati.map(b=>b.x-b.w/2)), dx = Math.max(...occupati.map(b=>b.x+b.w/2));
     const alto = Math.min(...occupati.map(b=>b.y-b.h/2)), basso = Math.max(...occupati.map(b=>b.y+b.h/2));
-    return {nodi,archi,note,sx,alto,larghezza:dx-sx,altezza:basso-alto};
+    return {nodi,archi,note:note.concat(estesi),sx,alto,larghezza:dx-sx,altezza:basso-alto};
 }
 
 function testata(doc,font,titolo,destra) {
     const fine = doc.internal.pageSize.getWidth()-32;
     doc.setFont(font,'bold').setFontSize(17).setTextColor(inchiostro);
-    doc.text(titolo,32,37);
+    const righe = doc.splitTextToSize(titolo,fine-110);
+    doc.text(righe.length>1 ? righe[0].trimEnd()+'…' : titolo,32,37);
     doc.setFont(font,'normal').setFontSize(11).setTextColor(grigio);
     doc.text(destra,fine,36,{align:'right'});
     doc.setDrawColor('#d7deea').setLineWidth(1).line(32,52,fine,52);
@@ -158,31 +161,55 @@ function disegna(doc,font,d,stile,icone) {
     }
 }
 
-function dettagli(doc,font,note,t) {
-    const fondo = 796, larghezza = 507;
-    let y = Infinity;
+function dettagli(doc,font,note,centro,t) {
+    const fondo = 790, larghezza = 505;
+    let y = Infinity, sezione;
+    const titoli = {
+        nodo:t('Descrizioni dei nodi','Node descriptions'),
+        legame:t('Spiegazioni dei legami','Link explanations'),
+        testo:t('Testi completi','Full labels')
+    };
     function nuova() {
         doc.addPage('a4','portrait');
-        testata(doc,font,t('Concetti e legami','Concepts and links'),String(doc.getNumberOfPages()));
-        y=88;
+        testata(doc,font,centro,'p.'+doc.getNumberOfPages());
+        y=91;
+        sezione=null;
+    }
+    function inizio(nota,titolo,continua) {
+        if (sezione !== nota.tipo) {
+            sezione = nota.tipo;
+            doc.setFillColor(viola).roundedRect(33,y-14,4,17,2,2,'F');
+            doc.setFont(font,'bold').setFontSize(17).setTextColor(inchiostro).text(titoli[sezione],45,y);
+            y+=31;
+        }
+        doc.setFont(font,'bold').setFontSize(15).setTextColor(viola);
+        for (const r of titolo) {
+            doc.text(r,45,y);
+            y+=20;
+        }
+        if (continua) {
+            doc.setFont(font,'normal').setFontSize(12).setTextColor(grigio)
+                .text(t('Segue dalla pagina precedente','Continued from previous page'),45,y);
+            y+=19;
+        }
+        y+=4;
     }
     for (const nota of note) {
         const titolo = doc.setFont(font,'bold').setFontSize(15).splitTextToSize(nota.titolo,larghezza);
-        if (y+titolo.length*20+22>fondo) nuova();
-        for (const r of titolo) {
-            doc.setFont(font,'bold').setFontSize(15).setTextColor(viola).text(r,44,y);
-            y+=20;
-        }
-        if (nota.corpo) {
-            y+=4;
-            const righe = doc.setFont(font,'normal').setFontSize(13).splitTextToSize(nota.corpo,larghezza);
-            for (const r of righe) {
-                if (y>fondo) nuova();
-                doc.setFont(font,'normal').setFontSize(13).setTextColor(inchiostro).text(r,44,y);
-                y+=19;
+        const righe = nota.corpo ? doc.setFont(font,'normal').setFontSize(14).splitTextToSize(nota.corpo,larghezza) : [];
+        // Tenere titolo e prime righe insieme. Ripetere il riferimento sulle continuazioni.
+        const spazio = (sezione===nota.tipo?0:31)+titolo.length*20+4+Math.min(3,righe.length)*21;
+        if (y+spazio>fondo) nuova();
+        inizio(nota,titolo,false);
+        for (const r of righe) {
+            if (y>fondo) {
+                nuova();
+                inizio(nota,titolo,true);
             }
+            doc.setFont(font,'normal').setFontSize(14).setTextColor(inchiostro).text(r,45,y);
+            y+=21;
         }
-        y+=18;
+        y+=20;
     }
 }
 
@@ -194,6 +221,6 @@ export async function mappa(p,stile,t) {
     if (d.archi.some(l=>l.icona)) nomi.add('message-square-text');
     for (const nome of nomi) icone.set(nome,await pittogramma(nome));
     disegna(doc,font,d,stile,icone);
-    dettagli(doc,font,d.note,t);
+    dettagli(doc,font,d.note,p.mappa.centro,t);
     return doc.output('blob');
 }

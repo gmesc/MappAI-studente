@@ -111,7 +111,7 @@ test('Mappa in PDF comprende rami nascosti, testi lunghi e spiegazioni senza inc
     const p = await prepara(t);
     await p.locator('.il-nodo-parola').tap();
     await premi(p,'Descrivi');
-    await scrivi(p,'Descrizione','È aria in movimento. '.repeat(120)+'Fine della descrizione.');
+    await scrivi(p,'Descrizione','È aria in movimento. '.repeat(260)+'Fine della descrizione.');
     await premi(p,'Conferma');
     await premi(p,'Collega');
     await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Natura'});
@@ -130,6 +130,11 @@ test('Mappa in PDF comprende rami nascosti, testi lunghi e spiegazioni senza inc
     assert.match(r.pagine[0].testo,/vento/);
     assert.match(r.pagine[0].testo,/comprende il/);
     assert.ok(r.pagine[0].verde>100);
+    assert.ok(r.pagine.length>=3,'La descrizione prosegue sulle pagine successive');
+    assert.doesNotMatch(r.pagine[0].testo,/È aria in movimento|Il vento spinge le nuvole|Scrivi legame/);
+    const note = r.pagine.slice(1).map(f=>f.testo).join(' ').replace(/\s+/g,' ');
+    assert.match(note,/Descrizioni dei nodi .*vento .*È aria in movimento/);
+    assert.match(note,/Spiegazioni dei legami .*Natura .*comprende il .*vento .*Il vento spinge le nuvole/);
     assert.match(testo,/È aria in movimento/);
     assert.match(testo,/Fine della descrizione/);
     assert.match(testo,/Il vento spinge le nuvole/);
@@ -137,6 +142,24 @@ test('Mappa in PDF comprende rami nascosti, testi lunghi e spiegazioni senza inc
     assert.equal(await livelli.inputValue(),'0');
     assert.equal(await p.locator('.il-nodo-parola').count(),0);
     assert.deepEqual(p.esterne,[]);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Spiegare una freccia senza parole stampa solo la spiegazione con i nomi dei due nodi',conChrome,async t=>{
+    const p=await prepara(t);
+    await p.locator('.il-arco').tap();
+    await scrivi(p,'Spiegazione del legame','La città dipende dalla natura.');
+    await premi(p,'Aggiorna legame');
+    await premi(p,'Parole dei legami');
+    await premi(p,'Condividi');
+    await premi(p,'Esporta PDF');
+    const r = await leggiPDF(p);
+    verificaCondivisione(r);
+    assert.equal(r.pagine.length,2);
+    assert.equal(r.pagine[0].casella,0);
+    assert.doesNotMatch(r.pagine[0].testo,/Scrivi legame|dipende/);
+    assert.match(r.pagine[1].testo.replace(/\s+/g,' '),/Spiegazioni dei legami .*L’aria e la città .*Natura .*La città dipende dalla natura\./);
+    assert.doesNotMatch(r.pagine[1].testo,/Descrizioni dei nodi|Scrivi legame/);
     assert.deepEqual(p.errori,[]);
 });
 
