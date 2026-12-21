@@ -20,7 +20,7 @@ test('il progetto rigenerato distingue la fotocamera dalla dettatura della mappa
     assert.match(dati, /NSCameraUsageDescription<\/key>\s*<string>[^<]*(fogli|document|pagin)[^<]*(legg|lettur)/i);
     assert.doesNotMatch(dati, /NSPhotoLibrary/);
     assert.match(dati, /NSMicrophoneUsageDescription<\/key>\s*<string>[^<]*dett[^<]*mappa/i);
-    assert.match(dati, /NSSpeechRecognitionUsageDescription<\/key>\s*<string>[^<]*iPad/i);
+    assert.match(dati, /NSSpeechRecognitionUsageDescription<\/key>\s*<string>[^<]*solo su questo iPad[^<]*tastiera/i);
     prepara();
     assert.equal(readFileSync(plist, 'utf8'), dati);
 });

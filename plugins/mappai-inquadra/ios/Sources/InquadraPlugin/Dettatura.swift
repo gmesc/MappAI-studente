@@ -37,13 +37,21 @@ import UIKit
             }
         }
         guard riconoscitore != nil else { chiudi(errore: "NON_LOCALE"); return }
+        // Evitare una seconda richiesta se un permesso è già negato. Nessun
+        // ingresso audio prima del consenso a entrambi e del controllo locale.
+        let stato = SFSpeechRecognizer.authorizationStatus()
+        guard stato == .authorized || stato == .notDetermined else { chiudi(errore: "RICONOSCIMENTO"); return }
         NotificationCenter.default.addObserver(self, selector: #selector(interrotta),
             name: UIApplication.didEnterBackgroundNotification, object: nil)
+        chiediMicrofono()
+    }
+
+    private func chiediRiconoscimento() {
         SFSpeechRecognizer.requestAuthorization { [weak self] stato in
             DispatchQueue.main.async {
                 guard let self = self, !self.terminata else { return }
                 guard stato == .authorized else { self.chiudi(errore: "RICONOSCIMENTO"); return }
-                self.chiediMicrofono()
+                self.inizia()
             }
         }
     }
@@ -52,7 +60,7 @@ import UIKit
         let risposta: @Sendable (Bool) -> Void = { [weak self] si in
             DispatchQueue.main.async {
                 guard let self = self, !self.terminata else { return }
-                if si { self.inizia() } else { self.chiudi(errore: "MICROFONO") }
+                if si { self.chiediRiconoscimento() } else { self.chiudi(errore: "MICROFONO") }
             }
         }
         if #available(iOS 17, *) { AVAudioApplication.requestRecordPermission(completionHandler: risposta) }

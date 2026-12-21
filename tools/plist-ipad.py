@@ -58,7 +58,7 @@ d.pop('UIDeviceFamily', None)   # la sovrascrive TARGETED_DEVICE_FAMILY (qui sop
 # lo rimetteva a ogni giro: ora il dizionario ATS è solo LocalNetworking.
 d['NSCameraUsageDescription'] = 'Per inquadrare il QR del docente e fotografare i fogli da leggere su questo iPad.'
 d['NSMicrophoneUsageDescription'] = 'Per dettare i testi della mappa quando tocchi il microfono. Non conserviamo la registrazione.'
-d['NSSpeechRecognitionUsageDescription'] = 'Per trasformare la voce in testo su questo iPad mentre detti nella mappa.'
+d['NSSpeechRecognitionUsageDescription'] = 'La dettatura della mappa funziona solo su questo iPad, senza inviare la voce in rete. Puoi sempre usare la tastiera.'
 d['NSLocalNetworkUsageDescription'] = 'Per scambiare i file con il computer del docente sulla rete della classe.'
 d['NSAppTransportSecurity'] = {'NSAllowsLocalNetworking': True}
 # la conformità all'esportazione (Giacomo, 13/10): l'app usa solo la cifratura di iOS (HTTPS
