@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia, vista, azioneFoto } = require('../tools/inquadra/banco.cjs');
+const { avvia, vista, azioneFoto, avanza } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 
 const radice = p => p.locator('.mn-briciole__l--menu').last();
@@ -143,11 +143,12 @@ test('In orizzontale e verticale la voce è in fondo a destra e le due azioni su
             assert.equal(await pulsante(p,azione).count(),0);
         }
     }
-    await pulsante(p,'Evidenzia').tap();
+    await avanza(p,'Leggi');
     await pulsante(p,'Pagina successiva').tap();
-    assert.ok(await pulsante(p,'Lettura').isVisible());
+    assert.ok(await pulsante(p,'Evidenzia').isVisible());
     assert.ok(await pulsante(p,'Nuova area').isVisible());
-    await pulsante(p,'Lettura').tap();
+    await avanza(p,'Evidenzia');
+    await avanza(p,'Mappa');
     assert.ok(await pulsante(p,'Ascolta').isVisible());
     assert.deepEqual(p.errori,[]);
 });
@@ -232,7 +233,7 @@ test('La testata cambia icona e apre la Cabina della sezione con gli stessi cont
     await p.getByRole('combobox',{name:'Dimensione del testo'}).selectOption('32');
     await pulsante(p,'Fatto').tap();
     assert.deepEqual(await testata.locator('.il-azioni-lettura').getByRole('button').allInnerTexts(),
-        ['Evidenzia','Parole','Mappa','Salva']);
+        ['Leggi','Parole','Salva']);
     assert.equal(await testata.locator('.mm-close').isVisible(),false);
     await scegli(p,'Biblioteca');
     const cabinaBiblioteca = p.getByRole('button',{name:'Apri la Cabina di Biblioteca'});
@@ -247,21 +248,33 @@ test('La testata cambia icona e apre la Cabina della sezione con gli stessi cont
     assert.deepEqual(p.errori,[]);
 });
 
-test('Evidenzia libera il foglio e sospende i comandi e i segni della lettura', conChrome, async t => {
+test('Lo stesso pulsante indica Leggi, Evidenzia e Mappa e torna al punto di lettura', conChrome, async t => {
     const p = await leggi(t);
     await vista(p,'Mista');
-    await tocca(p, .19, .18);
+    await tocca(p,.19,.18);
     await p.evaluate(() => provaFoglio.ultima.onboundary({charIndex:3,name:'word'}));
+    const tasto = p.locator('.il-strumenti-progetto .il-toggle');
+    const chevron = p.locator('.il-lettura .mm-console__man');
+    const posto = await tasto.boundingBox();
+    const postoChevron = await chevron.boundingBox();
+    const parola = p.locator('.il-parola[aria-current]');
+    const punto = await parola.innerText();
+    const verifica = async (nome,icona,colonna) => {
+        assert.equal(await tasto.innerText(),nome);
+        assert.deepEqual(await tasto.boundingBox(),posto);
+        assert.deepEqual(await chevron.boundingBox(),postoChevron);
+        assert.equal(await chevron.isEnabled(),colonna);
+        assert.equal(await chevron.locator('svg').isVisible(),colonna);
+        assert.ok(await tasto.locator('.lucide-'+icona).isVisible());
+        assert.equal(await pulsante(p,'Foglio').count(),0);
+        assert.deepEqual(await tasto.evaluate(n=>[getComputedStyle(n).paddingLeft,getComputedStyle(n).paddingRight]),['10px','10px']);
+    };
+    await verifica('Leggi','glasses',false);
     assert.ok(await p.locator('.il-foto .il-evidenza').isVisible());
-    const evidenzia = pulsante(p,'Evidenzia');
-    const larghezza = (await evidenzia.boundingBox()).width;
-    await evidenzia.tap();
-    const lettura = pulsante(p,'Lettura');
-    assert.ok(await lettura.isVisible());
-    assert.equal(await lettura.getAttribute('aria-pressed'),'true');
-    assert.equal((await lettura.boundingBox()).width,larghezza);
-    assert.deepEqual(await lettura.evaluate(n=>[getComputedStyle(n).paddingLeft,getComputedStyle(n).paddingRight]),['10px','10px']);
-    assert.ok(await lettura.locator('.lucide-glasses').isVisible());
+    await avanza(p,'Leggi');
+    await verifica('Evidenzia','highlighter',true);
+    assert.equal(await p.locator('.il-palette').isVisible(),false);
+    assert.equal(await p.locator('.il-comandi').isVisible(),false);
     const penne = p.getByRole('complementary',{name:'Evidenziatori'});
     assert.deepEqual(await penne.getByRole('button').allInnerTexts(),['Da sistemare','Nuova area']);
     assert.equal(await pulsante(p,'Fine').count(),0);
@@ -269,15 +282,46 @@ test('Evidenzia libera il foglio e sospende i comandi e i segni della lettura', 
     assert.equal(await pulsante(p,'Mista').count(),0);
     assert.equal(await pulsante(p,'Ripeti frase').count(),0);
     assert.equal(await p.locator('.il-foto .il-evidenza').isVisible(),false);
-    assert.equal(await p.locator('.il-testo [aria-current]').count(),0);
-    await p.locator('.il-testo .il-parola').getByText('vento',{exact:true}).tap();
+    assert.equal(await parola.count(),0);
+    const vento = p.locator('.il-testo .il-parola').getByText('vento',{exact:true});
+    const prima = await vento.boundingBox();
+    await vento.tap();
     assert.equal(await p.getByRole('textbox',{name:'Parola chiave'}).inputValue(),'vento');
+    assert.deepEqual(await vento.boundingBox(),prima);
     await pulsante(p,'Aggiungi parola').tap();
     assert.ok(await p.locator('.il-foto .il-tratto').first().isVisible());
-    await lettura.tap();
+    await chevron.tap();
     assert.equal(await penne.count(),0);
+    await avanza(p,'Evidenzia');
+    await verifica('Mappa','network',true);
+    assert.equal(await chevron.getAttribute('aria-expanded'),'true');
+    assert.ok(await p.getByRole('complementary',{name:'Parole chiave'}).getByText('vento',{exact:true}).isVisible());
+    assert.ok(await p.getByLabel('Concetto centrale',{exact:true}).isVisible());
+    assert.ok(await pulsante(p,'Avanti').isDisabled());
+    await p.getByLabel('Concetto centrale',{exact:true}).fill('I semi');
+    await avanza(p,'Mappa');
+    await verifica('Leggi','glasses',false);
     assert.ok(await pulsante(p,'Frasi').isVisible());
-    assert.equal(await evidenzia.getAttribute('aria-pressed'),'false');
+    assert.equal(await parola.innerText(),punto);
+    assert.ok(await pulsante(p,'Riprendi').isVisible());
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
+    assert.equal(await p.getByLabel('Concetto centrale',{exact:true}).inputValue(),'I semi');
+    await pulsante(p,'Avanti').tap();
+    await pulsante(p,'Apri mappa').tap();
+    await p.locator('.il-tavola').waitFor();
+    await verifica('Mappa','network',true);
+    assert.equal(await p.locator('.il-pannello-nodo').isVisible(),false);
+    assert.equal(await pulsante(p,'Parole').count(),1);
+    await p.locator('.il-nodo-parola').tap();
+    assert.ok(await pulsante(p,'Descrivi').isVisible());
+    await pulsante(p,'Deseleziona').tap();
+    assert.equal(await p.locator('.il-pannello-nodo').isVisible(),false);
+    await tasto.press('Enter');
+    await verifica('Leggi','glasses',false);
+    assert.equal(await parola.innerText(),punto);
+    await pulsante(p,'Riprendi').tap();
+    assert.equal(await p.evaluate(() => provaFoglio.parlando),true);
     assert.deepEqual(p.errori,[]);
 });
 
@@ -287,15 +331,24 @@ test('Con una lettura dal titolo lungo la pagina e i comandi restano visibili an
     await p.getByLabel('Titolo della lettura').fill('Storia delle antiche civiltà del Mediterraneo e dell’Asia Minore');
     await pulsante(p,'Salva sul dispositivo').tap();
     await p.locator('.il-salvata').waitFor();
-    for (const width of [820,768,564]) {
+    for (const width of [1366,1194,1024,961,820,768,564]) {
         await p.setViewportSize({width,height:1024});
-        for (const nome of ['Evidenzia','Lettura']) {
-            const b = pulsante(p,nome);
+        const posto = await p.locator('.il-strumenti-progetto .il-toggle').boundingBox();
+        for (const nome of ['Leggi','Evidenzia','Mappa']) {
+            const b = p.locator('.il-strumenti-progetto').getByRole('button',{name:nome,exact:true});
             const raggiungibile = await b.evaluate(n => {
                 const r = n.getBoundingClientRect();
                 return n.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
             });
             assert.ok(raggiungibile,nome+' a '+width);
+            assert.deepEqual(await b.boundingBox(),posto);
+            // Anche i 10 px nominali si perdevano quando il titolo spingeva le azioni.
+            const spazi = await p.locator('.il-toggle:visible').evaluateAll(bottoni=>bottoni.map(b=>{
+                const r = b.getBoundingClientRect();
+                const etichette = [...b.children].map(n=>n.getBoundingClientRect());
+                return [Math.min(...etichette.map(e=>e.left-r.left)),Math.min(...etichette.map(e=>r.right-e.right))];
+            }));
+            assert.ok(spazi.flat().every(px=>Math.abs(px-10)<.1),nome+' a '+width+' px, spazi '+spazi);
             const percorso = p.locator('.il-lettura .mn-briciole');
             assert.ok(await percorso.evaluate(n=>n.scrollWidth <= n.clientWidth+1),'Pagina a '+width);
             await b.tap();
@@ -377,6 +430,10 @@ test('Una pagina senza testo conserva la foto e si può rifare', conChrome, asyn
     const p = await leggi(t, {caso:'vuota'});
     assert.ok(await p.locator('.il-foto img').isVisible());
     assert.ok(await pulsante(p, 'Ascolta').isDisabled());
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
+    await avanza(p,'Mappa');
+    assert.match(await p.locator('.il-indizio').innerText(),/Non riconosco il testo/);
     await p.evaluate(() => { provaFoglio.caso = 'buona'; });
     await azioneFoto(p,'Rifai foto');
     await pulsante(p, 'Ascolta').tap();

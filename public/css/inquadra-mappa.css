@@ -15,6 +15,7 @@
 .il-lettura .il-voce-mappa .il-parola-mappa {
   flex: 1 1 5em; background: transparent; justify-content: start; text-align: start; overflow-wrap: anywhere;
 }
+.il-lettura .il-voce-mappa span.il-parola-mappa { padding: 6px; font-size: 18px; color: var(--rs-testo); }
 .il-lettura .il-voce-mappa .il-parola-mappa[aria-pressed=true] {
   background: var(--rs-azione); color: var(--rs-testo); font-weight: 700;
 }
@@ -38,7 +39,19 @@
   flex: none; justify-content: center; padding-top: 10px; border-top: 1px solid var(--rs-bordo);
 }
 .il-laboratorio .il-pannello-nodo { padding: 8px 0; min-height: 64px; flex: none; justify-content: center; }
-.il-laboratorio .il-pannello-nodo .il-aiuto { text-align: center; text-wrap: balance; margin: 0; }
+.il-laboratorio .il-pannello-nodo:empty { display: none; }
+.il-centro-mappa {
+  margin: auto;
+  width: min(100%, 480px);
+  display: grid;
+  gap: 20px;
+  padding: 8px;
+  overflow: auto;
+}
+.il-centro-mappa h2 { font-size: 24px; line-height: 1.25; margin: 0; text-wrap: balance; }
+.il-centro-mappa .il-campo { display: block; width: 100%; margin-top: 8px; }
+.il-centro-mappa .il-esito { color: #8a3309; font-size: 16px; margin: 0; }
+.il-centro-mappa .il-primario { justify-self: end; }
 .il-laboratorio .il-pannello-nodo strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 30%; }
 .il-laboratorio .il-quadro-mappa {
   display: flex;
@@ -148,7 +161,7 @@
 .il-modulo .il-detta-riga .il-btn { padding-inline: 12px; }
 .il-finestra .il-modulo .il-campo { margin: 6px 0 0; }
 .il-finestra .il-modulo textarea { line-height: 1.4; resize: vertical; }
-.il-finestra .il-modulo .il-campo:read-only { background: #fff9db; }
+.il-modulo .il-campo:read-only { background: #fff9db; }
 .il-modulo .il-scelta-legame, .il-modulo .il-frase { padding: 12px 16px; background: var(--rs-pannello); border-radius: var(--rs-scheda); overflow-wrap: anywhere; }
 .il-modulo .il-frase, .il-assistente strong { font-size: 21px; font-weight: 600; overflow-wrap: anywhere; }
 .il-modulo .il-frase .il-btn:not([aria-pressed=true]) { background: #fff; }

@@ -73,8 +73,8 @@
             zona.setAttribute('aria-pressed', String(modo === 'zona'));
             parola.bottone.disabled = !pagina().blocchi.length;
             zona.disabled = parola.bottone.disabled || !fotoVisibile;
-            richiamo.textContent = modo === 'parola'
-                ? t('Tocca una parola per ascoltarla.', 'Tap a word to listen.')
+            richiamo.textContent = parola.bottone.disabled ? t('Non riconosco il testo. Prova con più luce e avvicina l’iPad.', 'No text found. Move closer and try with more light.')
+                : modo === 'parola' ? t('Tocca una parola per ascoltarla.', 'Tap a word to listen.')
                 : modo === 'zona' ? t('Tocca due angoli opposti o trascina sulla foto.', 'Tap opposite corners or drag on the photo.')
                 : '';
         }

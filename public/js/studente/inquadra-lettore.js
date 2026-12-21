@@ -102,6 +102,7 @@
         const successiva = comando(t('Pagina successiva','Next page'), () => paginaA(indice + 1), 'chevron-right');
         const numero = el('span', 'il-numero');
         async function apriCabina(titolo) {
+            mappa?.sospendi();
             const scelta = await aspetto.apri(titolo, [
                 {id:'rifai', etichetta:t('Rifai foto','Retake photo'), icona:'camera'},
                 {id:'aggiungi', etichetta:t('Aggiungi pagina','Add page'), icona:'file-plus-2'}
@@ -180,19 +181,48 @@
                 aggiorna(p);
             }
         };
+        // Il pulsante descrive la vista corrente. Lo stesso elemento conserva
+        // posizione e fuoco anche quando cambiano la colonna e i suoi comandi.
+        const fase = progetto && alterna([t('Leggi','Read'),t('Evidenzia','Highlight'),t('Mappa','Map')],
+            avanza, ['glasses','highlighter','network']);
+        function avanza() {
+            if (mappa.aperta()) mappa.chiudi();
+            else if (staEvidenziando) {
+                raccolta.esci();
+                mappa.avvia();
+            } else raccolta.inizia();
+        }
+        function indicaFase() {
+            const inMappa = mappa.aperta();
+            fase.mostra(inMappa ? 2 : staEvidenziando ? 1 : 0);
+            fase.bottone.setAttribute('aria-description', inMappa ? t('Passa a Leggi','Switch to Read') :
+                staEvidenziando ? t('Passa a Mappa','Switch to Map') : t('Passa a Evidenzia','Switch to Highlight'));
+            raccolta.pulsante.classList.toggle('il-toggle-misura', inMappa);
+            mappa.annulla.hidden = !inMappa;
+        }
         const raccolta = progetto && window.MappAIInquadraParole.monta({
             elementi, ...modifiche, foto, parole, pagina:() => pagina, paginaDi:i => pagine[i]?.pagina, indice:() => indice,
-            pannelli, consiglio, comandi:comandiProgetto, gesti, pausa:voce.pausa, raggiungi, rettangolo,
+            pannelli, consiglio, gesti, pausa:voce.pausa, raggiungi, rettangolo,
             evidenziando(attiva) {
                 staEvidenziando = attiva;
                 viste.hidden = ascolto.hidden = attiva;
-                evidenzia();
+                indicaFase();
+                evidenzia(false);
             }
         });
         const mappa = raccolta && window.MappAIInquadraMappa.monta({
-            elementi, contenuto, ...modifiche, opzioni, raccolta, ferma:voce.ferma,
-            testata:() => testata(indice), raggiungi, avvisa
+            elementi, contenuto, ...modifiche, opzioni, raccolta, raggiungi, avvisa,
+            testata() {
+                testata(indice);
+                indicaFase();
+                fase.bottone.focus({preventScroll:true});
+            }
         });
+        if (fase) {
+            const altro = el('div','il-azione-contesto');
+            altro.append(raccolta.pulsante,mappa.annulla);
+            comandiProgetto.append(fase.bottone,altro);
+        }
         function ascolta(parti) {
             daRiprendere = false;
             avvisa('');
@@ -280,7 +310,6 @@
             sfoglia.hidden = pagine.length === 1;
             numero.textContent = (i + 1) + ' / ' + pagine.length;
             gesti.azzera();
-            if (vuota) richiamo.textContent = t('Non riconosco il testo. Prova con più luce e avvicina l’iPad.', 'No text found. Move closer and try with more light.');
             disegnaTesto();
             aspetto.pagina();
             raccolta?.pagina(iniziale);
@@ -305,7 +334,7 @@
             indice: () => indice, posizione,
             indietro: () => mappa?.chiudi(),
             ferma: voce.ferma,
-            pausa: voce.pausa,
+            pausa() { voce.pausa(); mappa?.sospendi(); },
             apriCabina,
             distruggi() {
                 if (distrutto) return;

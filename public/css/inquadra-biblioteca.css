@@ -74,7 +74,7 @@ html.studente .il-archivio .il-materia select.mn-filtro__v {
 }
 .il-biblioteca .il-vuoto svg { color: var(--rs-hover); width: 52px; height: 52px; }
 .il-box .mm-head .il-salva { display: inline-flex; align-items: center; flex: none; gap: 8px; font-size: 17px; }
-.il-box .mm-head .il-salvata { color: #086545; }
+.il-box .mm-head .il-salvata { color: #086545; min-width: 132px; justify-content: center; }
 .il-box .mm-head .il-salvata svg { width: 22px; }
 html.studente .il-box .mm-head__testi { min-width: 0; flex: 1; }
 html.studente .il-box .mn-briciole .mn-briciole__l:last-child { flex-shrink: 0; }
@@ -82,7 +82,7 @@ html.studente .il-box .mn-briciole .mn-briciole__l:last-child { flex-shrink: 0; 
    restano leggibili anche con la colonna degli evidenziatori aperta. */
 @media (max-width: 960px) {
   html.studente.manifesto .mm-box--piena.il-percorso > .mm-head { gap: 8px; }
-  html.studente .il-lettura .mm-head .il-salva { min-width: 84px; font-size: 16px; padding-inline: 8px; gap: 5px; }
+  html.studente .il-lettura .mm-head .il-salva { min-width: 100px; font-size: 16px; padding-inline: 8px; gap: 5px; }
   html.studente .il-lettura .mn-briciole { --mn-tit-fs: 25px; --mn-bric-scale: .64; gap: 4px; }
 }
 @media (max-width: 760px) {

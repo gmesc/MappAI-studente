@@ -11,6 +11,9 @@
 .il-lettura .il-indizio { padding: 8px 0; }
 .il-lettura .il-indizio > span:first-child { flex: 1; min-width: 160px; text-wrap: balance; }
 .il-lettura .il-palette { display: grid; min-width: 0; gap: 8px; padding: 8px 0; flex: none; }
+.il-lettura .il-palette:has(.il-aiuto:empty):has(.il-campo[hidden]) { display: none; }
+.il-lettura .il-azione-contesto { display: grid; }
+.il-lettura .il-azione-contesto > button { grid-area: 1 / 1; }
 .il-lettura .il-penne { display: grid; gap: 8px; min-width: 0; padding: 3px var(--rs-rientro); }
 .il-lettura .il-penne .il-btn { justify-content: flex-start; text-align: start; }
 .il-lettura .il-penne .il-btn:not(.il-chip) { background: var(--rs-azione); }
@@ -109,5 +112,4 @@
 @media (max-width: 900px) {
   .il-lettura .il-indizio > span { font-size: 15px; }
   .il-lettura .il-strumenti-progetto .il-btn { padding: 8px 10px; }
-  .il-lettura .il-strumenti-progetto .il-btn:not(.il-toggle) svg { display: none; }
 }

@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia, vista } = require('../tools/inquadra/banco.cjs');
+const { avvia, vista, avanza } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 const pulsante = (p, name) => p.getByRole('button',{name,exact:true}).last();
 const premi = (p, name) => pulsante(p,name).tap();
@@ -34,14 +34,13 @@ async function salva(p,nome) {
 async function prepara(t, opzioni={}) {
     const p = await lettura(t,opzioni);
     await vista(p,'Testo');
-    await premi(p,'Evidenzia');
+    await avanza(p,'Leggi');
     await nuovaArea(p,'Trasporto','Verde');
     await tocca(p,'vento');
     await premi(p,'Aggiungi parola');
     await tocca(p,'semi');
     await premi(p,'Aggiungi parola');
-    await premi(p,'Lettura');
-    await premi(p,'Mappa');
+    await avanza(p,'Evidenzia');
     return p;
 }
 async function disegna(p, rami=false) {
@@ -92,14 +91,14 @@ test('La colonna della mappa raggruppa solo parole e pagine. Dal numero si torna
 test('Modifica dal simbolo cambia titolo e area in un passo conservando legame, due pagine e tratti',conChrome,async t=>{
     const p = await prepara(t,{scelte:['Più pagine']});
     await disegna(p,true);
-    await premi(p,'Foglio');
+    await avanza(p,'Mappa');
     await premi(p,'Pagina successiva');
     await vista(p,'Testo');
-    await premi(p,'Evidenzia');
+    await avanza(p,'Leggi');
     await tocca(p,'vento');
     await premi(p,'Aggiungi parola');
     await p.getByRole('button',{name:/^Aggiungi rimando vento/}).tap();
-    await premi(p,'Mappa');
+    await avanza(p,'Evidenzia');
     const indice = indiceParole(p);
     assert.deepEqual(await indice.getByRole('button').allInnerTexts(),['vento','p.1','p.2','','semi','p.1','']);
     await indice.getByRole('button',{name:'vento',exact:true}).tap();
@@ -144,7 +143,8 @@ test('Modifica dal simbolo cambia titolo e area in un passo conservando legame, 
     await p.reload();
     await scegli(p,'Biblioteca');
     await p.locator('.il-libro').getByText('Vento e semi',{exact:true}).tap();
-    await premi(p,'Mappa');
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
     assert.equal(await pulsante(p,'Collegamento Trasporto con il Brezza').count(),1);
     for (const i of [1,2]) {
         await premi(p,'Mostra Brezza a pagina '+i);
@@ -153,7 +153,8 @@ test('Modifica dal simbolo cambia titolo e area in un passo conservando legame, 
         assert.equal(await segno.innerText(),'vento');
         assert.equal(await segno.getAttribute('title'),'Clima');
         assert.equal(await p.locator('.il-foto img').getAttribute('alt'),'Pagina fotografata '+i);
-        await premi(p,'Mappa');
+        await avanza(p,'Leggi');
+        await avanza(p,'Evidenzia');
     }
     assert.deepEqual(p.errori,[]);
 });
@@ -177,7 +178,8 @@ test('L’assistente riprende la legenda. La mappa si salva passando a Studia e 
     await p.reload();
     await scegli(p,'Biblioteca');
     await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
-    await premi(p,'Mappa');
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
     await nodo(p,'vento').tap();
     await premi(p,'Descrivi');
     assert.equal(await campo(p,'Descrizione').inputValue(),'Sposta i semi più leggeri.');
@@ -245,6 +247,32 @@ test('La dettatura parte soltanto dal microfono scelto. Se annullo torna il test
     assert.equal(await p.evaluate(()=>provaFoglio.audio.at(-1)),'Aria in movimento');
     await premi(p,'Conferma');
     assert.equal(await p.evaluate(()=>provaFoglio.parlando),false);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Il centro resta una bozza e il microfono si spegne quando si cambia attività', conChrome, async t=>{
+    const p = await prepara(t);
+    const nome = campo(p,'Concetto centrale');
+    await nome.fill('I semi');
+    await premi(p,'Detta Concetto centrale');
+    await p.evaluate(()=>provaFoglio.detta('provvisorio'));
+    await premi(p,'Modifica vento');
+    await p.getByRole('dialog',{name:'Modifica',exact:true}).waitFor();
+    assert.equal(await p.evaluate(()=>provaFoglio.detta('ritardo')),false);
+    await p.keyboard.press('Escape');
+    assert.equal(await nome.inputValue(),'I semi');
+    await premi(p,'Detta Concetto centrale');
+    await p.evaluate(()=>provaFoglio.detta('da scartare'));
+    await avanza(p,'Mappa');
+    assert.equal(await p.evaluate(()=>provaFoglio.detta('ritardo')),false);
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
+    assert.equal(await nome.inputValue(),'I semi');
+    await premi(p,'Ascolta Concetto centrale');
+    await p.keyboard.press('Escape');
+    assert.equal(await p.evaluate(()=>provaFoglio.parlando),false);
+    assert.ok(await pulsante(p,'Frasi').isVisible());
+    assert.equal(await p.locator('.il-nodo').count(),0);
     assert.deepEqual(p.errori,[]);
 });
 
@@ -398,9 +426,10 @@ test('Dentro la mappa ci sono solo Centra, Riordina e Livelli. La colonna ritrov
     const r = await nodo(p,'vento').boundingBox(), quadro = await zona.boundingBox();
     assert.ok(r.x>=quadro.x-1 && r.x+r.width<=quadro.x+quadro.width+1);
     assert.equal(await p.locator('.il-salvata').count(),1);
-    await premi(p,'Foglio');
+    await avanza(p,'Mappa');
     assert.equal(await pulsante(p,'Annulla ultima modifica').count(),0);
-    await premi(p,'Mappa');
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
     assert.equal(await direzione(),'destra');
     assert.deepEqual(p.errori,[]);
 });
@@ -438,7 +467,7 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     await scegli(p,'Read');
     await premi(p,'Take a photo');
     await premi(p,'Photo');
-    await premi(p,'Highlight');
+    await avanza(p,'Read');
     for (const [area,colore,parola] of [['Transport','Green','vento'],['Seeds','Yellow','semi']]) {
         await premi(p,'New area');
         await campo(p,'Area name').fill(area);
@@ -447,7 +476,7 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
         await tocca(p,parola);
         await premi(p,'Add keyword');
     }
-    await premi(p,'Map');
+    await avanza(p,'Highlight');
     await campo(p,'Central concept').fill('Seeds');
     await premi(p,'Next');
     await premi(p,'Open map');
@@ -464,9 +493,10 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     await pulsante(p,'Update').press('Enter');
     assert.deepEqual(await indice.getByRole('group',{name:'Transport'}).getByRole('button').allInnerTexts(),
         ['vento','p.1','','semi','p.1','']);
-    await premi(p,'Page');
-    assert.equal(await p.getByRole('complementary',{name:'Highlighters'}).count(),1);
-    await premi(p,'Read');
+    assert.ok(await pulsante(p,'Undo last change').locator('svg').isVisible());
+    await avanza(p,'Map');
+    assert.equal(await p.getByRole('complementary',{name:'Highlighters'}).count(),0);
+    assert.ok(await pulsante(p,'Read').locator('.lucide-glasses').isVisible());
     await premi(p,'Save');
     await campo(p,'Subject').fill('Science');
     await premi(p,'Save on device');
@@ -627,7 +657,8 @@ test('Annulla da tastiera durante la scrittura lascia da salvare il nuovo stato 
     await p.reload();
     await scegli(p,'Biblioteca');
     await p.locator('.il-libro').getByText('In viaggio').tap();
-    await premi(p,'Mappa');
+    await avanza(p,'Leggi');
+    await avanza(p,'Evidenzia');
     await nodo(p,'semi').tap();
     await premi(p,'Descrivi');
     assert.equal(await campo(p,'Descrizione').inputValue(),'');

@@ -3,10 +3,11 @@
 (function () {
     'use strict';
     const K = window.MappAIInquadraParoleCore;
-    function crea({elementi, progetto, cambia, aree, seleziona, raggiungi}) {
+    function crea({elementi, progetto, cambia, aree, seleziona, raggiungi, sospendi}) {
         const {t, el, bottone, icona, colonna} = elementi;
         const voci = new Map();
         async function modifica(v) {
+            sospendi();
             const prima = progetto();
             // L'area eventualmente creata e la nuova parola entrano insieme
             // nella cronologia soltanto quando si conferma la finestra.
@@ -59,7 +60,8 @@
         }
         function voce(v, nome) {
             const riga = el('div','il-voce-mappa');
-            const parola = bottone(v.titolo,()=>seleziona(v.id),'il-parola-mappa');
+            const parola = progetto().mappa ? bottone(v.titolo,()=>seleziona(v.id),'il-parola-mappa') :
+                el('span','il-parola-mappa',v.titolo);
             const testo = el('div','il-origini');
             testo.append(parola);
             for (const [i,f] of v.fonti.entries()) {
@@ -98,8 +100,8 @@
                 elenco.append(gruppo);
             }
             if (!p.voci.length) elenco.append(el('p','il-aiuto',t(
-                'Torna al foglio e usa Evidenzia per raccogliere le parole chiave.',
-                'Go back to the page and use Highlight to collect keywords.')));
+                'Nessuna parola chiave.',
+                'No keywords yet.')));
             colonna(t('Parole chiave','Keywords'),elenco);
         }
         function indica(id) {

@@ -3,15 +3,18 @@
 (function () {
     'use strict';
     const M = window.MappAIInquadraMappaCore;
-    function monta({elementi, contenuto, progetto, aggiorna, precedente, ripristina, opzioni, raccolta, ferma, testata, raggiungi, avvisa}) {
+    function monta({elementi, contenuto, progetto, aggiorna, precedente, ripristina, opzioni, raccolta, testata, raggiungi, avvisa}) {
         const {t,el,bottone,icona,opzione} = elementi;
-        const {aree,comandi} = raccolta;
+        const {aree} = raccolta;
         const campi = window.MappAIInquadraCampi.crea({elementi,aree,lingua:opzioni.lingua});
-        const apri = bottone(t('Mappa','Map'), avvia);
-        apri.prepend(icona('network'));
-        comandi.append(apri);
-        let aperta = false, tavola, editor, pannello, indicazione, annulla, rivedi, foglio;
-        const indice = window.MappAIInquadraIndice.crea({elementi,progetto,cambia,aree,seleziona,raggiungi});
+        let aperta = false, tavola, editor, pannello, indicazione, rivedi, centro, bozza = '';
+        const annulla = comando(t('Annulla ultima modifica','Undo last change'),'undo-2',()=>{
+            ripristina();
+            raccolta.dipingi();
+            disegna();
+        });
+        function sospendi() { centro?.sospendi(); }
+        const indice = window.MappAIInquadraIndice.crea({elementi,progetto,cambia,aree,seleziona,raggiungi,sospendi});
         function comando(nome, simbolo, azione) {
             const b = bottone('',azione);
             b.append(icona(simbolo));
@@ -57,41 +60,55 @@
             if (r?.azione==='ok' && creaRami) cambia(M.rami(progetto()));
             if (aperta) disegna();
         }
-        async function avvia() {
+        function avvia() {
             if (aperta) return;
-            ferma();
             avvisa('');
-            if (!progetto().mappa) {
-                const f = campi.modulo();
-                const titolo = f.campo(t('Concetto centrale','Central concept'),'');
-                const ok = await f.apri(t('Di che cosa parla il foglio?','What is the page about?'),'network',t('Avanti','Next'),
-                    () => !!titolo.value.trim(),{annulla:t('Lo decido dopo','Decide later')});
-                if (!ok) return;
-                cambia(M.centro(progetto(),titolo.value));
-                await guida(true);
-            }
             aperta = true;
             editor = el('section','il-laboratorio');
             contenuto.classList.add('il-in-mappa');
             contenuto.append(editor);
             testata();
+            if (progetto().mappa) montaTavola();
+            else chiediCentro();
+        }
+        // Il primo passo resta dentro la mappa. La testata è disponibile
+        // anche prima di decidere il centro e nessun nodo nasce per il solo accesso.
+        function chiediCentro() {
+            const f = campi.modulo();
+            centro = f;
+            const titolo = f.campo(t('Concetto centrale','Central concept'),bozza);
+            titolo.addEventListener('input', () => {
+                if (!titolo.readOnly) bozza = titolo.value;
+            });
+            const avanti = bottone(t('Avanti','Next'), () => {
+                if (avanti.disabled || !aperta || centro !== f) return;
+                f.chiudi();
+                centro = null;
+                bozza = '';
+                cambia(M.centro(progetto(),titolo.value));
+                editor.replaceChildren();
+                montaTavola();
+                guida(true);
+            }, 'il-primario');
+            titolo.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); avanti.click(); }
+            });
+            f.prepara(() => !!titolo.value.trim(),avanti);
+            const inizio = el('div','il-centro-mappa');
+            inizio.append(el('h2','',t('Di che cosa parla il foglio?','What is the page about?')), f.corpo, avanti);
+            editor.append(inizio);
+            disegna();
+        }
+        function montaTavola() {
             const barra = el('div','il-barra-mappa');
-            foglio = bottone(t('Foglio','Page'), chiudi);
-            foglio.prepend(icona('arrow-left'));
             const parole = bottone(t('Parole','Keywords'),async () => {
                 await raccolta.elenco();
                 if (aperta) disegna();
             });
             const macro = bottone(t('Aree','Areas'),()=>guida(false));
             rivedi = bottone(t('Rivedi','Review'),()=>legami.rivedi());
-            annulla = comando(t('Annulla ultima modifica','Undo last change'),'undo-2',()=>{
-                ripristina();
-                raccolta.dipingi();
-                disegna();
-            });
             const copia = bottone(t('Esporta','Export'),()=>esporta(copia));
             copia.prepend(icona('folder-output'));
-            comandi.after(foglio,annulla);
             barra.append(macro,parole,rivedi,copia);
             pannello = el('div','il-pannello-nodo');
             indicazione = el('p','il-indicazione');
@@ -114,7 +131,6 @@
             editor.append(tavola.quadro,indicazione,pannello,barra);
             indicazione.hidden = true;
             disegna();
-            foglio.focus({preventScroll:true});
         }
         async function esporta(comando) {
             const p = progetto(), v = M.rivedi(p);
@@ -146,8 +162,9 @@
         function disegna(id) {
             if (!aperta) return;
             indice.disegna();
-            tavola.disegna();
             annulla.disabled = !precedente();
+            if (!tavola) { window.safeCreateIcons?.(); return; }
+            tavola.disegna();
             const v = M.rivedi(progetto());
             const n = v.libere.length + new Set([...v.senzaParole,...v.senzaSpiegazione]).size;
             rivedi.textContent = t('Rivedi','Review') + (n ? ' · '+n : '');
@@ -157,8 +174,7 @@
             indice.indica(id);
             tavola.seleziona(id);
             if (!id) {
-                pannello.replaceChildren(el('p','il-aiuto',t('Tocca un nodo per descriverlo o collegarlo. Trascinalo su un altro per creare un ramo.',
-                    'Tap a concept to describe or link it. Drag onto another to create a branch.')));
+                pannello.replaceChildren();
                 window.safeCreateIcons?.();
                 return;
             }
@@ -173,7 +189,6 @@
             if (n.tipo==='parola') pannello.append(bottone(t('Fonte','Source'),()=>{
                 const v = progetto().voci.find(v=>v.id===id);
                 const fonte = v.fonti[0];
-                chiudi();
                 raggiungi(fonte);
             }));
             pannello.append(comando(t('Deseleziona','Deselect'),'x',()=>seleziona()));
@@ -198,23 +213,23 @@
         function distruggi() {
             if (!aperta) return;
             aperta = false;
-            tavola.chiudi();
-            foglio.remove();
-            annulla.remove();
+            centro?.chiudi();
+            centro = null;
+            tavola?.chiudi();
+            tavola = null;
             editor.remove();
         }
         function chiudi() {
             if (!aperta) return false;
             distruggi();
             contenuto.classList.remove('il-in-mappa');
+            elementi.colonna();
             testata();
-            raccolta.colonna();
             raccolta.dipingi();
-            apri.focus({preventScroll:true});
             return true;
         }
         const legami = window.MappAIInquadraLegami.crea({elementi,campi,aree,progetto,cambia,seleziona});
-        return {chiudi, aperta:()=>aperta, distruggi};
+        return {avvia, chiudi, aperta:()=>aperta, annulla, sospendi, distruggi};
     }
     window.MappAIInquadraMappa = {monta};
 })();

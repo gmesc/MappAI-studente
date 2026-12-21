@@ -330,7 +330,7 @@
             cabina.setAttribute('aria-label', sezione === 'leggi' ? t('Apri la Cabina di Leggi', 'Open Read settings') :
                 t('Apri la Cabina di Biblioteca', 'Open Library settings'));
             cabina.title = cabina.getAttribute('aria-label');
-            comandiProgetto.hidden = !pagine.length || mostraMappa || opzioni.verifica || !progettoAttivo();
+            comandiProgetto.hidden = !pagine.length || opzioni.verifica || !progettoAttivo();
             window.safeCreateIcons?.();
         }
         function mostraPagina(indice, ripresa) {

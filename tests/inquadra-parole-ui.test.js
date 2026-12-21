@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia, vista, azioneFoto } = require('../tools/inquadra/banco.cjs');
+const { avvia, vista, azioneFoto, avanza } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 const pulsante = (p, name) => p.getByRole('button',{name,exact:true}).last();
 const premi = (p, name) => pulsante(p,name).tap();
@@ -35,10 +35,9 @@ async function salva(p,nome) {
 test('Parole chiave filtra e assegna le aree con due menu a bolla', conChrome, async t => {
     const p = await lettura(t);
     await vista(p,'Testo');
-    await premi(p,'Evidenzia');
+    await avanza(p,'Leggi');
     await tocca(p,'vento');
     await premi(p,'Aggiungi parola');
-    await premi(p,'Lettura');
     await premi(p,'Parole');
     const dialogo = p.getByRole('dialog',{name:'Parole chiave'});
     const modifica = dialogo.getByRole('button',{name:'Modifica area',exact:true});
@@ -81,19 +80,20 @@ test('Parole chiave filtra e assegna le aree con due menu a bolla', conChrome, a
 test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapertura e la correzione OCR', conChrome, async t => {
     const p = await lettura(t,{width:820,height:1180});
     await vista(p,'Mista');
-    await premi(p,'Evidenzia');
+    await avanza(p,'Leggi');
     await nuovaArea(p,'Economia','Verde');
     const barra = p.getByRole('complementary',{name:'Evidenziatori'});
     assert.deepEqual(await barra.getByRole('button').allInnerTexts(),['Da sistemare','Economia','Nuova area']);
     assert.equal(await barra.getByRole('button',{name:'Economia'}).getAttribute('aria-pressed'),'true');
-    assert.ok(await pulsante(p,'Lettura').locator('.lucide-glasses').isVisible());
+    assert.ok(await pulsante(p,'Evidenzia').locator('.lucide-highlighter').isVisible());
     const b = await p.locator('.il-foto img').boundingBox();
     await p.touchscreen.tap(b.x + b.width*.15,b.y + b.height*.18);
     await tocca(p,'seme');
     assert.equal(await campo(p,'Parola chiave').inputValue(),'vento trasporta i semi leggeri. Ogni seme');
     await campo(p,'Parola chiave').fill('Trasporto');
     await premi(p,'Aggiungi parola');
-    await premi(p,'Lettura');
+    await avanza(p,'Evidenzia');
+    await avanza(p,'Mappa');
     const tratti = p.locator('.il-foto .il-tratto');
     assert.equal(await tratti.count(),2);
     assert.equal(await tratti.first().evaluate(n=>getComputedStyle(n).mixBlendMode),'multiply');
@@ -131,11 +131,12 @@ test('La parola senza area si assegna nell’elenco e dal secondo foglio si può
     for (const i of [1,2]) {
         if (i === 2) await premi(p,'Pagina successiva');
         await vista(p,'Testo');
-        await premi(p,'Evidenzia');
+        await avanza(p,'Leggi');
         await tocca(p,'vento');
         await premi(p,'Aggiungi parola');
         if (i === 2) await p.getByRole('button',{name:/^Aggiungi rimando vento/}).tap();
-        await premi(p,'Lettura');
+        await avanza(p,'Evidenzia');
+        await avanza(p,'Mappa');
     }
     await premi(p,'Parole');
     assert.match(await p.locator('.il-citazione').first().innerText(), /Il vento trasporta i semi/);
@@ -157,7 +158,7 @@ test('La parola senza area si assegna nell’elenco e dal secondo foglio si può
 test('Né verifica né interruttore spento permettono di prendere appunti', conChrome, async t => {
     for (const opzioni of [{spentoProgetto:true},{scelte:['Modalità verifica']}]) {
         const p = await lettura(t,opzioni);
-        assert.equal(await pulsante(p,'Evidenzia').count(),0);
+        assert.equal(await p.locator('.il-strumenti-progetto .il-toggle').count(),0);
         assert.equal(await p.locator('.il-raccolta').count(),0);
         await premi(p,'Ascolta');
         assert.deepEqual(await p.evaluate(()=>provaFoglio.audio),['I semi in viaggio']);
@@ -167,7 +168,7 @@ test('Né verifica né interruttore spento permettono di prendere appunti', conC
 test('Un’attivazione senza coordinate raccoglie la parola puntata o quella scelta con le frecce', conChrome,async t=>{
     const p=await lettura(t);
     await vista(p,'Testo');
-    await premi(p,'Evidenzia');
+    await avanza(p,'Leggi');
     const v=p.locator('.il-parola').getByText('vento',{exact:true}).first();
     await v.evaluate(n=>n.click());
     assert.equal(await campo(p,'Parola chiave').inputValue(),'vento');
@@ -179,8 +180,7 @@ test('Un’attivazione senza coordinate raccoglie la parola puntata o quella sce
     await p.keyboard.press('Enter');
     assert.equal(await campo(p,'Parola chiave').inputValue(),'vento');
     await premi(p,'Aggiungi parola');
-    await premi(p,'Lettura');
-    await premi(p,'Mappa');
+    await avanza(p,'Evidenzia');
     await campo(p,'Concetto centrale').fill('I semi');
     await premi(p,'Avanti');
     await premi(p,'Lo decido dopo');
@@ -193,11 +193,10 @@ test('Una parola molto lunga resta leggibile nella conferma e nel ripristino pri
     const p=await lettura(t,{width:768,height:1024});
     const nome='DOCUMENTO'.repeat(13);
     await vista(p,'Testo');
-    await premi(p,'Evidenzia');
+    await avanza(p,'Leggi');
     await tocca(p,'vento');
     await campo(p,'Parola chiave').fill(nome);
     await premi(p,'Aggiungi parola');
-    await premi(p,'Lettura');
     await premi(p,'Parole');
     await premi(p,'Rinomina '+nome);
     await premi(p,'Togli parola');

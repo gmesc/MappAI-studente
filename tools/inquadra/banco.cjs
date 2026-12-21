@@ -118,4 +118,7 @@ async function azioneFoto(pagina, nome) {
     await pagina.locator('.il-lettura .il-cabina').tap();
     await pagina.getByRole('dialog').last().getByRole('button',{name:nome,exact:true}).tap();
 }
-module.exports = { avvia, installa, vista, azioneFoto };
+async function avanza(pagina, attuale) {
+    await pagina.locator('.il-strumenti-progetto').getByRole('button',{name:attuale,exact:true}).tap();
+}
+module.exports = { avvia, installa, vista, azioneFoto, avanza };

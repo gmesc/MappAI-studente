@@ -3,15 +3,11 @@
 (function () {
     'use strict';
     const K = window.MappAIInquadraParoleCore;
-    function monta({elementi, progetto, aggiorna, precedente, ripristina, foto, parole, pagina, paginaDi, indice, pannelli, consiglio, comandi,
+    function monta({elementi, progetto, aggiorna, precedente, ripristina, foto, parole, pagina, paginaDi, indice, pannelli, consiglio,
         gesti, pausa, raggiungi, rettangolo, evidenziando}) {
         const { t, el, bottone, icona } = elementi;
         const aree = window.MappAIInquadraAree.crea({elementi,progetto,aggiorna});
-        const modo = elementi.alterna([t('Evidenzia','Highlight'),t('Lettura','Read')],
-            () => barra.hidden ? inizia() : esci(true), ['highlighter','glasses']);
-        const raccogli = modo.bottone;
-        const raccolta = bottone(t('Parole','Keywords'), elenco);
-        comandi.append(raccogli, raccolta);
+        const pulsante = bottone(t('Parole','Keywords'), elenco);
         const barra = el('div','il-palette');
         const penne = el('div','il-penne');
         const inserisci = el('div','il-inserisci');
@@ -23,7 +19,9 @@
         inserisci.append(nota, nome, annulla, aggiungi);
         barra.append(inserisci);
         barra.hidden = true;
-        pannelli.before(barra);
+        // La seconda estremità di una frase resta sotto il dito quando
+        // compare il campo per confermare la selezione.
+        pannelli.after(barra);
         let selezionata = '', prima, sceltaTesto;
         const segni = el('div','il-segni');
         segni.setAttribute('aria-hidden','true');
@@ -58,15 +56,13 @@
             haSegno.clear();
             for (const v of progetto().voci) for (const f of v.fonti) marca(f,v.area,false);
             if (sceltaTesto) marca(sceltaTesto,selezionata,true);
-            raccolta.setAttribute('aria-description', t('Parole raccolte ', 'Collected keywords ') + progetto().voci.length);
-            raccogli.disabled = !pagina().blocchi.length;
+            pulsante.setAttribute('aria-description', t('Parole raccolte ', 'Collected keywords ') + progetto().voci.length);
         }
         function azzera() {
             prima = sceltaTesto = null;
             nome.value = '';
             nome.hidden = annulla.hidden = aggiungi.hidden = true;
-            nota.textContent = t('Tocca una parola. Per una frase tocca anche l’ultima parola.',
-                'Tap a word. For a phrase, tap the last word too.');
+            nota.textContent = '';
             dipingi();
         }
         function colonna() {
@@ -101,27 +97,23 @@
             pausa();
             if (!K.tema(progetto(),selezionata)) selezionata = '';
             gesti.azzera();
-            consiglio.hidden = true;
+            consiglio.hidden = !!pagina().blocchi.length;
             barra.hidden = false;
-            modo.mostra(1);
-            raccogli.setAttribute('aria-pressed','true');
             gesti.evidenzia(tocca);
             evidenziando(true);
             azzera();
             colonna();
         }
-        function esci(ridaiFuoco = false) {
+        function esci() {
             gesti.evidenzia(null);
             consiglio.hidden = false;
             barra.hidden = true;
-            modo.mostra(0);
-            raccogli.setAttribute('aria-pressed','false');
             colonna();
             azzera();
             evidenziando(false);
-            if (ridaiFuoco) raccogli.focus({preventScroll:true});
         }
         function tocca(v) {
+            if (!pagina().blocchi.length) return;
             if (!v) {
                 nota.textContent = t('Qui non trovo una parola. Prova nella vista Testo.', 'No word found here. Try Text view.');
                 return;
@@ -158,7 +150,7 @@
             if (!uguale) aggiorna(nuovo);
             azzera();
             nota.textContent = uguale ? t('Rimando già presente.','Already linked.') :
-                t('Aggiunta alla raccolta. Tocca un’altra parola o scegli Lettura.', 'Added. Tap another word or choose Read.');
+                t('Aggiunta alla raccolta.', 'Added to keywords.');
         }
 
         async function togli(v) {
@@ -300,10 +292,10 @@
             else if (!barra.hidden) colori();
         }
         function cambiaPagina(rimando) {
-            if (rimando || barra.hidden || !pagina().blocchi.length) esci();
+            if (rimando || barra.hidden) esci();
             else inizia();
         }
-        return { pagina:cambiaPagina, dipingi, aree, comandi, elenco, colonna };
+        return { pagina:cambiaPagina, dipingi, aree, pulsante, elenco, inizia, esci };
     }
     window.MappAIInquadraParole = { monta };
 })();

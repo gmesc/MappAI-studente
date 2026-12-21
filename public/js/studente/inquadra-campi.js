@@ -137,17 +137,27 @@
                 corpo.append(gruppo);
                 return campo;
             }
-            async function apri(titolo, simbolo, comando, controllo, opzioni = {}) {
+            function sospendi() {
+                voce.ferma();
+                if (inCorso) D.annulla();
+            }
+            function visibilita() { if (document.hidden) sospendi(); }
+            function chiudi() {
+                chiuso = true;
+                document.removeEventListener('visibilitychange',visibilita);
+                sospendi();
+            }
+            function prepara(controllo, pulsante) {
                 valida = controllo || valida;
+                conferma = pulsante;
                 corpo.append(nota);
                 corpo.addEventListener('input', controlla);
                 corpo.addEventListener('change', controlla);
-                const sospendi = () => {
-                    if (!document.hidden) return;
-                    voce.ferma();
-                    if (inCorso) D.annulla();
-                };
-                document.addEventListener('visibilitychange',sospendi);
+                document.addEventListener('visibilitychange',visibilita);
+                controlla();
+            }
+            async function apri(titolo, simbolo, comando, controllo, opzioni = {}) {
+                prepara(controllo);
                 try {
                     const risposta = await aree.finestra(titolo,simbolo,corpo,{
                         taglia:opzioni.taglia, conferma:comando, annulla:opzioni.annulla,
@@ -158,14 +168,9 @@
                         }
                     });
                     return risposta?.azione === 'ok' && !inCorso && valida();
-                } finally {
-                    chiuso = true;
-                    document.removeEventListener('visibilitychange',sospendi);
-                    voce.ferma();
-                    if (inCorso) D.annulla();
-                }
+                } finally { chiudi(); }
             }
-            return {corpo, campo, nota, apri, ascolta, controlla};
+            return {corpo, campo, nota, apri, ascolta, controlla, prepara, sospendi, chiudi};
         }
         return {modulo};
     }
