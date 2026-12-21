@@ -8,11 +8,13 @@
 
 ## 0. Dove si riprende
 
+**22 dicembre 2026 · Build di collaudo 1.1 (10) sull’iPad Pro.** Compilata da `01257f9` con firma di sviluppo locale. Include il salvataggio automatico, i comandi aggiornati della mappa e le esportazioni PDF per attività. Installata via cavo sopra la 1.1 (9) e avviata. I tre file dell’archivio IndexedDB sono stati rilevati prima e dopo l’installazione con gli stessi metadati. Controllo privacy superato sui 294 file dell’app firmata. Il numero 10 è impostato nella sola compilazione di collaudo. Resta da provare il percorso completo sul dispositivo con Giacomo.
+
 **22 dicembre 2026 · [Salvataggio automatico delle letture](tasks/lettura-mappa-autosalvataggio.md)**. Giacomo ha approvato l’ADR 0047, le prove e l’estensione a tutte le viste della lettura. Da `ae3254a` la scansione, le pagine aggiunte o rifatte e ogni modifica confermata in Leggi, Evidenzia e Mappa si salvano sul dispositivo. Salva è rimosso dalle tre viste. Titolo e materia si modificano dalla matita della Biblioteca con Fatto. Verifica resta temporanea.
 
 Il progetto si scrive separatamente dalle foto nello stesso archivio IndexedDB. La lettura dei vecchi documenti resta compatibile. Finché la scrittura è in sospeso, la scheda tiene il solo progetto in sessionStorage. Dopo una ricarica lo recupera riaprendo quel documento se la versione corrisponde. Un’altra scheda più recente è protetta. In caso di errore controllare il messaggio e usare Riprova. Il recupero in attesa richiede la stessa scheda e spazio di sessione disponibile. `f724bbc` conserva anche il punto di lettura cambiato durante una scrittura.
 
-Sul simulatore iPadOS 26.5, WKWebView con scansione sintetica e IndexedDB reale ha riaperto i cinque collegamenti dopo una ricarica con conferma della penultima scrittura sospesa. Nell’anteprima Codex la mappa salvata con la versione precedente ha mantenuto tutti i cinque legami. Resta la prova di Giacomo sull’iPad fisico, non aggiornato in questo ciclo.
+Sul simulatore iPadOS 26.5, WKWebView con scansione sintetica e IndexedDB reale ha riaperto i cinque collegamenti dopo una ricarica con conferma della penultima scrittura sospesa. Nell’anteprima Codex la mappa salvata con la versione precedente ha mantenuto tutti i cinque legami. La prova manuale di Giacomo si svolge sulla build 1.1 (10).
 
 Prove finali del 22 dicembre con Chrome locale e due processi in parallelo, 291 superate su 291. `npm run verifica` conferma 179 copie condivise identiche.
 
