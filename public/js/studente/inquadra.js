@@ -61,9 +61,10 @@
         }
     }
 
-    function percorso(box, attuale, successivi, vai, indietro) {
-        const voci = [['studia', t('Studia', 'Study')], ['leggi', t('Leggi', 'Read')]]
-            .map(([id, et]) => ({ et, on: attuale === id, onPick: () => vai(id) }));
+    function percorso(box, attuale, successivi, vai, indietro, verifica) {
+        const sezioni = [['studia', t('Studia', 'Study')], ['leggi', t('Leggi', 'Read')]];
+        if (!verifica) sezioni.push(['biblioteca', t('Biblioteca', 'Library')]);
+        const voci = sezioni.map(([id, et]) => ({ et, on: attuale === id, onPick: () => vai(id) }));
         const radice = { et: voci.find(v => v.on).et, menu: { tipo: 'lista', voci } };
         window.MappAIConsoleBento.montaPercorso(box, {
             livelli: [radice, ...successivi.map(statico => ({ statico }))]
@@ -76,7 +77,7 @@
             else apri(id);
         }, elenco);
     }
-    function apri() {
+    function apri(destinazione) {
         if (aperto || !attivo()) return;
         aperto = true;
         const opzioni = { lingua: inInglese() ? 'en' : 'it', voce: false, multipla: false, verifica: false };
@@ -84,26 +85,128 @@
         const pagine = [];
         let box, contenuto, avviso, lettore, occupato = false, chiuso = false;
         const elementi = { t, el, bottone, scelta, opzione, icona };
-        let chiusuraConfermata = false;
-        async function esci() {
+        let biblioteca, volume, modifica = false, sezione = destinazione, salvataggio = false;
+        let chiusuraConfermata = false, scrittura = Promise.resolve(), ultimoSegno = '';
+        function titoloIniziale() {
+            const testo = pagine[0]?.pagina.blocchi[0]?.righe[0]?.testo?.trim();
+            return testo?.slice(0,80) || t('Lettura', 'Reading');
+        }
+        function segna(punto) {
+            if (!volume || modifica || opzioni.verifica || !punto) return;
+            const v = volume, sigla = JSON.stringify(punto);
+            if (ultimoSegno === sigla) return;
+            ultimoSegno = sigla;
+            scrittura = scrittura.then(() => biblioteca.db.segno(v, punto)).catch(e => {
+                if (v === volume && !chiuso) {
+                    ultimoSegno = '';
+                    avvisa(t('Non ho aggiornato il punto. ', 'Could not update the reading position. ') + biblioteca.errore(e));
+                }
+            });
+        }
+        async function salva() {
+            if (salvataggio || occupato || !pagine.length || opzioni.verifica || chiuso) return;
+            salvataggio = true;
+            lettore.pausa();
+            avvisa('');
+            try {
+                const titolo = volume?.titolo || await biblioteca.chiedi('nuova', titoloIniziale());
+                if (!titolo || chiuso) return;
+                contenuto.setAttribute('aria-busy','true');
+                await scrittura;
+                const punto = lettore.posizione();
+                volume = await biblioteca.db.salva({scheda:volume, titolo, pagine, punto,
+                    lingua:opzioni.lingua, verifica:opzioni.verifica});
+                ultimoSegno = JSON.stringify(punto);
+                modifica = false;
+                sezione = 'biblioteca';
+                testata(lettore.indice());
+                aggiornamento();
+            } catch (e) { avvisa(biblioteca.errore(e)); }
+            finally {
+                contenuto.removeAttribute('aria-busy');
+                salvataggio = false;
+            }
+        }
+        function aggiornamento() {
+            const salvaBtn = box.querySelector('.il-salva');
+            if (salvaBtn) salvaBtn.remove();
+            if (!pagine.length || opzioni.verifica) return;
+            const comando = modifica ? bottone(t('Salva', 'Save'), salva, 'il-salva il-primario') :
+                el('span', 'il-salva il-salvata', t('Salvata', 'Saved'));
+            comando.prepend(icona(modifica ? 'bookmark' : 'check'));
+            if (!modifica) comando.setAttribute('role','status');
+            box.querySelector('.mm-close').before(comando);
+            window.safeCreateIcons?.();
+        }
+        function leggi({scheda, pagine:fogli}) {
+            const nuove = fogli.map(f => ({...f, pagina: Core.pagina(f.dati)}));
+            if (!nuove.length || nuove.some(f => !f.foto?.size)) throw {code:'INCOMPLETA'};
+            biblioteca.chiudi();
+            avvisa('');
+            pagine.push(...nuove);
+            volume = scheda;
+            ultimoSegno = JSON.stringify(scheda.punto);
+            opzioni.lingua = scheda.lingua;
+            modifica = false;
+            mostraPagina(scheda.punto.indice, scheda.punto);
+        }
+        async function confermaUscita() {
+            if (!modifica) return true;
             lettore?.pausa();
             const scelta = await window.MappAIModal.open({
                 titolo: t('Chiudere la lettura?', 'Close this reading?'), icona: 'book-open', taglia: 's',
-                invio: false, sezioni: [{testo:t('Le foto e il testo di questa lettura andranno persi.',
-                    'The photos and text from this reading will be discarded.')}],
+                invio: false, sezioni: [{testo:volume
+                    ? t('Perderai le modifiche non salvate. La copia in Biblioteca resta disponibile.',
+                        'Unsaved changes will be lost. The saved copy stays in Library.')
+                    : t('Le foto e il testo di questa lettura andranno persi.',
+                        'The photos and text from this reading will be discarded.')}],
                 azioni: [{ id:'resta', etichetta:t('Resta qui', 'Stay here') },
                     { id:'chiudi', etichetta:t('Chiudi lettura', 'Close reading'), ruolo:'distruttivo' }]
             });
-            if (scelta?.azione !== 'chiudi') return;
-            chiusuraConfermata = true;
-            box.querySelector('.mm-close').click();
+            return scelta?.azione === 'chiudi';
+        }
+        function esci() { return vai(volume ? 'biblioteca' : 'studia'); }
+        async function vai(id) {
+            if (salvataggio || chiuso || (opzioni.verifica && id === 'biblioteca')) return;
+            if (sezione === id && !pagine.length && id === 'leggi') return;
+            if (pagine.length && !await confermaUscita()) return;
+            if (chiuso) return;
+            Camera.annulla();
+            biblioteca.chiudi();
+            lettore?.distruggi();
+            lettore = null;
+            await scrittura;
+            if (chiuso) return;
+            volume = null;
+            pagine.length = 0;
+            modifica = false;
+            ultimoSegno = '';
+            aggiornamento();
+            avvisa('');
+            box.classList.remove('il-lettura','il-archivio');
+            if (id === 'studia') {
+                chiusuraConfermata = true;
+                box.querySelector('.mm-close').click();
+                return;
+            }
+            sezione = id;
+            opzioni.verifica = false;
+            opzioni.multipla = false;
+            opzioni.lingua = inInglese() ? 'en' : 'it';
+            if (id === 'biblioteca') elenco();
+            else inizio();
+        }
+        function elenco() {
+            box.classList.add('il-archivio');
+            testata();
+            biblioteca.mostra();
         }
         function avvisa(testo) {
             avviso.textContent = testo;
             avviso.hidden = !testo;
         }
         async function acquisisci(come = 'aggiungi') {
-            if (occupato || chiuso) return;
+            if (occupato || chiuso || salvataggio) return;
             if (come === 'rifai' && pagine[lettore.indice()].pagina.blocchi.length) {
                 lettore.pausa();
                 const conferma = await window.MappAIModal.open({
@@ -125,6 +228,7 @@
                 const nuove = foto.map(({dati, foto}) => ({ dati, foto, pagina: Core.pagina(dati) }));
                 const indice = come === 'rifai' ? lettore.indice() : pagine.length;
                 pagine.splice(indice, come === 'rifai' ? 1 : 0, ...nuove);
+                modifica = true;
                 mostraPagina(indice);
             } catch (e) {
                 if (!chiuso) avvisa(messaggio(e?.code));
@@ -135,17 +239,23 @@
         }
         function testata(indice) {
             const dopo = indice == null ? [] : [t('Pagina ', 'Page ') + (indice + 1)];
-            percorso(box, 'leggi', dopo, id => {
-                if (id === 'studia') box.querySelector('.mm-close').click();
-            });
+            if (volume) dopo.unshift(volume.titolo);
+            percorso(box, sezione, dopo, vai, () => vai('biblioteca'), opzioni.verifica);
+            const titolo = sezione === 'leggi' ? t('Leggi', 'Read') : t('Biblioteca', 'Library');
+            box.setAttribute('aria-label', [titolo,...dopo].join(' · '));
+            box.querySelector('.mm-title').textContent = titolo;
+            box.querySelector('.mm-head__ico')?.replaceChildren(icona(sezione === 'leggi' ? 'scan-text' : 'library'));
+            window.safeCreateIcons?.();
         }
-        function mostraPagina(indice) {
+        function mostraPagina(indice, ripresa) {
             lettore?.distruggi();
+            box.classList.remove('il-archivio');
             box.classList.add('il-lettura');
             contenuto.replaceChildren();
             lettore = window.MappAIInquadraLettore.monta({
-                contenuto, box, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata
+                contenuto, box, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna
             });
+            aggiornamento();
         }
         function inizio() {
             testata();
@@ -165,7 +275,7 @@
                 scelta(t('Lingua del foglio','Page language'), [['it','Italiano'],['de','Deutsch'],['fr','Français'],['en','English']], opzioni.lingua, v => { opzioni.lingua = v; }),
                 opzione(t('Guida vocale','Voice guidance'), opzioni.voce, v => { opzioni.voce = v; }),
                 opzione(t('Più pagine','Multiple pages'), opzioni.multipla, v => { opzioni.multipla = v; }),
-                opzione(t('Modalità verifica','Test mode'), opzioni.verifica, v => { opzioni.verifica = v; modalita(); })
+                opzione(t('Modalità verifica','Test mode'), opzioni.verifica, v => { opzioni.verifica = v; modalita(); testata(); })
             );
             modalita();
             home.append(scatta, suggerimento, righe, nota);
@@ -179,7 +289,7 @@
             id: 'inquadra', titolo, icona: 'scan-text', taglia: 'm', invio: false, veloChiude: false,
             sezioni: [{ id:'foglio', testo:titolo }],
             suAzione(ev) {
-                if (ev.azione === '__esc' && pagine.length) { esci(); return false; }
+                if (ev.azione === '__esc' && (pagine.length || salvataggio)) { esci(); return false; }
             },
             suApertura(finestra) {
                 box = finestra;
@@ -193,7 +303,9 @@
                 avviso.setAttribute('role', 'alert');
                 avviso.hidden = true;
                 box.querySelector('.mm-body').replaceChildren(avviso, contenuto);
-                inizio();
+                biblioteca = window.MappAIInquadraBiblioteca.crea({elementi, contenuto, avvisa, leggi});
+                if (sezione === 'biblioteca') elenco();
+                else inizio();
             }
         }).finally(() => {
             chiuso = true;
@@ -201,6 +313,7 @@
             document.body.classList.remove('il-aperto');
             window.MappAIConsoleBento.chiudiPercorso();
             Camera.annulla();
+            biblioteca?.chiudi();
             lettore?.distruggi();
             pagine.length = 0;
         });

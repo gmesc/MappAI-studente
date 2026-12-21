@@ -17,9 +17,24 @@
         if (r.left < a.left || r.right > a.right)
             area.scrollLeft += r.left - a.left - (a.width - r.width) * .5;
     }
-    function monta({ contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata }) {
+    function monta({ contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna }) {
         const { t, el, bottone, icona } = elementi;
         let pagina, url, punto, vista = 'originale', stato = 'ferma', distrutto = false;
+        let promemoria, daRiprendere = false;
+        function posizione() {
+            return { indice, blocco:punto?.parola.blocco || 0, da:punto?.parola.da || 0 };
+        }
+        function conserva() {
+            clearTimeout(promemoria);
+            if (pagina) segna(posizione());
+        }
+        function riparti() {
+            const qui = posizione();
+            const daQui = pagina.blocchi.slice(qui.blocco).map(b => ({
+                blocco:b.id, da:b.id === qui.blocco ? qui.da : 0, a:b.testo.length
+            }));
+            ascolta(daQui);
+        }
         const velocita = window.MappAITTS?._speeds || [.75, 1, 1.25, 1.5];
         let ritmo = 1;
         try { ritmo = velocita[parseInt(localStorage.getItem('mappai_tts_rate_idx'), 10)] || 1; } catch (_) {}
@@ -67,6 +82,7 @@
         const azione = comando('', () => {
             if (stato === 'legge') voce.pausa();
             else if (stato === 'pausa') voce.riprendi();
+            else if (daRiprendere) riparti();
             else ascolta();
         }, null, 'il-primario il-play');
         const ripeti = comando(t('Ripeti frase', 'Repeat sentence'), () => voce.ripeti(), 'repeat-1');
@@ -100,10 +116,13 @@
             segui(frase, da) {
                 punto = Core.punto(pagina, frase, da);
                 ripeti.disabled = false;
+                clearTimeout(promemoria);
+                promemoria = setTimeout(conserva, 750);
                 evidenzia();
             },
             stato(s) {
                 stato = s;
+                if (s !== 'legge') conserva();
                 azione.textContent = s === 'legge' ? t('Pausa', 'Pause') :
                     s === 'pausa' ? t('Riprendi', 'Resume') : t('Ascolta', 'Listen');
             },
@@ -126,6 +145,7 @@
             }
         });
         function ascolta(parti) {
+            daRiprendere = false;
             avvisa('');
             voce.ascolta(Core.frasi(pagina, parti, opzioni.lingua), opzioni.lingua, ritmo);
         }
@@ -184,12 +204,13 @@
             const b = Core.alTocco(pagina, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
             if (b) paragrafo(b);
         });
-        function paginaA(i) {
+        function paginaA(i, iniziale) {
             if (!pagine[i]) return;
             voce.ferma();
             avvisa('');
             indice = i;
             punto = null;
+            daRiprendere = false;
             pagina = pagine[i].pagina;
             testata(i);
             if (url) URL.revokeObjectURL(url);
@@ -212,15 +233,23 @@
             aspetto.pagina();
             mostra(vuota ? 'originale' : vista);
             originale.scrollTop = testo.scrollTop = originale.scrollLeft = 0;
+            const b = pagina.blocchi[iniziale?.blocco];
+            if (b && iniziale.da < b.testo.length) {
+                punto = Core.punto(pagina, {blocco:b.id, da:iniziale.da, a:b.testo.length});
+                daRiprendere = true;
+                azione.textContent = t('Riprendi', 'Resume');
+                evidenzia();
+            }
+            conserva();
             window.safeCreateIcons?.();
         }
-        function sospendi() { if (document.hidden) voce.pausa(); }
+        function sospendi() { if (document.hidden) { voce.pausa(); conserva(); } }
         scriviVelocita();
-        paginaA(indice);
+        paginaA(indice, ripresa);
         document.addEventListener('visibilitychange', sospendi);
         (azione.disabled ? rifai : azione).focus({preventScroll:true});
         return {
-            indice: () => indice,
+            indice: () => indice, posizione,
             ferma: voce.ferma,
             pausa: voce.pausa,
             distruggi() {

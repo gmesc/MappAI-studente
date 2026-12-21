@@ -1,0 +1,163 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { avvia } = require('../tools/inquadra/banco.cjs');
+const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
+const pulsante = (p, name) => p.getByRole('button',{name, exact:true}).last();
+const premi = (p, name) => pulsante(p,name).tap();
+const radice = p => p.locator('.mn-briciole__l--menu').last();
+async function scegli(p, name) {
+    await radice(p).tap();
+    await p.getByRole('menuitemradio',{name, exact:true}).tap();
+}
+async function crea(t, opzioni = {}) {
+    const p = await avvia(t, opzioni);
+    await scegli(p, 'Leggi');
+    for (const name of opzioni.scelte || []) await p.getByRole('checkbox',{name}).check();
+    await premi(p, 'Fotografa');
+    await p.locator('.il-box .mn-briciole').getByText('Pagina 1').waitFor();
+    return p;
+}
+async function salva(p, nome) {
+    await premi(p, 'Salva');
+    await p.getByRole('textbox', {name:'Titolo della lettura'}).fill(nome);
+    await premi(p, 'Salva sul dispositivo');
+    await p.locator('.il-box .mn-briciole').getByText(nome, {exact:true}).waitFor();
+}
+
+test('Solo il primo livello apre la Biblioteca. La verifica non offre archivio o salvataggio', conChrome, async t => {
+    const p = await avvia(t);
+    await scegli(p,'Biblioteca');
+    await p.getByText('Qui troverai le letture che decidi di salvare.').waitFor();
+    assert.equal(await pulsante(p,'Leggi').count(), 0);
+    await scegli(p,'Leggi');
+    await p.getByRole('checkbox',{name:'Modalità verifica'}).check();
+    await premi(p,'Fotografa');
+    await radice(p).tap();
+    assert.equal(await p.getByRole('menuitemradio',{name:'Biblioteca'}).count(), 0);
+    assert.equal(await pulsante(p,'Salva').count(), 0);
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('Escape');
+    await premi(p,'Chiudi lettura');
+    assert.deepEqual(await p.evaluate(() => MappAIInquadraArchivio.crea().lista()),[]);
+    assert.deepEqual(p.errori, []);
+});
+
+test('Salva solo su conferma, riapre dopo il riavvio alla parola ascoltata e ricorda la pagina', conChrome, async t => {
+    const p = await crea(t,{scelte:['Più pagine']});
+    await premi(p,'Salva');
+    await premi(p,'Annulla');
+    assert.deepEqual(await p.evaluate(() => MappAIInquadraArchivio.crea().lista()),[]);
+    await salva(p,'I semi in viaggio');
+    await premi(p,'Pagina successiva');
+    await premi(p,'Lettura');
+    await p.locator('.il-parola').getByText('vento',{exact:true}).tap();
+    await p.evaluate(() => provaFoglio.ultima.onboundary({name:'word',charIndex:3}));
+    await premi(p,'Pausa');
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('I semi in viaggio').waitFor();
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('I semi in viaggio').tap();
+    await p.locator('.il-foto img').waitFor();
+    const percorso = await p.locator('.il-box .mn-briciole').innerText();
+    assert.match(percorso,/Biblioteca\s*›\s*I semi in viaggio\s*›\s*Pagina 2/);
+    await premi(p,'Affiancata');
+    assert.equal(await p.locator('.il-parola[aria-current]').innerText(),'vento');
+    await premi(p,'Riprendi');
+    assert.equal(await p.evaluate(() => provaFoglio.audio.at(-1)), 'vento trasporta i semi leggeri.');
+    await p.locator('.il-box .mn-briciole').getByText('I semi in viaggio').tap();
+    await p.locator('.il-libro').waitFor();
+    assert.ok(await p.locator('.il-libro').isVisible());
+    assert.equal(await p.evaluate(() => provaFoglio.parlando),false);
+    assert.deepEqual(p.esterne,[]);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Si può rinominare e recuperare una lettura, nel cestino solo dopo il nome esatto', conChrome, async t => {
+    const p = await crea(t,{width:820,height:1180});
+    await salva(p,'Pagina uno');
+    await scegli(p,'Biblioteca');
+    await premi(p,'Rinomina Pagina uno');
+    const nome = 'Scienze <em>piante</em>';
+    await p.getByRole('textbox',{name:'Titolo della lettura'}).fill(nome);
+    await premi(p,'Rinomina');
+    await p.locator('.il-libro').getByText(nome).waitFor();
+    assert.equal(await p.locator('.il-libro em').count(),0);
+    await premi(p,'Sposta nel cestino ' + nome);
+    const input = p.getByRole('textbox',{name:'Scrivi il titolo esatto'});
+    await input.fill(nome.toLowerCase());
+    assert.ok(await pulsante(p,'Sposta nel cestino').isDisabled());
+    await input.fill(nome);
+    await premi(p,'Sposta nel cestino');
+    await p.locator('.il-libro').waitFor({state:'hidden'});
+    await premi(p,'Cestino');
+    await premi(p,'Ripristina ' + nome);
+    await p.locator('.il-libro').waitFor({state:'hidden'});
+    await premi(p,'Le mie letture');
+    await p.locator('.il-libro').getByText(nome).tap();
+    await p.locator('.il-foto img').waitFor();
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Se manca spazio il documento resta leggibile e si può ritentare', conChrome, async t => {
+    const p = await crea(t);
+    await p.evaluate(() => {
+        const put = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = function (...a) {
+            if (this.name === 'fogli') throw new DOMException('Memoria esaurita','QuotaExceededError');
+            return put.apply(this,a);
+        };
+        window.riprendiProva = () => { IDBObjectStore.prototype.put = put; };
+    });
+    await premi(p,'Salva');
+    await premi(p,'Salva sul dispositivo');
+    await p.locator('.il-box [role=alert]').getByText(/spazio/i).or(p.locator('.il-avviso').filter({hasText:/spazio/i})).first().waitFor();
+    assert.ok(await p.locator('.il-foto img').isVisible());
+    await p.evaluate(() => riprendiProva());
+    await salva(p,'Secondo tentativo');
+    assert.equal((await p.evaluate(() => MappAIInquadraArchivio.crea().lista())).length,1);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Aggiungere una pagina richiede un altro salvataggio. Abbandonando la modifica rimane il documento precedente', conChrome, async t => {
+    const p = await crea(t);
+    await salva(p, 'Scienze');
+    await premi(p,'Aggiungi pagina');
+    await pulsante(p,'Salva').waitFor();
+    assert.equal((await p.evaluate(() => MappAIInquadraArchivio.crea().lista()))[0].totale, 1);
+    await scegli(p, 'Biblioteca');
+    await premi(p, 'Chiudi lettura');
+    await p.locator('.il-libro').getByText('Scienze').tap();
+    await p.locator('.il-foto img').waitFor();
+    assert.ok(!await pulsante(p,'Pagina successiva').isVisible());
+    await premi(p,'Aggiungi pagina');
+    await premi(p,'Salva');
+    await p.locator('.il-salvata').waitFor();
+    const letture = await p.evaluate(() => MappAIInquadraArchivio.crea().lista());
+    assert.equal(letture.length, 1);
+    assert.equal(letture[0].punto.indice, 1);
+    assert.equal(letture[0].totale, 2);
+    assert.deepEqual(p.errori, []);
+});
+
+test('Biblioteca non disponibile, lettura temporanea disponibile senza generare dati', conChrome, async t => {
+    const p = await avvia(t);
+    await p.evaluate(() => {
+        window.interrogazioni = 0;
+        const apri = IDBFactory.prototype.open;
+        IDBFactory.prototype.open = function (nome, ...resto) {
+            if (nome === 'mappai-letture') { interrogazioni++; throw new DOMException('Nessun accesso','SecurityError'); }
+            return apri.call(this,nome,...resto);
+        };
+    });
+    await scegli(p,'Biblioteca');
+    await pulsante(p,'Riprova').waitFor();
+    await scegli(p, 'Leggi');
+    await premi(p,'Fotografa');
+    await premi(p,'Ascolta');
+    assert.equal(await p.evaluate(() => provaFoglio.audio.at(-1)), 'I semi in viaggio');
+    await p.keyboard.press('Escape');
+    await premi(p,'Chiudi lettura');
+    assert.equal(await p.evaluate(() => interrogazioni), 1);
+    assert.deepEqual(p.errori, []);
+});
