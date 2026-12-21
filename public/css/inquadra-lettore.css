@@ -64,6 +64,11 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
 .il-lettura .il-foto > div { position: absolute; pointer-events: none; border-radius: 3px; }
 .il-lettura .il-riga-foto { background: #6ee7b74f; outline: 2px solid #0c7754; }
 .il-lettura .il-evidenza { background: #ffe04b; mix-blend-mode: multiply; outline: 2px solid #6a4e0e; }
+.il-lettura .il-gesti { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.il-lettura .il-scelta { outline: 3px solid var(--rs-focus); }
+.il-lettura .il-foto.il-seleziona { touch-action: none; cursor: crosshair; }
+.il-lettura .il-rettangolo { min-width: 6px; min-height: 6px; outline: 3px solid var(--rs-hover); background: #4f46e512; }
+.il-lettura .il-parola { -webkit-touch-callout: none; }
 .il-lettura .il-brano {
   width: 100%;
   max-width: 42em;

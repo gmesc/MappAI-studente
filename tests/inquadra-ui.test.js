@@ -140,3 +140,50 @@ test('Una pagina senza testo conserva la foto e si può rifare', conChrome, asyn
     assert.equal(await p.locator('.il-foto img').count(), 1);
     assert.deepEqual(p.errori, []);
 });
+
+test('Una parola con pressione lunga o con tocco semplice. Scorrere non avvia la voce', conChrome, async t => {
+    const p = await leggi(t);
+    const b = await p.locator('.il-foto img').boundingBox();
+    const x = b.x + b.width * .148, y = b.y + b.height * .18;
+    await p.mouse.move(x,y);
+    await p.mouse.down();
+    await p.mouse.move(x + 42, y + 8);
+    await p.mouse.up();
+    assert.deepEqual(await voce(p), []);
+    await p.mouse.move(x,y);
+    await p.mouse.down();
+    await p.waitForTimeout(570);
+    await p.mouse.up();
+    assert.deepEqual(await voce(p), ['vento']);
+    await pulsante(p, 'Lettura').tap();
+    await pulsante(p, 'Parola').tap();
+    await p.locator('.il-parola').getByText('trasporta', {exact:true}).tap();
+    assert.deepEqual(await voce(p), ['vento','trasporta']);
+    await pulsante(p, 'Parola').tap();
+    await p.locator('.il-parola').getByText('trasporta', {exact:true}).tap();
+    assert.match((await voce(p)).at(-1), /^Il vento/);
+    assert.deepEqual(p.errori, []);
+});
+
+test('Zona legge solo le parole racchiuse e offre due tocchi come alternativa al trascinamento', conChrome, async t => {
+    const p = await leggi(t);
+    await pulsante(p, 'Zona').tap();
+    await tocca(p, .075, .155);
+    await tocca(p, .211, .201);
+    assert.deepEqual(await voce(p), ['Il vento']);
+    await pulsante(p, 'Zona').tap();
+    const b = await p.locator('.il-foto img').boundingBox();
+    // Il margine destro cade nello spazio fra «seme» e «cerca».
+    await p.mouse.move(b.x + .27 * b.width, b.y + .202 * b.height);
+    await p.mouse.down();
+    await p.mouse.move(b.x + .075 * b.width, b.y + .241 * b.height, {steps:5});
+    await p.mouse.up();
+    assert.equal((await voce(p)).at(-1), 'Ogni seme');
+    assert.equal((await voce(p)).length, 2);
+    await pulsante(p, 'Zona').tap();
+    await tocca(p, .73, .05);
+    await tocca(p, .89, .08);
+    assert.equal((await voce(p)).length, 2);
+    assert.match(await p.locator('.il-indizio').innerText(), /non trovo testo/i);
+    assert.deepEqual(p.errori, []);
+});

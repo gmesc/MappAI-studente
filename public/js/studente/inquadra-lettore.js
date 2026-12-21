@@ -112,6 +112,10 @@
                     'A local voice for this language is unavailable. Check the voices in iPad Accessibility settings.'));
             }
         });
+        const gesti = window.MappAIInquadraGesti.monta({
+            elementi, foto, brano, strumenti, richiamo, pagina: () => pagina, ascolta,
+            mostraFoto() { if (vista === 'testo') mostra('entrambi'); }, sospendi:voce.pausa
+        });
         function ascolta(parti) {
             avvisa('');
             voce.ascolta(Core.frasi(pagina, parti, opzioni.lingua), opzioni.lingua, ritmo);
@@ -135,6 +139,7 @@
         }
         function mostra(id) {
             vista = id;
+            if (id === 'testo') gesti.lasciaFoto();
             originale.hidden = vista === 'testo';
             testo.hidden = vista === 'originale';
             pannelli.classList.toggle('il-doppia', vista === 'entrambi');
@@ -153,6 +158,7 @@
                     if (r.incerta) linea.classList.add('il-incerta');
                     for (const v of r.parole) {
                         const span = el('span', 'il-parola', v.testo);
+                        span.parola = v;
                         parole.set(v, span);
                         if (linea.firstChild) linea.append(' ');
                         linea.append(span);
@@ -190,9 +196,8 @@
             successiva.disabled = i + 1 === pagine.length;
             precedente.hidden = numero.hidden = successiva.hidden = pagine.length === 1;
             numero.textContent = (i + 1) + ' / ' + pagine.length;
-            richiamo.textContent = vuota
-                ? t('Non riconosco il testo. Prova con più luce e avvicina l’iPad.', 'No text found. Move closer and try with more light.')
-                : t('Tocca un paragrafo per ascoltarlo.', 'Tap a paragraph to hear it.');
+            gesti.azzera();
+            if (vuota) richiamo.textContent = t('Non riconosco il testo. Prova con più luce e avvicina l’iPad.', 'No text found. Move closer and try with more light.');
             disegnaTesto();
             mostra(vuota ? 'originale' : vista);
             originale.scrollTop = testo.scrollTop = originale.scrollLeft = 0;
@@ -210,6 +215,7 @@
             distruggi() {
                 if (distrutto) return;
                 distrutto = true;
+                gesti.annulla();
                 voce.ferma();
                 document.removeEventListener('visibilitychange', sospendi);
                 URL.revokeObjectURL(url);
