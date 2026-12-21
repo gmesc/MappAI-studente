@@ -1,5 +1,23 @@
 /* Pagina e comandi rimangono indipendenti durante lo scorrimento. */
 html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
+/* Foto, testo e tavola sono le superfici bianche dentro la console. */
+html.studente.manifesto .mm-box--console.il-lettura .mm-console__area {
+  --mnc-area-pad-x: 0px;
+  background: transparent;
+  padding: 0;
+}
+/* L'intera riga segue il riquadro della console, anche con la colonna aperta.
+   Se non ci sono azioni, la pagina recupera anche lo spazio della riga. */
+.il-lettura > .il-piede {
+  flex: none;
+  container-type: inline-size;
+  margin: 0 var(--rs-margine) max(var(--rs-gap), env(safe-area-inset-bottom, 0px));
+  color: var(--rs-testo);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.il-lettura > .il-piede:not(:has(.il-comandi > :not([hidden]), .il-barra-mappa > *)) { display: none; }
+.il-lettura:has(.il-contenuto[aria-busy=true]) > .il-piede { pointer-events: none; opacity: .7; }
 .il-lettura .il-contenuto {
   margin: 0;
   max-width: none;
@@ -23,7 +41,6 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: 8px;
-  padding-block: 12px 0;
 }
 .il-lettura .il-sfoglia { justify-content: center; }
 .il-lettura .il-ascolto { grid-column: -2; justify-content: end; }
@@ -73,7 +90,6 @@ html.studente .mm-box.il-lettura > .mm-body { overflow: hidden; }
   min-height: 0;
   position: relative;
 }
-.il-lettura .il-doppia > :is(.il-originale, .il-testo) { border: 1px solid var(--rs-pannello); }
 .il-lettura :is(.il-originale, .il-testo):focus-visible { outline-offset: -3px; }
 .il-lettura .il-foto {
   width: min(calc(100% * var(--il-scala-foto, 1)), calc(820px * var(--il-scala-foto, 1)));

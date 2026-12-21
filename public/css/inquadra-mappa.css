@@ -35,21 +35,20 @@
 .il-laboratorio .il-vista-mappa, .il-assistente .il-filtri {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
 }
-.il-laboratorio :is(.il-barra-mappa,.il-pannello-nodo,.il-azioni-mappa) {
+.il-piede :is(.il-barra-mappa,.il-pannello-nodo,.il-azioni-mappa) {
   display: flex; align-items: center; gap: 8px; flex: none;
 }
-.il-laboratorio .il-barra-mappa {
-  padding-top: 10px; border-top: 1px solid var(--rs-bordo);
+.il-piede .il-barra-mappa {
   overflow-x: auto; overscroll-behavior-x: contain;
 }
-.il-laboratorio .il-barra-mappa .il-btn:focus-visible { outline-offset: -3px; }
-.il-laboratorio .il-azioni-mappa { margin-inline-start: auto; }
-.il-laboratorio .il-barra-mappa .il-btn {
+.il-piede .il-barra-mappa .il-btn:focus-visible { outline-offset: -3px; }
+.il-piede .il-azioni-mappa { margin-inline-start: auto; }
+.il-piede .il-barra-mappa .il-btn {
   min-width: 44px; min-height: 46px; padding-inline: 10px; white-space: nowrap;
 }
-.il-laboratorio .il-barra-mappa .il-btn[aria-label] { padding-inline: 6px; }
-.il-laboratorio .il-azione-barra svg { display: none; }
-.il-laboratorio .il-pannello-nodo:empty { display: none; }
+.il-piede .il-barra-mappa .il-btn[aria-label] { padding-inline: 6px; }
+.il-piede .il-azione-barra svg { display: none; }
+.il-piede .il-pannello-nodo:empty { display: none; }
 .il-centro-mappa {
   margin: auto;
   width: min(100%, 480px);
@@ -206,8 +205,8 @@
 .il-finestra .il-rivedi .il-btn { text-align: start; justify-content: start; overflow-wrap: anywhere; }
 .il-finestra .il-scelta-legame select { max-width: 60%; }
 @container (max-width: 725px) {
-  .il-laboratorio :is(.il-barra-mappa,.il-pannello-nodo,.il-azioni-mappa) { gap: 4px; }
-  .il-laboratorio .il-barra-mappa .il-btn { font-size: 16px; padding-inline: 6px; }
+  .il-piede :is(.il-barra-mappa,.il-pannello-nodo,.il-azioni-mappa) { gap: 4px; }
+  .il-piede .il-barra-mappa .il-btn { font-size: 16px; padding-inline: 6px; }
 }
 @container (max-width: 600px) {
   .il-laboratorio .il-vista-mappa { gap: 5px; }

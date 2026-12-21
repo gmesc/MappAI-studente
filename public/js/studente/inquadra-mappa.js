@@ -105,8 +105,8 @@
             b.title = nome;
             return b;
         }
+        const barra = el('div','il-barra-mappa');
         function montaTavola() {
-            const barra = el('div','il-barra-mappa');
             const generali = el('div','il-azioni-mappa');
             generali.setAttribute('role','group');
             generali.setAttribute('aria-label',t('Azioni della mappa','Map actions'));
@@ -140,7 +140,7 @@
                         vicino.label + ' → ' + n.label + lv;
                 }
             });
-            editor.append(tavola.quadro,indicazione,barra);
+            editor.append(tavola.quadro,indicazione);
             indicazione.hidden = true;
             disegna();
         }
@@ -280,6 +280,7 @@
             tavola?.chiudi();
             tavola = null;
             editor.remove();
+            barra.replaceChildren();
         }
         function chiudi() {
             if (!aperta) return false;
@@ -291,7 +292,7 @@
             return true;
         }
         const legami = window.MappAIInquadraLegami.crea({elementi,campi,aree,progetto,cambia,seleziona});
-        return {avvia, chiudi, aperta:()=>aperta, annulla, sospendi, distruggi};
+        return {avvia, chiudi, aperta:()=>aperta, annulla, barra, sospendi, distruggi};
     }
     window.MappAIInquadraMappa = {monta};
 })();

@@ -118,7 +118,10 @@
         ascolto.append(rate, ripeti, azione);
         sfoglia.append(precedente, numero, successiva);
         comandi.append(viste, sfoglia, ascolto);
-        contenuto.append(strumenti, consiglio, pannelli, comandi);
+        contenuto.append(strumenti, consiglio, pannelli);
+        const piede = el('div', 'il-piede');
+        piede.append(comandi);
+        contenuto.closest('.mm-body').after(piede);
         const voce = window.MappAIInquadraVoce.crea({
             sintesi: window.speechSynthesis,
             Pronuncia: window.SpeechSynthesisUtterance,
@@ -199,6 +202,8 @@
                 staEvidenziando ? t('Passa a Mappa','Switch to Map') : t('Passa a Evidenzia','Switch to Highlight'));
             raccolta.pulsante.classList.toggle('il-toggle-misura', inMappa);
             mappa.annulla.hidden = !inMappa;
+            const barra = inMappa ? mappa.barra : comandi;
+            if (piede.firstChild !== barra) piede.replaceChildren(barra);
         }
         const raccolta = progetto && window.MappAIInquadraParole.monta({
             elementi, ...modifiche, foto, parole, pagina:() => pagina, paginaDi:i => pagine[i]?.pagina, indice:() => indice,
@@ -340,6 +345,7 @@
                 if (distrutto) return;
                 distrutto = true;
                 comandiProgetto.replaceChildren();
+                piede.remove();
                 gesti.annulla();
                 chiudiZoom();
                 mappa?.distruggi();

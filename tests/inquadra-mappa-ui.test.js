@@ -433,6 +433,11 @@ test('Una sola riga sotto la mappa, comandi del nodo a sinistra e condivisione a
     for (const [width,height] of [[1366,1024],[1024,1366],[820,1180],[768,1024],[564,820]]) {
         await p.setViewportSize({width,height});
         const bordo = await barra.boundingBox();
+        const corpo = await p.locator('.il-lettura > .mm-body').boundingBox();
+        assert.ok(bordo.y > corpo.y+corpo.height,'Le azioni della mappa vanno sotto il riquadro grigio');
+        assert.ok(Math.abs(bordo.x-corpo.x)<1 && Math.abs(bordo.width-corpo.width)<1);
+        assert.ok(bordo.y+bordo.height <= height-12);
+        assert.equal(await barra.evaluate(n=>n.scrollWidth-n.clientWidth),0);
         const pos = await comandi.evaluateAll(el=>el.map(b=>b.getBoundingClientRect().toJSON()));
         assert.equal(pos.length,8);
         assert.equal(await comandi.evaluateAll(bs=>bs.filter(b=>
@@ -454,6 +459,44 @@ test('Una sola riga sotto la mappa, comandi del nodo a sinistra e condivisione a
     assert.equal(await pulsante(p,'Fonte').count(),0);
     await nodo(p,'Trasporto').tap();
     assert.equal(await comandi.count(),4);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Cinque parole affiancate entrano su iPad Pro verticale e si possono scorrere con la colonna aperta',conChrome,async t=>{
+    const p = await lettura(t,{width:1024,height:1366});
+    await vista(p,'Testo');
+    await avanza(p,'Leggi');
+    await nuovaArea(p,'Trasporto','Verde');
+    for (const parola of ['vento','semi','terreno','frutti','mela.']) {
+        await tocca(p,parola);
+        await premi(p,'Aggiungi parola');
+    }
+    await avanza(p,'Evidenzia');
+    await disegna(p,true);
+    const maniglia = pulsante(p,'Mostra o nascondi la navigazione');
+    const tavola = p.locator('.il-tavola');
+    const eccedenza = ()=>tavola.evaluate(el=>el.scrollWidth-el.clientWidth);
+    await maniglia.tap();
+    await premi(p,'Centra');
+    assert.equal(await eccedenza(),0);
+    await maniglia.tap();
+    await premi(p,'Centra');
+    assert.ok(await eccedenza()>0);
+    // Partire dal primo nodo e scorrere a sinistra sullo sfondo libero.
+    const primo = nodo(p,'vento');
+    await primo.tap();
+    await premi(p,'Centra');
+    const x0 = await tavola.evaluate(el=>el.scrollLeft);
+    const r = await tavola.boundingBox();
+    const cdp = await p.context().newCDPSession(p);
+    const dito = (type,frazione)=>cdp.send('Input.dispatchTouchEvent',{type,
+        touchPoints:frazione?[{id:1,x:Math.round(r.x+r.width*frazione),y:Math.round(r.y+42)}]:[]});
+    await dito('touchStart',.8);
+    for (const x of [.7,.6,.5,.4,.3,.2]) await dito('touchMove',x);
+    await dito('touchEnd');
+    await p.waitForFunction(x=>document.querySelector('.il-tavola').scrollLeft>x+40,x0);
+    await nodo(p,'mela.').tap();
+    assert.ok(await pulsante(p,'Fonte').isVisible());
     assert.deepEqual(p.errori,[]);
 });
 

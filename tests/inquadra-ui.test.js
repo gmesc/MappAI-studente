@@ -132,7 +132,11 @@ test('In orizzontale e verticale la voce è in fondo a destra e le due azioni su
         await p.setViewportSize({width,height});
         const comandi = p.locator('.il-comandi');
         const barra = await comandi.boundingBox();
+        const riquadro = await p.locator('.il-lettura > .mm-body').boundingBox();
         const foto = await pulsante(p,'Foto').boundingBox();
+        assert.ok(barra.y > riquadro.y+riquadro.height,'I comandi vanno sotto il riquadro grigio');
+        assert.ok(Math.abs(foto.x-riquadro.x)<1);
+        assert.ok(barra.y+barra.height <= height-12);
         const velocita = await p.getByRole('button',{name:/^Velocità di lettura/}).boundingBox();
         const ripeti = await pulsante(p,'Ripeti frase').boundingBox();
         const ascolta = await pulsante(p,'Ascolta').boundingBox();
@@ -144,12 +148,57 @@ test('In orizzontale e verticale la voce è in fondo a destra e le due azioni su
         }
     }
     await avanza(p,'Leggi');
-    await pulsante(p,'Pagina successiva').tap();
+    const avanti = pulsante(p,'Pagina successiva');
+    const corpo = await p.locator('.il-lettura > .mm-body').boundingBox();
+    assert.ok((await avanti.boundingBox()).y > corpo.y+corpo.height);
+    await avanti.tap();
     assert.ok(await pulsante(p,'Evidenzia').isVisible());
     assert.ok(await pulsante(p,'Nuova area').isVisible());
     await avanza(p,'Evidenzia');
+    assert.equal(await avanti.isVisible(), false);
+    assert.equal(await pulsante(p,'Ascolta').isVisible(), false);
     await avanza(p,'Mappa');
     assert.ok(await pulsante(p,'Ascolta').isVisible());
+    assert.ok(await pulsante(p,'Pagina precedente').isEnabled());
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Foto e testo arrivano al grigio senza bordo, anche in Mista ed Evidenzia',conChrome,async t=>{
+    const p = await leggi(t);
+    const pannelli = p.locator('.il-pannelli');
+    async function verifica(n) {
+        const misure = await pannelli.evaluate(el=>{
+            const rett = el.getBoundingClientRect();
+            const grigio = getComputedStyle(el.closest('.mm-body')).backgroundColor;
+            function sfondo(x,y) {
+                let nodo = document.elementFromPoint(x,y);
+                while (nodo && getComputedStyle(nodo).backgroundColor==='rgba(0, 0, 0, 0)') nodo=nodo.parentElement;
+                return nodo && getComputedStyle(nodo).backgroundColor;
+            }
+            const aree = [...el.children].filter(a=>!a.hidden);
+            const bordi = aree.map(a=>getComputedStyle(a).borderWidth);
+            const colori = [sfondo(rett.left-3,rett.top+35),sfondo(rett.right+3,rett.top+35),
+                sfondo(rett.left+35,rett.top-3),sfondo(rett.left+35,rett.bottom+3)];
+            if (aree.length===2) {
+                const a=aree[0].getBoundingClientRect(), b=aree[1].getBoundingClientRect();
+                colori.push(sfondo((a.right+b.left)/2,(a.bottom+b.top)/2));
+            }
+            return {grigio,bordi,colori};
+        });
+        assert.deepEqual(misure.bordi,Array(n).fill('0px'));
+        assert.ok(misure.colori.every(c=>c===misure.grigio),JSON.stringify(misure));
+    }
+    for (const [width,height] of [[1180,820],[820,1180]]) {
+        await p.setViewportSize({width,height});
+        for (const nome of ['Foto','Testo','Mista']) {
+            await vista(p,nome);
+            await verifica(nome==='Mista'?2:1);
+            await avanza(p,'Leggi');
+            await verifica(nome==='Mista'?2:1);
+            await avanza(p,'Evidenzia');
+            await avanza(p,'Mappa');
+        }
+    }
     assert.deepEqual(p.errori,[]);
 });
 

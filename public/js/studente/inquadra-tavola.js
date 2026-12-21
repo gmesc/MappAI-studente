@@ -144,8 +144,10 @@
                 altezza=Math.max(altezza,c.y+h/2+12);
             }
             if (!n) {
-                foglio.style.width = Math.ceil(larghezza*scala)+'px';
-                foglio.style.height = Math.ceil(altezza*scala)+'px';
+                // Usare la misura del piano anche per il contenitore. Arrotondare
+                // per eccesso può aggiungere un pixel di scorrimento a mappa intera.
+                foglio.style.width = larghezza*scala+'px';
+                foglio.style.height = altezza*scala+'px';
                 piano.style.width = larghezza+'px';
                 piano.style.height = altezza+'px';
             }
