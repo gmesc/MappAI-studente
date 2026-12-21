@@ -1,0 +1,91 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const K = require('../public/js/studente/inquadra-parole-core.js');
+const M = require('../public/js/studente/inquadra-mappa-core.js');
+
+function roma() {
+    let p = K.area(K.nuovo(),{nome:'Economia',colore:'verde'});
+    p = K.area(p,{nome:'Politica',colore:'giallo'});
+    for (const titolo of ['Tributi','Strade','Senato']) {
+        const fonte = {pagina:0,parti:[{blocco:0,da:0,a:7}],testo:'Riservato alla fonte'};
+        p = K.aggiungi(p,{titolo,area:titolo==='Senato' ? 'a2' : 'a1',fonte});
+    }
+    return M.centro(p,'Roma antica');
+}
+function collega(p,source,target,rel = '',extra = {}) { return M.collega(p,{source,target,rel,...extra}); }
+function nodo(p,id) { return M.vista(p).nodi.find(n=>n.id===id); }
+
+test('L’assistente usa la legenda. La posizione vicina non inventa archi o livelli. Un cambio di tema riposiziona la parola libera',()=>{
+    const p = roma();
+    assert.equal(p.mappa.legami.length, 0);
+    assert.equal(nodo(p,'r0').level, 0);
+    assert.equal(nodo(p,'p3').level,null);
+    const distanza = (p,x,y) => Math.abs(nodo(p,x).x - nodo(p,y).x);
+    assert.ok(distanza(p,'a1','p3') < distanza(p,'a2','p3'));
+    const q = K.modifica(p,'p3',{area:'a2'});
+    assert.ok(distanza(q,'a1','p3') > distanza(q,'a2','p3'));
+    const r = M.sposta(q,'p3',570,240);
+    assert.equal(nodo(r,'p3').x,570);
+    assert.equal(nodo(r,'p3').y,240);
+    assert.equal(r.mappa.legami.length,0);
+    assert.throws(()=>M.sposta(r,'p3',NaN,30),{code:'POSIZIONE'});
+});
+
+test('Un cambio di genitore richiede conferma, ricalcola tutto il ramo e conserva il colore scelto per la parola',()=>{
+    let p = M.rami(roma());
+    assert.equal(p.mappa.legami.length,2);
+    p = collega(p,'a1','p3','comprende');
+    p = collega(p,'p3','p4','finanziano',{explanation:'Una parte delle entrate paga le strade.'});
+    assert.equal(nodo(p,'p4').level,3);
+    const prima = nodo(p,'p4').group;
+    assert.throws(()=>collega(p,'r0','p3'),{code:'GENITORE'});
+    const q = collega(p,'r0','p3','riscuote',{sostituisci:true});
+    assert.equal(nodo(q,'p3').level,1);
+    assert.equal(nodo(q,'p4').level,2);
+    assert.notEqual(nodo(q,'p4').group,prima);
+    assert.equal(nodo(q,'p4').group,nodo(q,'p3').group);
+    assert.equal(nodo(q,'p3').area,'a1');
+    assert.equal(q.mappa.legami.find(l=>l.target==='p4').explanation,'Una parte delle entrate paga le strade.');
+    assert.equal(nodo(p,'p4').level,3);
+    const r = M.stacca(q,q.mappa.legami.find(l=>l.target==='p3').id);
+    assert.equal(nodo(r,'p3').level,null);
+    assert.equal(nodo(r,'p4').level,null);
+});
+
+test('I cicli sono ammessi fra legami liberi e rifiutati nella gerarchia. Si può spiegare anche il legame trasversale',()=>{
+    let p = collega(M.rami(roma()),'a1','p3');
+    p = collega(p,'p3','p4');
+    assert.throws(()=>collega(p,'p4','a1','',{sostituisci:true}),{code:'CICLO'});
+    assert.throws(()=>collega(p,'a1','r0'),{code:'RADICE'});
+    assert.throws(()=>collega(p,'p3','p3'),{code:'STESSO'});
+    assert.throws(()=>collega(p,'p3','p8'),{code:'NODO'});
+    const q = collega(p,'p4','a1','aiutano',{isCross:true,explanation:'Le strade agevolano il commercio.'});
+    assert.equal(nodo(q,'p4').level,3);
+    const l = q.mappa.legami.at(-1);
+    assert.equal(M.frase(q,l),'Strade aiutano Economia');
+    const r = M.collega(q,{...l,rel:'favoriscono'});
+    assert.equal(r.mappa.legami.length,q.mappa.legami.length);
+    assert.equal(r.mappa.legami.at(-1).explanation,l.explanation);
+    assert.equal(l.rel,'aiutano');
+    assert.throws(()=>M.collega(r,{...l,id:'falso'}),{code:'LEGAME'});
+});
+
+test('La revisione distingue parole libere e legami da chiarire senza produrre risposte',()=>{
+    const p = M.descrivi(M.rami(roma()),'p3','Imposte raccolte in denaro.');
+    const q = collega(p,'a1','p3','include');
+    const prova = M.rivedi(q);
+    assert.deepEqual(prova.libere.sort(),['p4','p5']);
+    assert.equal(prova.senzaParole.length,2);
+    assert.equal(prova.senzaSpiegazione.length,3);
+    assert.equal(nodo(q,'p3').desc,'Imposte raccolte in denaro.');
+    assert.equal(M.centro(q,'Roma').mappa.legami.length,3);
+    assert.equal(nodo(JSON.parse(JSON.stringify(q)),'p3').desc,nodo(q,'p3').desc);
+});
+
+test('Un raggruppamento visivo non crea cicli quando la parola diventa genitore della propria area',()=>{
+    const p = collega(roma(),'p3','a1');
+    const v = M.vista(p);
+    assert.equal(v.nodi.length,6);
+    assert.equal(new Set(v.nodi.map(n=>n.x+','+n.y)).size,6);
+    assert.ok(v.nodi.every(n=>Number.isFinite(n.x)&&Number.isFinite(n.y)));
+});
