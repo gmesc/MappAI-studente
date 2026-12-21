@@ -1,0 +1,58 @@
+# Inquadra e leggi · lettura in classe su iPad
+
+21 dicembre 2026 · Giacomo ha richiesto in chat di iniziare tutte le funzioni proposte, prima la lettura in classe, concordando le superfici con ADMIN restyle e facendo commit locali. ADR 0041 del progetto madre. Base Reader `b24e9fd`. Il controllo di riuso segnala già 38 copie in corso di allineamento da parte di ADMIN restyle.
+
+## 1. Obiettivo unico
+
+Da STUDIA, senza dover aprire una mappa, l'allievo fotografa e ascolta in autonomia una consegna stampata, potendo ritrovarla sulla pagina. Nessun salvataggio in biblioteca in questo passo.
+
+## 2. File consentiti
+
+- `docs/tasks/inquadra-e-leggi.md`
+- `docs/HANDOFF.md`
+- `LEGGIMI-studente.md`
+- `public/js/studente/inquadra*.js`
+- `public/js/studente/studia-core.js` per la voce di ingresso
+- `public/js/studente/console.js` per il collegamento
+- `public/css/inquadra*.css`
+- `public/index.html` per riferimenti e versioni
+- `plugins/mappai-inquadra/` per acquisizione e riconoscimento nativi
+- `package.json` per il plugin locale
+- `package-lock.json` per il plugin locale
+- `tools/plist-ipad.py` per il motivo del permesso fotocamera
+- `tests/inquadra*.test.js`
+- `tools/inquadra/` per prove locali ripetibili
+
+## 3. File vietati
+
+- `public/js/app.js`
+- `public/js/mappai-*.js`
+- `public/traduzioni/`
+- `public/demo/`
+- `public/css/regia-studente.css`
+- `docs/sito/`
+- `ios/` esclusa la normale rigenerazione ignorata in una copia di collaudo
+
+Sono esclusi copie condivise, dati personali, ancoraggio, grounding, motori, prompt, codice Docente e pubblicazione.
+
+## 4. Input e output
+
+Fotocamera posteriore autorizzata, una guida alla volta con voce facoltativa, scatto automatico stabile o manuale. Fogli raddrizzati con testo stampato, posizioni e incertezze. Selezione di paragrafo, parola e zona, viste Originale, Lettura, Affiancata, evidenziazione, riga, ripetizione, preferenze, più pagine, modalità verifica. Chiusura e annullamento fermano fotocamera e voce.
+
+## 5. Vincoli
+
+GUIDA §3, in particolare 1, 4–7, 10–11, 14–16 e 21. Interruttore `mappai_studente_inquadra=0`, modulo puro UMD, materiali separati da ogni vault. Nessun servizio esterno. Solo testo come dato. Scatto opzionale, permesso negato e OCR insufficiente con via d'uscita. UI da coordinare con ADMIN restyle. Lo strumento di verifica legge senza suggerire risposte, non blocca il dispositivo.
+
+## 6. Test da eseguire
+
+Prove sui confini osservabili: ingresso STUDIA e uscita, camera → pagina riconosciuta, tocco → voce e punto sulla foto, cambio pagina e interruzione, ripiego per acquisizione negata o incompleta. `npm test`, controllo delle copie, build iOS locale senza firma, esercizio del riconoscimento con testo di fantasia e controlli della UI nelle due rotazioni. Confrontare `git diff --name-only` e nuovi file con §2.
+
+## 7. Criterio Done
+
+- [ ] Percorso dallo scatto alla lettura, selezione e gestione degli errori verificati — in corso.
+- [ ] Suite e perimetro dei commit documentati — in corso.
+- [ ] Giacomo su iPad fisico prova scatto automatico e manuale, assistenza, voce, rotazione e ripresa sul foglio — aspetta Giacomo.
+
+## 8. Condizioni di stop
+
+Serve un file vietato, un invio esterno, un cambiamento al formato delle mappe, una modifica concorrente non conciliabile o un errore nuovo non spiegato. Lasciare esplicite le prove che richiedono la fotocamera fisica.
