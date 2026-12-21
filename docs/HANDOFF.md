@@ -8,6 +8,10 @@
 
 ## 0. Dove si riprende
 
+**21 dicembre 2026 · [Comandi della vista mappa](tasks/lettura-sidebar-mappa.md)**. In `c768746` Centra e Riordina mostrano solo le icone. Restano i nomi accessibili, la direzione del prossimo riordino e il cursore Livelli. Verificati 273 test su 273 nel banco Chrome e riapertura della mappa in verticale nell'anteprima di Codex. L'iPad fisico resta alla 1.1 (9).
+
+Salvataggio invariato secondo l'ADR 0044. Con una mappa di prova, dopo Riordina il documento mostrava Salva. Il passaggio tra Leggi, Evidenzia e Mappa conservava in Biblioteca l'ordine precedente. L'uscita dalle briciole ha scritto il nuovo ordine.
+
 **21 dicembre 2026 · [Correzioni dopo il collaudo della build 9](tasks/lettura-ipad-interfaccia.md)**. Nell'anteprima iPad di Codex il pulsante con gli occhiali indica la vista attuale e scorre fra Leggi, Evidenzia e Mappa. Il chevron precede la Cabina anche in Studia. Nella lettura a pagina intera resta il riquadro vuoto. Rifai foto e Aggiungi pagina si trovano nella Cabina con il documento aperto. La prima domanda della mappa è dentro la vista. Il concetto centrale entra nel progetto con Avanti. La selezione di parole lascia visibile la riga anche vicino al bordo della foto.
 
 Codice e prove in `417c0e1`, `2132003` e `ffe765b`. Superati 273 test su 273 nel banco Chrome con fotocamera, voce e dettatura simulate. Le 179 copie condivise sono identiche. Verificato anche il ciclo nella scheda di Codex con il foglio sintetico. Nessun push, caricamento o cambio di versione. L'iPad fisico resta alla 1.1 (9). Le modifiche successive sono nel Reader e nell'anteprima locale, in attesa del collaudo su dispositivo.
