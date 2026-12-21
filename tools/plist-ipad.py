@@ -56,7 +56,7 @@ d.pop('UIDeviceFamily', None)   # la sovrascrive TARGETED_DEVICE_FAMILY (qui sop
 # firmata per sé»; il 17/9 è stato tolto a mano dal plist e lo scambio via QR è rimasto verde
 # sull'iPad, e per l'App Store Apple chiede una giustificazione per l'HTTP in chiaro. Lo script
 # lo rimetteva a ogni giro: ora il dizionario ATS è solo LocalNetworking.
-d['NSCameraUsageDescription'] = 'Per inquadrare il codice QR sullo schermo del docente.'
+d['NSCameraUsageDescription'] = 'Per inquadrare il QR del docente e fotografare i fogli da leggere su questo iPad.'
 d['NSLocalNetworkUsageDescription'] = 'Per scambiare i file con il computer del docente sulla rete della classe.'
 d['NSAppTransportSecurity'] = {'NSAllowsLocalNetworking': True}
 # la conformità all'esportazione (Giacomo, 13/10): l'app usa solo la cifratura di iOS (HTTPS

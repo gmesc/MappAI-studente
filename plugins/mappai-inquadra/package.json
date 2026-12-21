@@ -1,0 +1,10 @@
+{
+  "name": "mappai-inquadra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Inquadra e leggi su iPad. Scatto e riconoscimento del testo sul dispositivo.",
+  "license": "ISC",
+  "files": ["ios/Sources", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": ">=8.0.0" }
+}

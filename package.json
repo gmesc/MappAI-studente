@@ -23,6 +23,7 @@
     "@capacitor/ios": "^8.0.0",
     "@capacitor/share": "^8.0.0",
     "@capacitor/status-bar": "^8.0.3",
+    "mappai-inquadra": "file:plugins/mappai-inquadra",
     "mappai-stampa": "file:plugins/mappai-stampa"
   },
   "devDependencies": {

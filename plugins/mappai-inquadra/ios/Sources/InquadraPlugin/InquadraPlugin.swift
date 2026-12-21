@@ -1,0 +1,104 @@
+import UIKit
+import AVFoundation
+import Capacitor
+import WebKit
+
+/// Una sola sessione, anche mentre iOS sta chiedendo il permesso.
+@objc(InquadraPlugin)
+public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "InquadraPlugin"
+    public let jsName = "Inquadra"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "scatta", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "annulla", returnType: CAPPluginReturnPromise)
+    ]
+
+    private var richiesta: CAPPluginCall?
+    private weak var camera: ScattoController?
+
+    @objc func scatta(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.richiesta == nil else { call.reject("Fotocamera in uso", "OCCUPATA"); return }
+            guard let id = call.getString("sessione"), !id.isEmpty, id.count <= 80,
+                  self.paginaLocale, self.bridge?.viewController?.presentedViewController == nil else {
+                call.reject("Lettore non disponibile", "ASSENTE"); return
+            }
+            guard AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) != nil else {
+                call.reject("Fotocamera posteriore non disponibile", "ASSENTE"); return
+            }
+            self.richiesta = call
+            switch AVCaptureDevice.authorizationStatus(for: .video) {
+            case .authorized: self.presenta(call, id: id)
+            case .notDetermined:
+                AVCaptureDevice.requestAccess(for: .video) { concesso in
+                    DispatchQueue.main.async {
+                        guard self.richiesta === call else { return }
+                        if concesso { self.presenta(call, id: id) }
+                        else { self.chiudi(errore: "NEGATA") }
+                    }
+                }
+            default: self.chiudi(errore: "NEGATA")
+            }
+        }
+    }
+
+    private var paginaLocale: Bool {
+        guard let url = bridge?.webView?.url else { return false }
+        return url.scheme == "capacitor" && url.host == "localhost"
+    }
+
+    private func presenta(_ call: CAPPluginCall, id: String) {
+        guard let host = bridge?.viewController, host.viewIfLoaded?.window != nil,
+              host.presentedViewController == nil, paginaLocale else { chiudi(errore: "ASSENTE"); return }
+        let camera = ScattoController()
+        camera.modalPresentationStyle = .fullScreen
+        camera.isModalInPresentation = true
+        camera.lingua = call.getString("lingua") ?? "it"
+        camera.inglese = call.getString("interfaccia") == "en"
+        camera.automatica = call.getBool("automatica") ?? true
+        camera.guidaVocale = call.getBool("voce") ?? false
+        camera.multipla = call.getBool("multipla") ?? false
+        camera.completa = { [weak self] annullato, errore in
+            guard self?.richiesta === call else { return }
+            self?.chiudi(annullato: annullato, errore: errore)
+        }
+        camera.consegna = { [weak self] json, foto, esito in
+            guard let self = self, self.richiesta === call, self.paginaLocale,
+                  let web = self.bridge?.webView else { esito(false); return }
+            // Passare solo argomenti strutturati al frame principale. Nessun dato
+            // scolastico nelle stringhe di codice o nei log del bridge in debug.
+            web.callAsyncJavaScript("return window.MappAIInquadraCamera.ricevi(id, dati, foto)",
+                arguments: ["id": id, "dati": json, "foto": foto], in: nil, in: .page) { risultato in
+                if case let .success(ok) = risultato { esito(ok as? Bool == true) }
+                else { esito(false) }
+            }
+        }
+        self.camera = camera
+        host.present(camera, animated: true)
+    }
+
+    @objc func annulla(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if let id = call.getString("sessione"), self.richiesta?.getString("sessione") == id {
+                self.chiudi(annullato: true)
+            }
+            call.resolve()
+        }
+    }
+
+    private func chiudi(annullato: Bool = false, errore: String? = nil) {
+        guard let call = richiesta else { return }
+        let controller = camera
+        let n = controller?.pagine ?? 0
+        richiesta = nil
+        camera = nil
+        let fine = {
+            if let codice = errore, n == 0 { call.reject("Acquisizione interrotta", codice) }
+            else { call.resolve(["pagine": n, "annullato": annullato]) }
+        }
+        if let c = controller {
+            c.arresta()
+            c.dismiss(animated: true, completion: fine)
+        } else { fine() }
+    }
+}
