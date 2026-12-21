@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+17 dicembre 2026. [Copia del modulo delle finestre](tasks/avvio-silenzioso-chiave-ai.md) dopo la correzione dell’avvio del docente. Verificata la corrispondenza byte per byte di `mappai-ui-modals.js`. Le 45 divergenze precedenti sono rimaste invariate. Il catalogo dei modelli rimane disattivato. Con un profilo vuoto Studente continua a presentare le due mappe dimostrative.
+
 **⟵ 16/10, VIA GOOGLE FONTS** (ramo `lavoro/senza-google-fonts`). Giacomo: «sì, togli Google Fonts su un ramo», dopo che
 App Review (Guideline 2.1) ha chiesto l'elenco dei servizi esterni. `public/index.html` caricava da `fonts.googleapis.com` il
 Noto Color Emoji come riserva: tolti i due `preconnect` e il foglio. Le emoji vengono da `MappAI Emoji`
