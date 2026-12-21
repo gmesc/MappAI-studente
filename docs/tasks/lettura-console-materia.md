@@ -43,10 +43,12 @@ Confrontare Studia, Leggi e Biblioteca. Verificare maniglia, filtri, letture pre
 
 ## 7. Criterio Done
 
-- [ ] Percorso completo e misure nei due orientamenti
-- [ ] Suite e copie condivise
-- [ ] `git diff --name-only` entro il perimetro
+- [x] Percorso completo e misure nei due orientamenti — `1f2a866` riusa la console di Studia. Confrontati margini, altezza della testata e larghezza dei pannelli a 820 × 1180 e 1180 × 820. In `e07c1d6` passano l'inserimento della materia, il filtro insieme alla ricerca, l'aggiunta di una pagina, il cestino e la riapertura. In `83ae105` la colonna cambia con Evidenzia e Lettura. In `4bb0f11` comandi audio e foto, tocco a 564, 768 e 820 px con titolo lungo.
+- [x] Suite e copie condivise — 263 prove superate con Chrome su 263, 179 copie identiche a Docente.
+- [x] `git diff --name-only` entro il perimetro — 16 file di guida, prove e risorse da `15f5e00` a `4bb0f11` e i due documenti di stato. Tutti ammessi dal §2.
 - [ ] Prova manuale su iPad con Giacomo — aspetta Giacomo.
+
+> Contabilità chiusa da «contabile» il 21/12/2026: 3 con prova · 1 aspettano Giacomo · 0 non verificabili.
 
 ## 8. Condizioni di stop
 

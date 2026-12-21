@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+**21 dicembre 2026 · [Console, evidenziatori e materia](tasks/lettura-console-materia.md)**. Dopo la prova della build 8, Leggi e Biblioteca usano la console di Studia. Salva propone titolo e materia. Al cambio di sezione, una prima scansione resta disponibile in «Senza materia». La matita permette di assegnarla. Lettura usa tutta la larghezza. In Evidenzia, le aree compaiono nella colonna a sinistra e il comando con gli occhiali riporta alla lettura. Fino a `4bb0f11` passano 263 prove con Chrome. Copie condivise 179 su 179. Atteso il riscontro fisico. Segue la [mappa](tasks/lettura-sidebar-mappa.md).
+
 **21 dicembre 2026 · [Studente 1.1 (8) su iPad](tasks/lettura-ipad-dettatura.md)**. La build di sviluppo è installata e avviata via cavo sull'iPad Pro senza disinstallare la 1.1 (7). Contiene la nuova interfaccia, il salvataggio dalla briciola e la correzione `ae1a472` della dettatura. Passano i 259 test di Studente con Chrome. Verificati i 291 file della build prima del trasferimento. Rimangono il pinch e la dettatura con voce reale sul dispositivo. Nessun caricamento.
 
 **21 dicembre 2026 · [Interfaccia di Leggi e Biblioteca](tasks/lettura-ipad-interfaccia.md)**. In `63342db` completati Cabina della sezione, toggle, pinch, Evidenzia e menu delle aree. Con l'ADR 0044 il cambio di sezione attende il salvataggio su iPad anche della prima scansione. Verifica resta temporanea. Suite con Chrome 257/257 e 179 copie identiche. Il pinch su iPad fisico e il percorso di classe restano da collaudare. Segue il [packet dettatura](tasks/lettura-ipad-dettatura.md), poi la build sul dispositivo.
