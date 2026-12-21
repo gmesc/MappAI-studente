@@ -9,16 +9,56 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "InquadraPlugin"
     public let jsName = "Inquadra"
     public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "detta", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "fineDettatura", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scatta", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "annulla", returnType: CAPPluginReturnPromise)
     ]
 
     private var richiesta: CAPPluginCall?
     private weak var camera: ScattoController?
+    private var microfono: Dettatura?
+
+    @objc func detta(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { call.reject("Dettatura interrotta", "INTERROTTA"); return }
+            guard self.paginaLocale, self.richiesta == nil, self.microfono == nil,
+                  self.bridge?.viewController?.presentedViewController == nil,
+                  let id = call.getString("sessione"), !id.isEmpty, id.count < 80 else {
+                call.reject("Dettatura non disponibile", "OCCUPATA"); return
+            }
+            let d = Dettatura(id: id, lingua: call.getString("lingua") ?? "it")
+            self.microfono = d
+            d.ricevi = { [weak self] testo, versione, fine in
+                guard let self = self, self.microfono?.id == id, self.paginaLocale,
+                      let web = self.bridge?.webView else { fine(false); return }
+                web.callAsyncJavaScript("return window.MappAIInquadraDettatura.ricevi(id, testo, versione)",
+                    arguments: ["id": id, "testo": testo, "versione": versione], in: nil, in: .page) { risposta in
+                    if case let .success(ok) = risposta { fine(ok as? Bool == true) }
+                    else { fine(false) }
+                }
+            }
+            d.conclusione = { [weak self] annullata, errore in
+                if self?.microfono?.id == id { self?.microfono = nil }
+                if let errore = errore { call.reject("Dettatura interrotta", errore) }
+                else { call.resolve(["annullata": annullata]) }
+            }
+            d.avvia()
+        }
+    }
+
+    @objc func fineDettatura(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if let d = self.microfono, d.id == call.getString("sessione") {
+                if call.getBool("annulla") == true { d.annulla() } else { d.fine() }
+            }
+            call.resolve()
+        }
+    }
 
     @objc func scatta(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            guard self.richiesta == nil else { call.reject("Fotocamera in uso", "OCCUPATA"); return }
+            guard self.richiesta == nil, self.microfono == nil else { call.reject("Fotocamera in uso", "OCCUPATA"); return }
             guard let id = call.getString("sessione"), !id.isEmpty, id.count <= 80,
                   self.paginaLocale, self.bridge?.viewController?.presentedViewController == nil else {
                 call.reject("Lettore non disponibile", "ASSENTE"); return

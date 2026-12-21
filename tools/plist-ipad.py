@@ -57,6 +57,8 @@ d.pop('UIDeviceFamily', None)   # la sovrascrive TARGETED_DEVICE_FAMILY (qui sop
 # sull'iPad, e per l'App Store Apple chiede una giustificazione per l'HTTP in chiaro. Lo script
 # lo rimetteva a ogni giro: ora il dizionario ATS è solo LocalNetworking.
 d['NSCameraUsageDescription'] = 'Per inquadrare il QR del docente e fotografare i fogli da leggere su questo iPad.'
+d['NSMicrophoneUsageDescription'] = 'Per dettare i testi della mappa quando tocchi il microfono. Non conserviamo la registrazione.'
+d['NSSpeechRecognitionUsageDescription'] = 'Per trasformare la voce in testo su questo iPad mentre detti nella mappa.'
 d['NSLocalNetworkUsageDescription'] = 'Per scambiare i file con il computer del docente sulla rete della classe.'
 d['NSAppTransportSecurity'] = {'NSAllowsLocalNetworking': True}
 # la conformità all'esportazione (Giacomo, 13/10): l'app usa solo la cifratura di iOS (HTTPS
@@ -64,6 +66,7 @@ d['NSAppTransportSecurity'] = {'NSAllowsLocalNetworking': True}
 d['ITSAppUsesNonExemptEncryption'] = False
 CHIAVI = ('UIFileSharingEnabled', 'LSSupportsOpeningDocumentsInPlace', 'UIDeviceFamily',
           'NSCameraUsageDescription', 'NSLocalNetworkUsageDescription', 'NSAppTransportSecurity',
+          'NSMicrophoneUsageDescription', 'NSSpeechRecognitionUsageDescription',
           'ITSAppUsesNonExemptEncryption')
 cambiate = [k for k in CHIAVI if prima.get(k) != d.get(k)]
 if cambiate:

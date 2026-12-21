@@ -5,7 +5,7 @@ const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } = require(
 const { join } = require('node:path');
 const { tmpdir } = require('node:os');
 
-test('un progetto iPad rigenerato spiega entrambi gli usi della fotocamera, senza microfono né accesso al rullino', t => {
+test('il progetto rigenerato distingue la fotocamera dalla dettatura della mappa e non accede al rullino', t => {
     const ios = mkdtempSync(join(tmpdir(), 'inquadra-plist-'));
     t.after(() => rmSync(ios, { recursive: true, force: true }));
     const plist = join(ios, 'App/App/Info.plist');
@@ -18,7 +18,9 @@ test('un progetto iPad rigenerato spiega entrambi gli usi della fotocamera, senz
     const dati = readFileSync(plist, 'utf8');
     assert.match(dati, /NSCameraUsageDescription<\/key>\s*<string>[^<]*QR/i);
     assert.match(dati, /NSCameraUsageDescription<\/key>\s*<string>[^<]*(fogli|document|pagin)[^<]*(legg|lettur)/i);
-    assert.doesNotMatch(dati, /NSMicrophoneUsageDescription|NSPhotoLibrary/);
+    assert.doesNotMatch(dati, /NSPhotoLibrary/);
+    assert.match(dati, /NSMicrophoneUsageDescription<\/key>\s*<string>[^<]*dett[^<]*mappa/i);
+    assert.match(dati, /NSSpeechRecognitionUsageDescription<\/key>\s*<string>[^<]*iPad/i);
     prepara();
     assert.equal(readFileSync(plist, 'utf8'), dati);
 });
