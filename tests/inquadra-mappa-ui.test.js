@@ -60,6 +60,104 @@ async function trascina(p, da, a) {
     await p.mouse.up();
 }
 
+const indiceParole = p => p.getByRole('complementary',{name:'Parole chiave',exact:true});
+
+test('La colonna della mappa raggruppa solo parole e pagine. Dal numero si torna al tratto originale',conChrome,async t=>{
+    const p = await prepara(t);
+    await disegna(p,true);
+    const indice = indiceParole(p);
+    assert.equal(await indice.count(),1);
+    const gruppo = indice.getByRole('group',{name:'Trasporto'});
+    assert.deepEqual(await gruppo.getByRole('button').allInnerTexts(),['vento','p.1','','semi','p.1','']);
+    assert.doesNotMatch(await indice.innerText(),/Trasporto|«|»/);
+    const chip = gruppo.getByRole('button',{name:'Modifica vento'});
+    const colore = await chip.evaluate(b=>getComputedStyle(b).backgroundColor);
+    assert.equal(colore,'rgb(137, 237, 183)');
+    assert.equal(await chip.locator('svg').count(),1);
+    const posizioni = await gruppo.getByRole('button').evaluateAll(bs=>bs.map(b=>{
+        const {left,right,width,height} = b.getBoundingClientRect();
+        return {left,right,width,height};
+    }));
+    assert.ok(posizioni.every(b=>b.width >= 44 && b.height >= 44));
+    assert.ok(posizioni[2].left >= Math.max(posizioni[0].right,posizioni[1].right));
+    await gruppo.getByRole('button',{name:'vento',exact:true}).tap();
+    assert.equal(await nodo(p,'vento').getAttribute('aria-pressed'),'true');
+    await gruppo.getByRole('button',{name:'Mostra vento a pagina 1'}).tap();
+    await p.locator('.il-tavola').waitFor({state:'detached'});
+    assert.equal(await indice.count(),0);
+    assert.equal(await p.locator('.il-parola[aria-current]').innerText(),'vento');
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Modifica dal simbolo cambia titolo e area in un passo conservando legame, due pagine e tratti',conChrome,async t=>{
+    const p = await prepara(t,{scelte:['Più pagine']});
+    await disegna(p,true);
+    await premi(p,'Foglio');
+    await premi(p,'Pagina successiva');
+    await vista(p,'Testo');
+    await premi(p,'Evidenzia');
+    await tocca(p,'vento');
+    await premi(p,'Aggiungi parola');
+    await p.getByRole('button',{name:/^Aggiungi rimando vento/}).tap();
+    await premi(p,'Mappa');
+    const indice = indiceParole(p);
+    assert.deepEqual(await indice.getByRole('button').allInnerTexts(),['vento','p.1','p.2','','semi','p.1','']);
+    await indice.getByRole('button',{name:'vento',exact:true}).tap();
+    await premi(p,'Collega');
+    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await campo(p,'Parole del collegamento').fill('con il');
+    await premi(p,'Collega');
+    const modifica = p.getByRole('dialog',{name:'Modifica',exact:true});
+    await premi(p,'Modifica vento');
+    const input = modifica.getByRole('textbox',{name:'Parola chiave'});
+    await input.fill('   ');
+    assert.equal(await pulsante(p,'Aggiorna').isDisabled(),true);
+    await nuovaArea(p,'Provvisoria','Lilla');
+    await premi(p,'Annulla');
+    assert.equal(await nodo(p,'Provvisoria').count(),0);
+    await premi(p,'Modifica vento');
+    assert.equal(await input.inputValue(),'vento');
+    await input.fill('Aria in movimento');
+    await nuovaArea(p,'Clima','Giallo');
+    await premi(p,'Aggiorna');
+    const clima = indice.getByRole('group',{name:'Clima'});
+    assert.deepEqual(await clima.getByRole('button').allInnerTexts(),['Aria in movimento','p.1','p.2','']);
+    assert.equal(await nodo(p,'Aria in movimento').getAttribute('aria-pressed'),'true');
+    assert.equal(await pulsante(p,'Collegamento Trasporto con il Aria in movimento').count(),1);
+    await premi(p,'Annulla ultima modifica');
+    assert.equal(await nodo(p,'Clima').count(),0);
+    await premi(p,'Modifica vento');
+    await input.fill('Brezza');
+    await nuovaArea(p,'Clima','Giallo');
+    await premi(p,'Aggiorna');
+    await premi(p,'Modifica Brezza');
+    await premi(p,'Area di Brezza: Clima');
+    await p.keyboard.press('Escape');
+    assert.equal(await modifica.count(),1);
+    await premi(p,'Area di Brezza: Clima');
+    await p.getByRole('menuitemradio',{name:'Da sistemare'}).tap();
+    await premi(p,'Aggiorna');
+    assert.equal(await indice.getByRole('group',{name:'Da sistemare'}).getByText('Brezza').count(),1);
+    await premi(p,'Annulla ultima modifica');
+    await salva(p,'Vento e semi');
+    await scegli(p,'Studia');
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('Vento e semi',{exact:true}).tap();
+    await premi(p,'Mappa');
+    assert.equal(await pulsante(p,'Collegamento Trasporto con il Brezza').count(),1);
+    for (const i of [1,2]) {
+        await premi(p,'Mostra Brezza a pagina '+i);
+        await vista(p,'Mista');
+        const segno = p.locator('.il-parola.il-marcata[aria-current]');
+        assert.equal(await segno.innerText(),'vento');
+        assert.equal(await segno.getAttribute('title'),'Clima');
+        assert.equal(await p.locator('.il-foto img').getAttribute('alt'),'Pagina fotografata '+i);
+        await premi(p,'Mappa');
+    }
+    assert.deepEqual(p.errori,[]);
+});
+
 test('L’assistente riprende la legenda. La mappa si salva passando a Studia e rimanda alla riga', conChrome, async t=>{
     const p=await prepara(t);
     await campo(p,'Concetto centrale').fill('I semi in viaggio');

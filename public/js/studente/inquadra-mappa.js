@@ -11,6 +11,7 @@
         apri.prepend(icona('network'));
         comandi.append(apri);
         let aperta = false, tavola, editor, pannello, indicazione, annulla, rivedi;
+        const indice = window.MappAIInquadraIndice.crea({elementi,progetto,cambia,aree,seleziona,raggiungi});
         function comando(nome, simbolo, azione) {
             const b = bottone('',azione);
             b.append(icona(simbolo));
@@ -70,7 +71,6 @@
                 await guida(true);
             }
             aperta = true;
-            elementi.colonna();
             editor = el('section','il-laboratorio');
             contenuto.classList.add('il-in-mappa');
             contenuto.append(editor);
@@ -150,6 +150,7 @@
         }
         function disegna(id) {
             if (!aperta) return;
+            indice.disegna();
             tavola.disegna();
             annulla.disabled = !precedente();
             const v = M.rivedi(progetto());
@@ -158,6 +159,7 @@
             seleziona(id);
         }
         function seleziona(id) {
+            indice.indica(id);
             tavola.seleziona(id);
             if (!id) {
                 pannello.replaceChildren(el('p','il-aiuto',t('Tocca un nodo per descriverlo o collegarlo. Trascinalo su un altro per creare un ramo.',

@@ -294,20 +294,8 @@
                 if (fuoco) (prossimoFuoco[fuoco] || menuFiltro.trigger).focus({preventScroll:true});
             }
             componi();
-            const eventi = new AbortController();
-            window.addEventListener('keydown', e => {
-                if (e.key !== 'Escape') return;
-                const menu = corpo.querySelector('.il-menu-aree:popover-open');
-                if (!menu) return;
-                e.preventDefault();
-                e.stopPropagation();
-                menu.hidePopover();
-                menu.previousElementSibling.focus({preventScroll:true});
-            }, {capture:true, signal:eventi.signal});
-            try {
-                await aree.finestra(t('Parole chiave','Keywords'),'highlighter',corpo,{taglia:'l',
-                    pronta:box => box.classList.add('il-finestra-parole')});
-            } finally { eventi.abort(); }
+            await aree.finestra(t('Parole chiave','Keywords'),'highlighter',corpo,{taglia:'l',
+                pronta:box => box.classList.add('il-finestra-parole')});
             if (daMostrare) raggiungi(daMostrare);
             else if (!barra.hidden) colori();
         }

@@ -1,5 +1,28 @@
 /* Un piano spaziale nel lettore. I collegamenti sono operabili da tastiera
    anche quando il tratto della linea è sottile. */
+/* La colonna ha lo stesso rientro di Studia. I nomi delle aree
+   identificano i gruppi per VoiceOver senza aggiungere titoletti. */
+.il-lettura .il-indice-mappa { min-width: 0; padding: 2px var(--rs-rientro); }
+.il-lettura .il-gruppo-parole + .il-gruppo-parole {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rs-bordo);
+}
+.il-lettura .il-voce-mappa, .il-lettura .il-origini {
+  display: flex; align-items: center; gap: 4px; min-width: 0;
+}
+.il-lettura .il-voce-mappa + .il-voce-mappa { margin-top: 6px; }
+.il-lettura .il-origini { flex: 1; flex-wrap: wrap; }
+.il-lettura .il-voce-mappa .il-btn { min-height: 44px; min-width: 44px; padding: 6px; }
+.il-lettura .il-voce-mappa .il-parola-mappa {
+  flex: 1 1 5em; background: transparent; justify-content: start; text-align: start; overflow-wrap: anywhere;
+}
+.il-lettura .il-voce-mappa .il-parola-mappa[aria-pressed=true] {
+  background: var(--rs-azione); color: var(--rs-testo); font-weight: 700;
+}
+.il-lettura .il-voce-mappa .il-pagina-fonte {
+  font-size: 16px; color: #354874; background: transparent; text-decoration: underline; text-underline-offset: 3px;
+}
+.il-lettura .il-voce-mappa .il-chip { background: var(--evidenziatore); flex: none; }
+.il-finestra .il-assistente .il-nome-area { flex: 1 1 8em; overflow-wrap: anywhere; }
 .il-box .il-in-mappa > :not(.il-laboratorio) { display: none !important; }
 .il-laboratorio {
   display: flex;

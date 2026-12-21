@@ -10,6 +10,16 @@
         };
         const senza = t('Da sistemare','Unsorted');
         function finestra(titolo, simbolo, corpo, { conferma, annulla, taglia = 'm', pronta, distruttiva } = {}) {
+            const eventi = new AbortController();
+            window.addEventListener('keydown', e => {
+                if (e.key !== 'Escape') return;
+                const menu = corpo.querySelector('.il-menu-aree:popover-open');
+                if (!menu) return;
+                e.preventDefault();
+                e.stopPropagation();
+                menu.hidePopover();
+                menu.previousElementSibling.focus({preventScroll:true});
+            }, {capture:true, signal:eventi.signal});
             return window.MappAIModal.open({
                 titolo, icona:simbolo, taglia, invio:false, veloChiude:false,
                 sezioni:[{id:'progetto',testo:titolo}],
@@ -24,7 +34,7 @@
                     window.safeCreateIcons?.();
                     pronta?.(box);
                 }
-            });
+            }).finally(()=>eventi.abort());
         }
         function chip(id, azione) {
             const p = progetto(), stile = K.stile(p,id);
