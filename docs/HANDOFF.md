@@ -8,6 +8,10 @@
 
 ## 0. Dove si riprende
 
+**22 dicembre 2026 · [Condividi per attività e mappa in PDF](tasks/lettura-esportazioni.md)**. Da `7344630` Condividi è accanto a Salva e resta disattivato nell’elenco e nel cestino. Leggi ed Evidenzia propongono il PDF sottolineato dopo conferma delle foto incluse. Mappa offre il PDF con tutti i livelli e le parole di legame compilate, anche quando nascoste sullo schermo. La voce Vault è sospesa, il formato resta compatibile. `634c4f1` riproduce il disegno della mappa e `b187f6c` raccoglie le descrizioni dei nodi e le spiegazioni dei legami in pagine successive solo se presenti.
+
+Superate 285 prove su 285 con il banco Chrome e due processi in parallelo, 179 copie identiche. Provati i tre percorsi in WKWebView sul simulatore iPadOS 26.5 in entrambi gli orientamenti con dati e condivisione simulati. Nessun invio. Resta da provare sul dispositivo fisico, fermo alla 1.1 (9).
+
 **21 dicembre 2026 · [Controlli e collegamenti della mappa](tasks/lettura-sidebar-mappa.md)**. `744f65d` centra sotto la console il gruppo di pulsanti con il cursore e l'icona a etichetta. La visibilità delle parole dei legami dura finché il documento resta aperto. `75981ba` ferma le linee dentro la punta e aumenta del 75% lo spessore dei legami spiegati. `05f68d1` conserva la fonte solo in colonna tramite p.N. Passate le 283 prove del banco Chrome e le cinque ripetute dopo la precisazione sulla fonte. Verificate 179 copie condivise. La modifica a Condividi e al PDF segue nel packet delle esportazioni.
 
 **21 dicembre 2026 · [Comandi sotto il riquadro di lettura e della mappa](tasks/lettura-ipad-interfaccia.md)**. In `beeaa46` i comandi di Leggi e gli otto comandi di Mappa sono sotto il riquadro grigio. Foto e testo confinano col grigio senza bordi anche in Mista ed Evidenzia. In `e155efa` Salva compare quando ci sono modifiche da conservare. La conferma «Salvata» resta per VoiceOver. L'uscita tramite le briciole salva le modifiche, mentre il passaggio da una vista all'altra mantiene il lavoro aperto. In `b138780` i margini sono uniformi e la mappa può ridursi fino all'80%. Le mappe più grandi restano scorrevoli.

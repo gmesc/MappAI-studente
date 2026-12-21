@@ -42,7 +42,7 @@ Se hai evidenziato per sbaglio, in **Parole** tocca la matita accanto alla voce 
 4. Conferma per vedere i nuovi livelli del ramo. Usa **Legame trasversale** per collegare la stessa parola ad altri concetti senza cambiarle livello. Tocca le parole di un legame per rivederlo. Con **Rivedi** ritrovi anche le parole libere.
 5. Tocca un nodo per mostrare i suoi comandi a sinistra, sotto il riquadro grigio. **Descrivi** serve per dare una definizione. Per tornare al brano tocca il numero di pagina accanto alla parola nella colonna di sinistra. Tocca di nuovo il nodo o lo sfondo per deselezionarlo. In modalità **Evidenzia** puoi anche scegliere una parola con le frecce sulla tastiera e premere Invio.
 6. Al centro della barra sotto la mappa, tocca i quattro angoli (**Centra**) per ritrovare il nodo scelto o il concetto centrale. Se la mappa è più larga dello schermo, scorri sullo sfondo libero o chiudi la colonna di sinistra. Tocca la freccia (**Riordina**) per disporre i rami nella direzione indicata, verso destra o verso il basso. Per recuperare le posizioni precedenti, tocca la freccia **Annulla ultima modifica** in alto.
-7. Tocca l’icona dell’etichetta per nascondere o mostrare le parole dei legami. Una freccia più spessa indica che il legame ha una spiegazione. Trascina il cursore per vedere meno livelli. I concetti senza livello restano visibili. Se scegli nella colonna una parola nascosta, si riaprono i livelli. Sulla stessa riga, a destra, trovi **Aree**, **Parole**, **Rivedi** e l'icona di condivisione (**Esporta**).
+7. Tocca l’icona dell’etichetta per nascondere o mostrare le parole dei legami. Una freccia più spessa indica che il legame ha una spiegazione. Trascina il cursore per vedere meno livelli. I concetti senza livello restano visibili. Se scegli nella colonna una parola nascosta, si riaprono i livelli. A destra del cursore trovi **Aree**, **Parole** e **Rivedi**.
 8. Tocca **Salva** per conservare il lavoro insieme alla lettura. Quando la copia in Biblioteca è aggiornata, **Salva** scompare. Ricompare se modifichi il documento. Passando tra le tre viste mantieni le modifiche aperte. Se esci dal primo nome in alto, l’app le salva su questo iPad. Tocca **Mappa** in alto per tornare a **Leggi**. Funziona anche prima di confermare il concetto centrale. In quel caso ritrovi il nome in bozza al giro successivo. Confermalo con **Avanti** prima di salvare.
 
 Per scegliere come riconoscere le aree sui nodi, apri la **Cabina** di Leggi o di Biblioteca e cerca **Nodi della mappa**. All'inizio è attivo **Solo colore**. Puoi scegliere **Solo simboli** o **Colore e simboli**. L'iPad ricorda la scelta per tutte le letture. Gli evidenziatori e la colonna delle parole restano uguali.
@@ -51,19 +51,12 @@ Per dettare tocca il microfono del campo. Al primo uso l'iPad può chiedere il p
 
 ## Esportare la mappa o le pagine evidenziate
 
-Tocca l'icona di condivisione in basso a destra e scegli cosa preparare.
+Apri il documento e tocca **Condividi** in alto a destra. Nell’elenco della Biblioteca e nel Cestino il pulsante rimane disattivato.
 
-- **Mappa in PDF** mostra anche i livelli nascosti. Dopo la mappa trovi le descrizioni e le spiegazioni dei legami che hai scritto.
-- **PDF sottolineato** include tutte le pagine fotografate con le tue evidenziazioni. Controlla il numero di pagine e cosa si vede nelle foto prima di confermare.
-- **Cartella del Vault** permette al docente di aprire e modificare la mappa. Comprende le parole che hai scelto, i contenuti che hai scritto e i legami.
+- In **Leggi** ed **Evidenzia** puoi preparare il **PDF sottolineato**. Include tutte le foto del documento con le tue evidenziazioni. Controlla il numero di pagine e cosa si vede nelle foto prima di confermare.
+- In **Mappa** puoi preparare la **Mappa in PDF** dopo aver confermato il concetto centrale. Il PDF mostra tutti i livelli e le parole dei legami che hai scritto, anche se le hai nascoste sullo schermo. I collegamenti senza parole hanno solo la freccia. Le pagine successive raccolgono le descrizioni dei nodi e le spiegazioni dei legami. Per ogni spiegazione trovi anche i nomi dei due nodi.
 
-Solo il PDF sottolineato contiene le foto. L'audio resta escluso da tutte le copie.
-
-Tocca **Esporta PDF** per scegliere dove salvare o a chi inviare il PDF. Per la cartella tocca **Esporta cartella** e scegli una posizione in File. Se vuoi tenerla sul dispositivo, scegli **Sul mio iPad**.
-
-Per consegnare la mappa modificabile, passa la cartella intera al docente con il metodo concordato in classe. Il docente potrà aprirla con **Importa dal Vault**.
-
-In **Vista studio**, chi apre la mappa può scegliere **Archi usati → Gerarchia + cross** per vedere anche i legami trasversali. Tocca il fumetto sul legame per leggere la frase e la spiegazione.
+Tocca **Esporta PDF** e scegli dove salvarlo o a chi inviarlo. Se vuoi tenerlo sul dispositivo, scegli **Sul mio iPad**. Solo il PDF sottolineato contiene le foto. L’audio resta escluso da entrambi i PDF.
 
 ## Studiare una mappa del docente
 
