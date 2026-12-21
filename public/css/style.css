@@ -322,9 +322,9 @@ body.a11y-zoom-x2 {
     border-radius: 9999px !important;
     background-color: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
-    color: #fbbf24 !important;
+    color: var(--mm-accent, #4f46e5) !important;
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
-    transition: all 0.1s ease !important;
+    transition: color .12s, background-color .12s !important;
     cursor: pointer !important;
     display: flex !important;
     align-items: center !important;
@@ -338,22 +338,16 @@ body.a11y-zoom-x2 {
 
 #floating-actions-toggle:hover,
 #sidebar-toggle-btn:hover {
-    background-color: #f8fafc !important;
-    color: var(--mm-testo, #404040) !important;
-    outline: #334155 10px solid !important;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.5) !important;
-    transition: all 0.2s ease !important;
+    background-color: var(--mm-toolbar-hover-fondo, #4f46e5) !important;
+    color: var(--mm-toolbar-hover-testo, #fff) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
 }
 
-/* Rimuove l'anello di focus persistente al click */
-#floating-actions-toggle:focus,
-#floating-actions-toggle:active,
 #floating-actions-toggle:focus-visible,
-#sidebar-toggle-btn:focus,
-#sidebar-toggle-btn:active,
 #sidebar-toggle-btn:focus-visible {
-    outline: none !important;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+    outline: 2px solid var(--mm-focus, #ea580c) !important;
+    outline-offset: 2px;
 }
 
 #floating-actions-toggle svg,
@@ -453,7 +447,7 @@ body.a11y-zoom-x2 {
 .btn_a11y_tool.active,
 #floating-actions-menu button.active,
 #floating-actions-menu label.active {
-    background-color: #34d399 !important;
+    background-color: var(--man-verde, #6ee7b7) !important;
     font-weight: bold !important;
     font-size: 20px !important;
 }
@@ -472,6 +466,22 @@ body.a11y-zoom-x2 {
 #modal-a11y-toolbar {
     padding: 12px 20px !important;
 }
+
+#modal-a11y-toolbar .tts-button {
+    border: 0;
+    padding-inline: 0;
+    background: var(--mm-toolbar-fondo, #f4f4f4);
+    color: var(--mm-testo-2, #475569);
+    box-shadow: none;
+    transition: background-color .15s, color .15s;
+}
+#modal-a11y-toolbar .tts-button:is(:hover, .bg-indigo-100, [aria-pressed="true"]) {
+    background: var(--mm-accent-soft, #eef2ff);
+    color: var(--mm-accent, #4f46e5);
+    transform: none;
+}
+#modal-a11y-toolbar .tts-button:active { background: #e0e7ff; }
+#modal-a11y-toolbar .tts-button:focus-visible { outline: 2px solid var(--mm-focus, #ea580c); outline-offset: 2px; }
 
 /* ==========================================
    BARRA DEI PROGETTI RECENTI
@@ -2715,7 +2725,7 @@ body.a11y-zoom-x2 #floating-actions-menu label {
 }
 
 #project-title-container:focus-visible {
-    outline: 2px solid #4f46e5;
+    outline: 2px solid var(--mm-focus, #ea580c);
     outline-offset: 2px;
     border-radius: 8px;
 }

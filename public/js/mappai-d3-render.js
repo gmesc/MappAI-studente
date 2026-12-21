@@ -1314,22 +1314,17 @@ function _studyMapPdfName() {
     return { name: [base, slug(grade), nn].filter(Boolean).join('-'), proj: proj };
 }
 
-// Archivia il PDF della mappa nei "Documenti di studio" (data-URI, riapribile
-// dal modale Documenti salvati). Best-effort: non blocca l'export su errore.
-function _archiveMapPdf(pdf, meta) {
-    try {
-        if (!window.MappAIStudyDocs) return;
-        window.MappAIStudyDocs.save({
-            kind: 'map', title: meta.name, mapName: meta.proj,
-            pdf: pdf.output('datauristring')
-        });
-    } catch (e) { console.warn('[PDF] archiviazione documento fallita (non bloccante):', e); }
-}
-
 // Export PDF VETTORIALE (svg2pdf su jsPDF): l'intera mappa come vettori — testo
 // nitido a ogni zoom, niente overlay UI (per costruzione: si esporta solo l'SVG).
 // Su qualunque errore ripiega sull'export raster storico (_exportPDFRaster).
-window.exportPDF = async function () {
+window.exportPDF = async function (modo) {
+    const meta = _studyMapPdfName();
+    let fileName = meta.name + '.pdf';
+    if (modo === 'salva' || (!modo && !window.MappAISalvaPdf && !window.Capacitor)) {
+        fileName = await window.MappAINomePdf.scegli(fileName);
+        if (!fileName) return;
+    }
+    let pdf;
     try {
         const { jsPDF } = window.jspdf || {};
         if (!jsPDF || !jsPDF.API || typeof jsPDF.API.svg !== 'function') {
@@ -1388,7 +1383,7 @@ window.exportPDF = async function () {
             txt.parentNode.insertBefore(halo, txt);
         });
 
-        const pdf = new jsPDF({
+        pdf = new jsPDF({
             orientation: w > h ? 'landscape' : 'portrait',
             unit: 'px',
             format: [w, h],
@@ -1410,28 +1405,25 @@ window.exportPDF = async function () {
         }
         await pdf.svg(clone, { x: 0, y: 0, width: w, height: h });
 
-        const meta = _studyMapPdfName();
-        _archiveMapPdf(pdf, meta);   // salva nei Documenti di studio
-
-        if (typeof window.MappAISalvaPdf === 'function') { await window.MappAISalvaPdf(pdf, meta.name + '.pdf'); return; }   // l'ospite salva a modo suo (vedi mappai-studio-view)
-        const isCapacitor = typeof window !== 'undefined' && window.Capacitor !== undefined;
-        if (isCapacitor) {
-            const blob = pdf.output('blob');
-            const file = new File([blob], meta.name + '.pdf', { type: 'application/pdf' });
-            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({ files: [file], title: "Esporta PDF", text: "Mappa mentale creata con MappAI" });
-                window.showToast(window.t('tst_pdf_shared', "PDF condiviso con successo!"), "success");
-            } else {
-                throw new Error("Condivisione PDF non supportata da questo dispositivo");
-            }
-        } else {
-            pdf.save(meta.name + '.pdf');
-            window.showToast(window.t('tst_pdf_vector_done', "PDF vettoriale esportato!"), "success");
-        }
     } catch (err) {
+        if (err.name === 'AbortError') return;
         console.warn('[PDF] Percorso vettoriale fallito, fallback raster:', err);
         window.showToast(window.t('tst_pdf_vector_fallback', "PDF vettoriale non disponibile — uso la cattura schermo"), "warning");
-        return _exportPDFRaster();
+        try { pdf = await _exportPDFRaster(); }
+        catch (errore) { window.showToast(errore.message, 'error'); return; }
+    }
+    try {
+        if (typeof window.MappAISalvaPdf === 'function') return await window.MappAISalvaPdf(pdf, fileName);
+        if (window.Capacitor) {
+            const file = new File([pdf.output('blob')], fileName, {type: 'application/pdf'});
+            if (!navigator.canShare?.({ files: [file] })) throw new Error('Condivisione PDF non supportata da questo dispositivo');
+            await navigator.share({ files: [file], title: 'Esporta PDF', text: 'Mappa mentale creata con MappAI' });
+        } else {
+            return await window.MappAINomePdf.consegnaDocumento(modo || 'salva', fileName, pdf, {kind: 'map', mapName: meta.proj});
+        }
+        window.showToast(window.t('tst_pdf_done', 'Esportazione PDF completata!'), 'success');
+    } catch (errore) {
+        if (errore.name !== 'AbortError') window.showToast(errore.message, 'error');
     }
 };
 
@@ -1472,30 +1464,9 @@ async function _exportPDFRaster() {
         // Inserisce l'immagine catturata nel PDF
         pdf.addImage(dataUrl, 'PNG', 0, 0, width, height);
 
-        const isCapacitor = typeof window !== 'undefined' && window.Capacitor !== undefined;
-        if (isCapacitor) {
-            // Su iPadOS (Capacitor), esportiamo come Blob e usiamo navigator.share per il foglio di condivisione nativo
-            const blob = pdf.output('blob');
-            const file = new File([blob], _studyMapPdfName().name + '.pdf', { type: 'application/pdf' });
-            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({
-                    files: [file],
-                    title: "Esporta PDF",
-                    text: "Mappa mentale creata con MappAI"
-                });
-                window.showToast(window.t('tst_pdf_shared', "PDF condiviso con successo!"), "success");
-            } else {
-                throw new Error("Condivisione PDF non supportata da questo dispositivo");
-            }
-        } else {
-            // Su Desktop (Electron/Browser), salva direttamente sul filesystem
-            pdf.save(_studyMapPdfName().name + '.pdf');
-            window.showToast(window.t('tst_pdf_done', "Esportazione PDF completata!"), "success");
-        }
-    } catch (err) {
+        return pdf;
+    } finally {
         document.body.classList.remove('is-snapshotting');
-        console.error("Errore esportazione PDF:", err);
-        window.showToast(err.message, "error");
     }
 }
 

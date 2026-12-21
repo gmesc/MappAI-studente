@@ -630,9 +630,8 @@
                delle viste di studio. L'etichetta lo dice, o si prometterebbe un
                foglio che non esce. Il motore resta uno solo: si chiama quello
                della barra, non se ne scrive un secondo (invariante 21). */
-            '<button type="button" id="sv-map-pdf" class="w-full py-2 mb-2 rounded-xl bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700 flex items-center justify-center gap-2">' +
-            '<i data-lucide="file-down" class="w-3.5 h-3.5"></i>' +
-            t('sv_pdf_mappa', 'Esporta PDF della mappa') + '</button>' +
+            '<button type="button" id="sv-map-pdf" title="' + esc(t('sv_pdf_mappa', 'Esporta PDF della mappa')) + '" class="w-full py-2 mb-2 rounded-xl bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700 flex items-center justify-center gap-2">' +
+            'PDF</button>' +
             '<button type="button" id="sv-reset" class="w-full py-2 rounded-xl bg-white border border-slate-200 text-slate-500 text-[11px] font-bold hover:bg-slate-50 hover:text-indigo-600 flex items-center justify-center gap-2' +
             (fissato ? '' : ' opacity-50') + '">' +
             '<i data-lucide="pin" class="w-3.5 h-3.5"></i>' +
@@ -716,9 +715,8 @@
             chk('ports', t('sv_ports', 'Frecce separate sul nodo'), p.ports !== false, 'mb-1.5') +
             chk('bands', t('sv_bands', 'Bande delle macro-aree'), !!p.bands, 'mb-3') +
             '<div id="sv-metrics" class="text-[11px] text-slate-400 font-bold mb-3"></div>' +
-            '<button type="button" id="sv-pdf" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 flex items-center justify-center gap-2">' +
-            '<i data-lucide="file-down" class="w-4 h-4"></i>' +
-            (f ? t('sv_pdf_focus', 'Esporta PDF del Focus') : t('sv_pdf', 'Esporta PDF (A4)')) + '</button>' +
+            '<button type="button" id="sv-pdf" title="' + esc(f ? t('sv_pdf_focus', 'Esporta PDF del Focus') : t('sv_pdf', 'Esporta PDF (A4)')) + '" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 flex items-center justify-center gap-2">' +
+            'PDF</button>' +
             (f ? '<button type="button" id="sv-focus-exit" class="w-full mt-2 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-500 text-xs font-bold hover:bg-slate-50 flex items-center justify-center gap-2">' +
                 '<i data-lucide="corner-up-left" class="w-4 h-4"></i>' + t('sv_focus_exit', 'Chiudi il focus') + '</button>' : '') +
             /* Dice SEMPRE di quale vista parla: «ripristina» da solo, in un
@@ -792,10 +790,18 @@
     }
 
     function bindControls(panel) {
+        const pdf = panel.querySelector('#sv-map-pdf, #sv-pdf');
+        if (pdf) {
+            const azione = pdf.id === 'sv-pdf' ? exportViewPdf : modo => {
+                if (typeof window.exportPDF === 'function') return window.exportPDF(modo);
+                window.showToast?.(t('sv_pdf_missing', 'Librerie PDF non disponibili'), 'error');
+            };
+            if (window.MappAINomePdf?.collega) window.MappAINomePdf.collega(pdf, azione);
+            else pdf.onclick = () => azione();
+        }
         if (panel._svBound) return;
         panel._svBound = true;
         panel.addEventListener('click', ev => {
-            if (ev.target.closest('#sv-pdf')) { exportViewPdf(); return; }
             if (ev.target.closest('#sv-focus-exit')) { closeFocus(); return; }
             const fm = ev.target.closest('[data-sv-fmode]');
             if (fm && S.focus) { openFocus(S.focus.id, fm.getAttribute('data-sv-fmode')); return; }
@@ -805,15 +811,6 @@
                 return;
             }
             if (ev.target.closest('#sv-reset')) { ripristina(); return; }
-            /* Il PDF della mappa libera: si chiama il motore della barra
-               (`window.exportPDF`, vettoriale, con il suo ripiego raster), non
-               se ne scrive un secondo. Se manca lo si dice, invece di lasciare
-               un bottone che non fa niente. */
-            if (ev.target.closest('#sv-map-pdf')) {
-                if (typeof window.exportPDF === 'function') window.exportPDF();
-                else if (window.showToast) window.showToast(t('sv_pdf_missing', 'Librerie PDF non disponibili'), 'error');
-                return;
-            }
             // scelte della MAPPA LIBERA (canvas), non del profilo della vista
             const mb = ev.target.closest('[data-sv-map-seg] button');
             if (mb) {
@@ -914,9 +911,6 @@
         closeMenu();
         const m = document.createElement('div');
         m.id = 'sv-ctxmenu';
-        m.style.cssText = 'position:fixed;z-index:10000;background:#fff;border:1px solid #cbd5e1;' +
-            'border-radius:11px;box-shadow:0 10px 30px rgba(15,23,42,.16);padding:5px;min-width:220px;' +
-            "font-family:'Space Mono',monospace";
         const label = (node.label || node.id);
         // La descrizione è la PRIMA voce: è quello che si cerca più spesso su
         // una card, e da qui è raggiungibile sia sulla mappa intera sia dentro
@@ -944,12 +938,8 @@
         voci.push([t('sv_copia', 'Copia etichetta'), () => {
             if (navigator.clipboard) navigator.clipboard.writeText(label);
         }]);
-        m.innerHTML = '<div style="font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#64748b;' +
-            'font-weight:700;padding:7px 11px 4px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
-            esc(label) + '</div>' +
-            voci.map((v, i) => '<button type="button" data-i="' + i + '" style="display:block;width:100%;text-align:left;' +
-                'font:inherit;font-size:12.5px;font-weight:700;border:0;background:none;color:var(--mm-testo, #404040);' +
-                'padding:8px 11px;border-radius:8px;cursor:pointer">' + v[0] + '</button>').join('');
+        m.innerHTML = '<div>' + esc(label) + '</div>' +
+            voci.map((v, i) => '<button type="button" data-i="' + i + '">' + esc(v[0]) + '</button>').join('');
         document.body.appendChild(m);
         const r = m.getBoundingClientRect();
         m.style.left = Math.min(ev.clientX, innerWidth - r.width - 8) + 'px';
@@ -1210,13 +1200,16 @@
         return '#64748b';
     }
 
-    async function exportPdfFromSvg(svgEl, bbox, fileName) {
+    async function exportPdfFromSvg(svgEl, bbox, fileName, modo) {
         try {
             const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
             if (!jsPDFCtor || !jsPDFCtor.API || !jsPDFCtor.API.svg) {
                 if (window.showToast) window.showToast(t('sv_pdf_missing', 'Librerie PDF non disponibili'), 'error');
                 return;
             }
+            const conNome = modo === 'salva' || (!modo && !window.MappAISalvaPdf);
+            const nome = conNome ? await window.MappAINomePdf.scegli(fileName) : fileName;
+            if (!nome) return;
             const pad = 40;
             const w = (bbox.maxX - bbox.minX) + pad * 2, h = (bbox.maxY - bbox.minY) + pad * 2;
             const clone = svgEl.cloneNode(true);
@@ -1267,9 +1260,8 @@
             await doc.svg(clone, { x: MX + (MW - dw) / 2, y: MY + (MH - dh) / 2, width: dw, height: dh });
             /* chi ospita la vista può salvare il PDF a modo suo: su iPad `doc.save` non
                scrive nulla (MappAI studente, 17/9 — l'avviso verde senza file) */
-            if (typeof window.MappAISalvaPdf === 'function') { await window.MappAISalvaPdf(doc, fileName); return; }
-            doc.save(fileName);
-            if (window.showToast) window.showToast(t('sv_pdf_ok', 'PDF esportato'), 'success');
+            if (typeof window.MappAISalvaPdf === 'function') return await window.MappAISalvaPdf(doc, nome);
+            await window.MappAINomePdf.consegnaDocumento(modo || 'salva', nome, doc, {kind: 'map', mapName: appState.rootNodeLabel || 'Mappa'});
         } catch (e) {
             console.error('[StudioView] export PDF:', e);
             if (window.showToast) window.showToast(t('sv_pdf_err', 'Export PDF fallito: ') + e.message, 'error');
@@ -1277,18 +1269,17 @@
     }
     // Col Focus aperto il bottone del tab esporta LA FOCUS-MAP: è quello che
     // si sta guardando. Chiuso il focus torna a esportare la vista d'insieme.
-    function exportViewPdf() {
+    function exportViewPdf(modo) {
         if (S.focus) {
             if (!S.focus.handle) return;
-            exportPdfFromSvg(document.getElementById('sv-focus-svg'), S.focus.handle.bbox,
+            return exportPdfFromSvg(document.getElementById('sv-focus-svg'), S.focus.handle.bbox,
                 'Focus-' + safeName((S.focus.centro && S.focus.centro.label) || S.focus.id) +
-                '-' + (S.focus.mode === 'vicini' ? 'vicini' : 'parentela') + '.pdf');
-            return;
+                '-' + (S.focus.mode === 'vicini' ? 'vicini' : 'parentela') + '.pdf', modo);
         }
         if (!S.handle || !S.lastRes) return;
         const p = profile();
-        exportPdfFromSvg(document.getElementById('studio-svg'), S.handle.bbox,
-            'Studio-' + safeName(appState.rootNodeLabel || 'mappa') + '-' + p.mode + '.pdf');
+        return exportPdfFromSvg(document.getElementById('studio-svg'), S.handle.bbox,
+            'Studio-' + safeName(appState.rootNodeLabel || 'mappa') + '-' + p.mode + '.pdf', modo);
     }
 
     /* ── ingresso e uscita ──────────────────────────────────────────────── */
@@ -1455,9 +1446,9 @@
        altrimenti la mappa libera. Chi offre «PDF della mappa» fuori dalla vista
        (menu dei materiali, MappAI studente) chiama questo: `window.exportPDF`
        esporta SEMPRE il canvas D3, anche con Albero, DAG o Fasci a schermo. */
-    window.exportPDFVista = function () {
-        if (S.active && (S.focus || S.handle)) { exportViewPdf(); return; }
-        if (typeof window.exportPDF === 'function') window.exportPDF();
+    window.exportPDFVista = function (modo) {
+        if (S.active && (S.focus || S.handle)) return exportViewPdf(modo);
+        if (typeof window.exportPDF === 'function') return window.exportPDF(modo);
     };
 
     function openLinkMenu(ev, edge) {
