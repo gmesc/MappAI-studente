@@ -60,10 +60,10 @@ Provare parola libera e collegata, più fonti e più aree, cambio di nome e di c
 - [x] Nodi senza etichetta numerica — `5f6497c` conserva nome accessibile e testo del concetto ai livelli 1, 2 e 3. Provati cambio di genitore, annullamento, legami trasversali e cursore. Banco Chrome con 273 prove superate su 273.
 - [x] Cabina e nodi — `453738d` aggiunge la scelta locale Solo colore, Solo simboli o Colore e simboli. Banco Chrome con 274 prove superate su 274. Verificati preferenza alla riapertura, icone delle note, nodi selezionati, colonna, stato Salvata e tastiera in inglese.
 - [x] Centro e parole libere — `6b9f8f7` mantiene le diciture nei nomi accessibili e le toglie dai riquadri in tutte e tre le viste. Riaperta in Codex la mappa con nove nodi in verticale. Banco Chrome con 274 prove superate su 274, incluse le etichette in inglese. Copie condivise identiche, 179 su 179. Da `73ffe2b` nove file ammessi incluso HANDOFF, nessuna modifica iOS.
-- [ ] Barra unica — verificare gruppi, ingombro, comandi del nodo e condivisione.
+- [x] Barra unica — `ba0e760` mette a sinistra i comandi del nodo e a destra quelli della mappa con l'icona di condivisione. A 564, 768, 820, 1024 e 1366 px verificati ordine, una sola riga, altezza invariata della mappa e bersagli da almeno 44 px. Doppia selezione, tocco sullo sfondo e Invio tolgono la selezione. Banco Chrome con 275 prove superate su 275. Copie condivise identiche, 179 su 179.
 - [ ] Prova manuale su iPad con Giacomo — aspetta Giacomo.
 
-> Contabilità chiusa da «contabile» il 21/12/2026: 7 con prova · 1 aspettano Giacomo · 0 non verificabili.
+> Contabilità chiusa da «contabile» il 21/12/2026: 8 con prova · 1 aspettano Giacomo · 0 non verificabili.
 
 ## 8. Condizioni di stop
 
