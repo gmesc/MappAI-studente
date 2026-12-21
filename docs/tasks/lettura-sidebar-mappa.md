@@ -41,6 +41,8 @@ Per la stessa vista, Giacomo chiede in Cabina il selettore «Nodi della mappa» 
 
 Con la precisazione successiva di Giacomo, nascondere anche «Centro» e «Libera» nei riquadri in tutte e tre le viste. Mantenere le informazioni nei nomi accessibili.
 
+Correzione di Giacomo del 21 dicembre. Sotto la mappa una sola barra con le azioni del nodo selezionato a sinistra e quelle della mappa a destra. Togliere titolo e X. Esporta mostra solo l'icona di condivisione. La produzione dei due PDF è trattata separatamente.
+
 ## 5. Vincoli
 
 GUIDA §3, ADR 0041–0044. Riusare i componenti della console e i dati del progetto, conservare le briciole e gli interruttori correnti. Nessun nuovo archivio, modifica di Studia o Docente, accesso al Vault o invio. Verifica resta temporanea. Comandi accessibili al tocco e da tastiera, italiano e inglese.
@@ -58,6 +60,7 @@ Provare parola libera e collegata, più fonti e più aree, cambio di nome e di c
 - [x] Nodi senza etichetta numerica — `5f6497c` conserva nome accessibile e testo del concetto ai livelli 1, 2 e 3. Provati cambio di genitore, annullamento, legami trasversali e cursore. Banco Chrome con 273 prove superate su 273.
 - [x] Cabina e nodi — `453738d` aggiunge la scelta locale Solo colore, Solo simboli o Colore e simboli. Banco Chrome con 274 prove superate su 274. Verificati preferenza alla riapertura, icone delle note, nodi selezionati, colonna, stato Salvata e tastiera in inglese.
 - [x] Centro e parole libere — `6b9f8f7` mantiene le diciture nei nomi accessibili e le toglie dai riquadri in tutte e tre le viste. Riaperta in Codex la mappa con nove nodi in verticale. Banco Chrome con 274 prove superate su 274, incluse le etichette in inglese. Copie condivise identiche, 179 su 179. Da `73ffe2b` nove file ammessi incluso HANDOFF, nessuna modifica iOS.
+- [ ] Barra unica — verificare gruppi, ingombro, comandi del nodo e condivisione.
 - [ ] Prova manuale su iPad con Giacomo — aspetta Giacomo.
 
 > Contabilità chiusa da «contabile» il 21/12/2026: 7 con prova · 1 aspettano Giacomo · 0 non verificabili.
