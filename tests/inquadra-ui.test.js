@@ -125,6 +125,7 @@ async function tocca(p, x, y) {
     const b = await p.locator('.il-foto img').boundingBox();
     await p.touchscreen.tap(b.x + b.width * x, b.y + b.height * y);
 }
+const aggiornaMisure = p => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 test('In orizzontale e verticale la voce è in fondo a destra e le due azioni sulla foto sono distinte', conChrome, async t => {
     const p = await leggi(t,{scelte:['Più pagine']});
@@ -434,17 +435,55 @@ test('La conferma lascia visibile la parola evidenziata sul bordo inferiore dell
     assert.equal(await p.locator('.il-raccolta .il-aiuto').innerText(),'Nessuna parola chiave.');
     await p.keyboard.press('Escape');
     await p.locator('.il-lettura .il-cabina').tap();
-    await p.getByRole('combobox',{name:'Zoom della foto'}).selectOption('1.25');
+    await p.getByRole('combobox',{name:'Zoom della foto'}).selectOption('2.5');
     await pulsante(p,'Fatto').tap();
     await avanza(p,'Leggi');
+    await aggiornaMisure(p);
+    const distanza = await p.getByRole('region',{name:'Fotografia'}).evaluate(area => {
+        const img = area.querySelector('img');
+        // Il punto su «Disegna» deve essere appena sopra il bordo prima della conferma.
+        area.scrollTop = img.offsetTop + img.clientHeight * .545 - area.clientHeight + 21;
+        return area.getBoundingClientRect().bottom - img.getBoundingClientRect().top - img.clientHeight * .545;
+    });
+    assert.ok(distanza >= 0 && distanza <= 28);
     await tocca(p,.19,.545);
+    await aggiornaMisure(p);
     const tratto = await p.locator('.il-foto .il-in-corso').boundingBox();
     const zona = await p.locator('.il-originale').boundingBox();
     assert.ok(tratto.y >= zona.y && tratto.y+tratto.height <= zona.y+zona.height);
-    assert.ok(tratto.y+tratto.height >= zona.y+zona.height-10);
     assert.equal(await p.getByLabel('Parola chiave',{exact:true}).inputValue(),'Disegna');
     await pulsante(p,'Annulla').tap();
     assert.equal(await p.locator('.il-palette').isVisible(),false);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('La foto al 100% segue l’altezza in orizzontale e la larghezza in verticale', conChrome, async t => {
+    const p = await leggi(t,{scelte:['Più pagine'], width:1366, height:1024});
+    const area = p.getByRole('region',{name:'Fotografia'});
+    async function controlla(dimensione, scala = 1) {
+        await aggiornaMisure(p);
+        const misura = await area.evaluate(el => {
+            const img = el.querySelector('img');
+            return [el.clientWidth, el.clientHeight, img.clientWidth, img.clientHeight,
+                img.naturalWidth / img.naturalHeight];
+        });
+        const [w,h,iw,ih,proporzione] = misura;
+        assert.ok(Math.abs(iw / ih - proporzione) < .01, 'La foto mantiene le proporzioni');
+        const [misurata, attesa] = dimensione === 'altezza' ? [ih,h] : [iw,w];
+        assert.ok(Math.abs(misurata - attesa * scala) <= 2, dimensione + ': ' + misura.join(', '));
+    }
+    await controlla('altezza');
+    await p.setViewportSize({width:1024, height:1366});
+    await controlla('larghezza');
+    await pulsante(p,'Pagina successiva').tap();
+    await vista(p,'Mista');
+    await controlla('larghezza');
+    await p.setViewportSize({width:1366, height:1024});
+    await controlla('altezza');
+    await pulsante(p,'Apri la Cabina di Leggi').tap();
+    await p.getByRole('combobox',{name:'Zoom della foto'}).selectOption('1.25');
+    await pulsante(p,'Fatto').tap();
+    await controlla('altezza',1.25);
     assert.deepEqual(p.errori,[]);
 });
 
@@ -452,8 +491,9 @@ test('Il pinch ingrandisce e riduce la foto senza selezionare o leggere una zona
     const p = await leggi(t);
     const originale = p.locator('.il-originale');
     const foto = p.locator('.il-foto img');
-    const prima = (await foto.boundingBox()).width;
     await pulsante(p,'Zona').tap();
+    await aggiornaMisure(p);
+    const prima = (await foto.boundingBox()).width;
     const cdp = await p.context().newCDPSession(p);
     const box = await originale.boundingBox();
     const x = Math.round(box.x + box.width / 2), y = Math.round(box.y + box.height / 2);
@@ -468,6 +508,7 @@ test('Il pinch ingrandisce e riduce la foto senza selezionare o leggere una zona
     assert.equal(await p.locator('.il-rettangolo').isVisible(),false);
     assert.deepEqual(await voce(p),[]);
     await pinch(75,38);
+    await aggiornaMisure(p);
     assert.ok(Math.abs((await foto.boundingBox()).width - prima) < 12);
     assert.deepEqual(p.errori,[]);
 });

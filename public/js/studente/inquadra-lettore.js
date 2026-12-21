@@ -148,7 +148,7 @@
             sospendi:voce.pausa
         });
         const aspetto = window.MappAIInquadraAspetto.monta({
-            elementi, preferenzeLettura, contenuto, brano, foto, indizio:consiglio, azioni:viste.querySelector('.il-gesti'),
+            elementi, preferenzeLettura, contenuto, brano, originale, foto, indizio:consiglio, azioni:viste.querySelector('.il-gesti'),
             pagina: () => pagina, ferma:voce.pausa, riposiziona:() => evidenzia(false),
             raggiungi(b, da, sulFoglio) {
                 punto = Core.punto(pagina, {blocco:b.id, da, a:b.testo.length});

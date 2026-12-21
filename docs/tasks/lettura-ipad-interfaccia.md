@@ -40,6 +40,10 @@ Per la testata prevalgono queste indicazioni. Un solo comando a larghezza fissa 
 
 Ulteriore correzione chiesta da Giacomo sulla stessa interfaccia in Codex. Nelle tre viste del documento i comandi inferiori vanno dopo il riquadro grigio della console. La barra di Mappa conserva i due gruppi e il controllo dei livelli rimane sulla mappa. In Leggi ed Evidenzia le aree di scorrimento della foto e del testo confinano direttamente con il grigio senza bordi. Verificare lo scorrimento di mappe che entrano nello spazio disponibile e di quelle più larghe. Togliere l'avviso visivo permanente «Salvata» conservando lo stato accessibile previsto dall'ADR 0044, il comando Salva in presenza di modifiche e gli errori. Restano invariati i momenti della scrittura.
 
+### Adattamento della foto richiesto nella prova della 1.1 (10)
+
+Al 100% la fotografia occupa l'altezza disponibile in orizzontale e la larghezza disponibile in verticale. Mantiene le proporzioni, con scorrimento quando l'altro lato supera il riquadro. L'adattamento segue rotazione, cambio pagina e passaggio tra Foto e Mista. Il pinch e la Cabina applicano lo zoom a questa misura. L'ascolto e le selezioni seguono le coordinate della foto.
+
 ## 5. Vincoli
 
 GUIDA §3. Riusare i componenti grafici locali e coordinare la testata con ADMIN restyle. Conservare modalità verifica temporanea, separazione dal Vault e controlli da tastiera. Nessun cambiamento a Docente o formato di esportazione.

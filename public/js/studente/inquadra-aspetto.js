@@ -51,7 +51,7 @@
         }
         return {stile, apri};
     }
-    function monta({ elementi, preferenzeLettura, contenuto, brano, foto, azioni, indizio, pagina, ferma, riposiziona, raggiungi }) {
+    function monta({ elementi, preferenzeLettura, contenuto, brano, originale, foto, azioni, indizio, pagina, ferma, riposiziona, raggiungi }) {
         const { el, t, bottone, icona } = elementi;
         const {stile} = preferenzeLettura;
         let scala = stile.zoom, attiva = false, cui, prossimo;
@@ -79,10 +79,18 @@
         }
         const osserva = new ResizeObserver(() => {
             cancelAnimationFrame(prossimo);
-            prossimo = requestAnimationFrame(() => { riposiziona(); misura(); });
+            prossimo = requestAnimationFrame(() => { adattaFoto(); riposiziona(); misura(); });
         });
         osserva.observe(brano);
+        osserva.observe(originale);
         osserva.observe(foto);
+        function adattaFoto() {
+            const altezza = originale.clientHeight;
+            const p = pagina();
+            if (altezza && p) {
+                foto.style.setProperty('--il-foto-in-altezza', (altezza * p.width / p.height) + 'px');
+            }
+        }
         function dimensiona() { foto.style.setProperty('--il-scala-foto', String(scala)); }
         function applica() {
             contenuto.dataset.nodi = stile.nodi;
@@ -90,6 +98,7 @@
             brano.style.fontSize = stile.dimensione + 'px';
             brano.classList.toggle('il-ampio', stile.ampio);
             foto.classList.toggle('il-contrasto', stile.contrasto);
+            adattaFoto();
             dimensiona();
             riposiziona();
             misura();

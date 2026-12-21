@@ -7,7 +7,7 @@
 3. Tocca **Fotografa**. Tieni tutti gli angoli dentro l'immagine. Quando il foglio è fermo l'iPad scatta. Puoi anche toccare **Scatta**. Con più pagine, cambia foglio e tocca **Pagina successiva**. Concludi con **Fine**.
 4. In basso, tocca **Foto** per passare a **Testo** e poi a **Mista**. Tocca un paragrafo per ascoltarlo. Tocca **Frasi** per passare a **Parola**, poi tocca la parola che vuoi ascoltare. Puoi anche tenerla premuta.
 5. Usa **Zona** sulla foto. Tocca due angoli opposti o trascina. In **Testo** e **Mista**, **Riga** ti aiuta a seguire la voce.
-6. Allarga o stringi due dita sulla foto per cambiare lo zoom. Il cerchio in alto a sinistra apre la **Cabina**, dove puoi anche cambiare zoom, contrasto, carattere, dimensione e spaziatura. Se appare **Da controllare**, confronta il testo con la foto.
+6. Al 100% la foto si adatta all’altezza in orizzontale e alla larghezza in verticale. Allarga o stringi due dita sulla foto per cambiare lo zoom. Il cerchio in alto a sinistra apre la **Cabina**, dove puoi anche cambiare zoom, contrasto, carattere, dimensione e spaziatura. Se appare **Da controllare**, confronta il testo con la foto.
 
 Sotto il riquadro grigio, a destra, puoi cambiare velocità, ripetere la frase e avviare o sospendere l'ascolto.
 
