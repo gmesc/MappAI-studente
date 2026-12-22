@@ -204,7 +204,7 @@
             voce.pausa();
             avvisa('');
             try {
-                const pdf = await import('./inquadra-pdf.js?v=attivita-1');
+                const pdf = await import('./inquadra-pdf.js?v=importa-pdf-1');
                 if (attiva()) await pdf.esporta({p,inMappa,elementi,finestra:raccolta.aree.finestra,
                     stile:contenuto.dataset.nodi,pagine:inMappa ? [] : pagine.slice(),attiva});
             } catch (e) {

@@ -13,6 +13,7 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "detta", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fineDettatura", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scatta", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "importaPDF", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "annulla", returnType: CAPPluginReturnPromise)
     ]
 
@@ -20,16 +21,49 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
     private weak var camera: ScattoController?
     private var microfono: Dettatura?
     private var esportazione: Esportazione?
+    private var importazione: ImportazionePDF?
 
     public override func load() {
         super.load()
         DispatchQueue.global(qos: .utility).async { CartellaMappa.avvia() }
+        ImportazionePDF.pulisci()
+    }
+
+    @objc func importaPDF(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.paginaLocale, self.richiesta == nil, self.microfono == nil,
+                  self.esportazione == nil, self.importazione == nil,
+                  let web = self.bridge?.webView, let host = self.bridge?.viewController,
+                  host.viewIfLoaded?.window != nil, host.presentedViewController == nil,
+                  let id = call.getString("sessione"), !id.isEmpty, id.count <= 80 else {
+                call.reject("Importazione non disponibile", "OCCUPATA"); return
+            }
+            let importazione = ImportazionePDF(id: id, lingua: call.getString("lingua") ?? "it")
+            self.importazione = importazione
+            importazione.consegna = { [weak self, weak web] dati, foto, totale, esito in
+                guard self?.importazione?.id == id, self?.paginaLocale == true, let web else {
+                    esito(false); return
+                }
+                web.callAsyncJavaScript("return window.MappAIInquadraCamera.ricevi(id, dati, foto, totale)",
+                    arguments: ["id": id, "dati": dati, "foto": foto, "totale": totale],
+                    in: nil, in: .page) { risultato in
+                        if case let .success(ok) = risultato { esito(ok as? Bool == true) }
+                        else { esito(false) }
+                    }
+            }
+            importazione.completa = { [weak self] annullata, errore, pagine, titolo in
+                self?.importazione = nil
+                if let errore { call.reject("Importazione interrotta", errore) }
+                else { call.resolve(["annullato": annullata, "pagine": pagine, "titolo": titolo ?? ""]) }
+            }
+            importazione.avvia(da: host)
+        }
     }
 
     @objc func esportaMappa(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self, self.paginaLocale, self.richiesta == nil,
-                  self.microfono == nil, self.esportazione == nil,
+                  self.microfono == nil, self.esportazione == nil, self.importazione == nil,
                   let web = self.bridge?.webView, let host = self.bridge?.viewController,
                   host.presentedViewController == nil,
                   let id = call.getString("sessione"), !id.isEmpty, id.count < 80 else {
@@ -49,7 +83,7 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func detta(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { call.reject("Dettatura interrotta", "INTERROTTA"); return }
-            guard self.paginaLocale, self.richiesta == nil, self.microfono == nil, self.esportazione == nil,
+            guard self.paginaLocale, self.richiesta == nil, self.microfono == nil, self.esportazione == nil, self.importazione == nil,
                   self.bridge?.viewController?.presentedViewController == nil,
                   let id = call.getString("sessione"), !id.isEmpty, id.count < 80 else {
                 call.reject("Dettatura non disponibile", "OCCUPATA"); return
@@ -88,7 +122,7 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func scatta(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            guard self.richiesta == nil, self.microfono == nil, self.esportazione == nil else {
+            guard self.richiesta == nil, self.microfono == nil, self.esportazione == nil, self.importazione == nil else {
                 call.reject("Fotocamera in uso", "OCCUPATA"); return
             }
             guard let id = call.getString("sessione"), !id.isEmpty, id.count <= 80,
@@ -153,6 +187,9 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             if let id = call.getString("sessione"), self.richiesta?.getString("sessione") == id {
                 self.chiudi(annullato: true)
+            }
+            if let importazione = self.importazione, importazione.id == call.getString("sessione") {
+                importazione.annulla()
             }
             call.resolve()
         }

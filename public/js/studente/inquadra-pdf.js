@@ -11,15 +11,15 @@ export async function esporta({p,inMappa,elementi,finestra,stile,pagine,attiva})
     const dettaglio = inMappa ?
         t('Tutti i livelli e le parole dei legami. Le descrizioni e le spiegazioni seguono la mappa.',
           'All levels and linking words. Descriptions and explanations follow the map.') :
-        t('Include tutte le pagine fotografate con le tue evidenziazioni. Controlla le foto prima di condividerle.',
-          'Includes all photographed pages with your highlights. Check the photos before sharing.');
+        t('Include tutte le pagine della lettura con le tue evidenziazioni. Controllale prima di condividerle.',
+          'Includes all pages of this reading with your highlights. Check them before sharing.');
     const testo = el('div');
     testo.append(el('b','',nome),el('p','il-aiuto',dettaglio));
     voce.append(icona(inMappa?'network':'highlighter'),testo);
     if (inMappa) corpo.append(el('strong','',p.mappa.centro));
     const riepilogo = inMappa ?
         t('Concetti ','Concepts ')+(1+p.aree.length+p.voci.length)+t(' · Legami ',' · Links ')+p.mappa.legami.length :
-        t('Pagine fotografate incluse · ','Photographed pages included · ')+pagine.length;
+        t('Pagine incluse · ','Pages included · ')+pagine.length;
     corpo.append(voce,el('p','il-aiuto',riepilogo));
     const scelta = await finestra(t('Condividi','Share'),'share',corpo,{conferma:t('Esporta PDF','Export PDF')});
     if (scelta?.azione!=='ok' || !attiva()) return;

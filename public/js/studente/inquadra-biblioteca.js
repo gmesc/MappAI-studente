@@ -2,9 +2,10 @@
    fotografie. La lettura del documento avviene solo su richiesta. */
 (function () {
     'use strict';
-    function crea({elementi, contenuto, avvisa, leggi}) {
+    function crea({elementi, contenuto, avvisa, leggi, plugin, linguaIniziale}) {
         const {t, el, bottone, icona} = elementi;
         const db = window.MappAIInquadraArchivio.crea();
+        const importa = window.MappAIInquadraImporta.crea({elementi, db, plugin, linguaIniziale});
         let cartella = false, apertura = 0, ricerca = '', filtro = null;
         const senza = t('Senza materia','No subject');
         function materie(dati) {
@@ -13,6 +14,9 @@
         function errore(e) {
             switch (e?.code) {
             case 'SPAZIO': return t('Spazio insufficiente. Libera spazio sull’iPad e riprova.', 'Not enough space. Free up space on your iPad and try again.');
+            case 'PDF_ILLEGGIBILE': return t('Impossibile leggere questo PDF. Aprilo in File per verificarlo.', 'Could not read this PDF. Check it by opening it in Files.');
+            case 'PDF_PROTETTO': return t('Il PDF è protetto da una password. Scegli un PDF apribile da File.', 'This PDF is password protected. Choose an unlocked PDF from Files.');
+            case 'ASSENTE': return t('Questa versione di Studente non può importare PDF.', 'This version of Studente cannot import PDFs.');
             case 'CAMBIATA': return t('La lettura è cambiata. Riaprila dalla Biblioteca.', 'This reading has changed. Open it again in Library.');
             case 'NOME': return t('Scegli un titolo fra 1 e 120 caratteri.', 'Choose a title with 1 to 120 characters.');
             case 'MATERIA': return t('Usa al massimo 80 caratteri per la materia.', 'Use up to 80 characters for the subject.');
@@ -79,8 +83,15 @@
             b.title = nome;
             return b;
         }
-        function chiudi() { apertura++; ricerca = ''; filtro = null; }
+        function chiudi() {
+            importa.annulla();
+            apertura++;
+            ricerca = '';
+            filtro = null;
+        }
         async function mostra(cestino = false) {
+            if (importa.scrive()) return;
+            importa.annulla();
             if (cestino !== cartella) { ricerca = ''; filtro = null; }
             cartella = cestino;
             const chiamata = ++apertura;
@@ -88,6 +99,7 @@
             const biblioteca = el('div', 'il-biblioteca');
             const barra = el('div', 'il-elenco-testa');
             const titolo = el('h2','',cestino ? t('Cestino','Trash') : t('Le mie letture','My readings'));
+            let occupata = false;
             titolo.tabIndex = -1;
             function cartellaLetture(nome, simbolo, eliminati) {
                 const b = bottone('', () => { if (cestino !== eliminati) mostra(eliminati); });
@@ -108,9 +120,33 @@
                 cartellaLetture(t('Le mie letture','My readings'),'library',false),
                 cartellaLetture(t('Cestino','Trash'),'trash-2',true));
             barra.append(titolo);
+            const progresso = el('div','il-progresso-importa');
+            const messaggio = el('p','');
+            messaggio.setAttribute('role','status');
+            const annulla = bottone(t('Annulla importazione','Cancel import'), importa.annulla);
+            progresso.append(messaggio,annulla);
+            progresso.hidden = true;
+            if (!cestino && typeof plugin()?.importaPDF === 'function') {
+                const bottonePDF = bottone(t('Importa PDF','Import PDF'), () => esegui(async () => {
+                    bottonePDF.disabled = true;
+                    avvisa('');
+                    try {
+                        const lettura = await importa.avvia((testo, annullabile) => {
+                            progresso.hidden = !testo;
+                            messaggio.textContent = testo;
+                            annulla.hidden = !annullabile;
+                        }, inVista);
+                        if (lettura && inVista()) leggi(lettura);
+                    } finally {
+                        bottonePDF.disabled = false;
+                    }
+                }), 'il-primario');
+                bottonePDF.prepend(icona('file-up'));
+                barra.append(bottonePDF);
+            }
             const lista = el('div','il-volumi');
             lista.setAttribute('aria-busy','true');
-            biblioteca.append(barra, lista);
+            biblioteca.append(barra, progresso, lista);
             contenuto.replaceChildren(biblioteca);
             titolo.focus({preventScroll:true});
             window.safeCreateIcons?.();
@@ -131,7 +167,6 @@
             for (const m of opzioni) scelta.append(new Option(m || senza,'m:' + m));
             scelta.disabled = !opzioni.length;
             scelta.value = filtro === null ? '*' : 'm:' + filtro;
-            let occupata = false;
             async function esegui(fn) {
                 if (!inVista() || occupata) return;
                 occupata = true;
@@ -217,7 +252,7 @@
             }
             window.safeCreateIcons?.();
         }
-        return { mostra, chiudi, errore, db };
+        return { mostra, chiudi, errore, db, annullaImportazione:importa.annulla, importaInScrittura:importa.scrive };
     }
     window.MappAIInquadraBiblioteca = { crea };
 })();

@@ -41,9 +41,9 @@ Dal selettore al lettore e alla riapertura, con PDF testuale, raster, misto e ru
 
 ## 7. Criterio Done
 
-- [ ] File, lettura testuale e OCR verificati su iPadOS.
-- [ ] Riapertura e rimandi, annullamento ed errori verificati.
-- [ ] Prova manuale con Giacomo sul dispositivo.
+- [x] Conversione nativa verificata con `tools/inquadra/ProvaPDF.swift` su un PDF misto sintetico. Controllati testo selezionabile, Vision su raster, coordinate sulla resa normale e ruotata, file illeggibile e PDF protetto. Compilato il ponte del selettore con l’SDK del simulatore iPadOS.
+- [x] In `tests/inquadra-importa.test.js` verificate scelta della lingua, riapertura, ascolto, evidenziazione, ritorno dalla mappa alla fonte, condivisione, annullamento e archivio integro con spazio esaurito. Selettore File simulato nel banco Chrome.
+- [ ] Provare con Giacomo la scelta da File e il percorso completo sul suo iPad.
 
 ## 8. Condizioni di stop
 

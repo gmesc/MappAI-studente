@@ -177,7 +177,7 @@ test('Il PDF sottolineato sovrappone i segni alle due foto anche dopo zoom e cam
     await premi(p,'Fatto');
     await premi(p,'Condividi');
     await p.getByText('PDF sottolineato',{exact:true}).waitFor();
-    assert.ok(await p.getByText('Pagine fotografate incluse · 2',{exact:true}).isVisible());
+    assert.ok(await p.getByText('Pagine incluse · 2',{exact:true}).isVisible());
     await premi(p,'Esporta PDF');
     const r = await leggiPDF(p);
     verificaCondivisione(r);

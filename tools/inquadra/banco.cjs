@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-function installa({ caso, nativa, spento, lingua }) {
+function installa({ caso, nativa, spento, lingua, pdf }) {
     if (spento) localStorage.setItem('mappai_studente_inquadra', '0');
     if (lingua) localStorage.setItem('mappai_language', lingua);
     window.provaFoglio = { caso, audio: [], opzioni: [], annullati: 0 };
@@ -72,6 +72,20 @@ function installa({ caso, nativa, spento, lingua }) {
             },
             async annulla() { prova.annullati++; prova.fine?.({ annullato:true }); }
         } }
+    };
+    if (pdf) window.Capacitor.Plugins.Inquadra.importaPDF = async ({sessione,lingua}) => {
+        prova.linguaPDF = lingua;
+        if (prova.caso === 'pdfProtetto') throw {code:'PDF_PROTETTO'};
+        if (prova.caso === 'pdfAnnullato') return {annullato:true};
+        for (let i = 1; i <= 2; i++) {
+            const p = pagina(i);
+            if (!window.MappAIInquadraCamera.ricevi(sessione,JSON.stringify(p.dati),p.jpeg,2))
+                throw {code:'INCOMPLETA'};
+            if (i === 1 && prova.caso === 'pdfAttende') {
+                return new Promise(resolve => { prova.fine = resolve; });
+            }
+        }
+        return {pagine:2,titolo:'Piante e semi'};
     };
     Object.defineProperty(window, 'speechSynthesis', { value:{
         getVoices: () => ['it-IT','en-US','de-DE','fr-FR'].map(lang => ({lang, localService:true})),

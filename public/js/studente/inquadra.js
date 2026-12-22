@@ -266,7 +266,8 @@
             if (!lettore?.indietro()) return vai(volume ? 'biblioteca' : 'studia');
         }
         async function vai(id) {
-            if (inUscita || occupato || chiuso || (opzioni.verifica && id === 'biblioteca')) return;
+            if (inUscita || occupato || chiuso || biblioteca.importaInScrittura() ||
+                (opzioni.verifica && id === 'biblioteca')) return;
             if (sezione === id && !pagine.length && id === 'leggi') return;
             inUscita = true;
             try {
@@ -446,6 +447,7 @@
             layout: 'console', piena: true, navChiudibile: true,
             nav: [{ id:'letture', etichetta:t('Le mie letture','My readings'), chiude:false }],
             suAzione(ev) {
+                if (ev.azione === '__esc' && (biblioteca?.importaInScrittura() || biblioteca?.annullaImportazione())) return false;
                 if (ev.azione === '__esc' && (pagine.length || salvataggio)) { esci(); return false; }
             },
             suApertura(finestra) {
@@ -481,7 +483,9 @@
                 avviso.setAttribute('role', 'alert');
                 avviso.hidden = true;
                 box.querySelector('.mm-console__area').replaceChildren(avviso, contenuto);
-                biblioteca = window.MappAIInquadraBiblioteca.crea({elementi, contenuto, avvisa, leggi});
+                biblioteca = window.MappAIInquadraBiblioteca.crea({
+                    elementi, contenuto, avvisa, leggi, plugin, linguaIniziale:() => opzioni.lingua
+                });
                 if (sezione === 'biblioteca') elenco();
                 else inizio();
             }

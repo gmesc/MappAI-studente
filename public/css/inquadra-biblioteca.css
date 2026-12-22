@@ -22,8 +22,15 @@ html.studente .il-archivio .il-materia select.mn-filtro__v {
 }
 .il-archivio .mm-nav .mn-filtri__conto { margin: 0 20px; color: var(--rs-secondario); font-size: 16px; }
 .il-archivio .mm-nav .mn-filtri__conto:empty { display: none; }
-.il-biblioteca .il-elenco-testa { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.il-biblioteca .il-elenco-testa { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .il-biblioteca .il-elenco-testa h2 { margin: 0; font-size: 24px; font-weight: 600; color: var(--rs-testo); }
+.il-biblioteca .il-elenco-testa .il-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.il-biblioteca .il-progresso-importa {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  background: var(--rs-pieno); padding: 10px 14px; border-radius: var(--rs-scheda);
+}
+.il-biblioteca .il-progresso-importa p { margin: 0; }
+.il-biblioteca .il-progresso-importa .il-btn { min-height: 44px; }
 .il-biblioteca .il-volumi { display: grid; gap: 1px; }
 .il-biblioteca .il-libro + .il-libro { border-top: 1px solid var(--rs-pannello); border-radius: 0; }
 .il-biblioteca .il-cerca {

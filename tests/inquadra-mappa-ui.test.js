@@ -823,8 +823,8 @@ test('Condividi resta a destra senza Salva e propone solo il PDF dell’attivit�
         const finestra = p.getByRole('dialog').last();
         const mappa = vista==='Mappa';
         await finestra.getByText(mappa?'Mappa in PDF':'PDF sottolineato',{exact:true}).waitFor();
-        assert.doesNotMatch(await finestra.innerText(),mappa?/vault|PDF sottolineato|fotografate/i:/vault|Mappa in PDF|Concetti/i);
-        if (!mappa) assert.match(await finestra.innerText(),/Pagine fotografate incluse · 1/);
+        assert.doesNotMatch(await finestra.innerText(),mappa?/vault|PDF sottolineato|Pagine incluse/i:/vault|Mappa in PDF|Concetti/i);
+        if (!mappa) assert.match(await finestra.innerText(),/Pagine incluse · 1/);
         await premi(p,'Annulla');
         assert.equal(await p.evaluate(()=>!!provaFoglio.cartella),false);
         await avanza(p,vista);

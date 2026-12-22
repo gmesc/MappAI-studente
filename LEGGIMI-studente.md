@@ -25,6 +25,8 @@ In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo
 2. In **Biblioteca** scegli la **Materia** nella colonna a sinistra. Le foto salvate in automatico si trovano in **Senza materia**. Per vedere tutte le letture, scegli **Tutte**. Cerca il titolo e toccalo. **Riprendi** legge dal punto in cui ti sei fermato. Foto e testo restano nell'app e chi usa lo stesso profilo iPad può aprirli.
 3. Con la matita puoi cambiare il titolo e la materia. Tocca **Fatto** per confermare. Per spostare una lettura nel cestino scrivi il titolo esatto. In **Cestino** puoi recuperarla con **Ripristina**.
 
+Per aggiungere un PDF, apri **Biblioteca → Importa PDF**, scegli la lingua e tocca **Scegli da File**. L’app usa il testo del PDF quando lo può associare alla pagina e riconosce in locale le scansioni. Alla fine apre la lettura, che puoi ascoltare ed evidenziare. Il PDF di partenza resta in File.
+
 ## Raccogliere le parole chiave
 
 1. Tocca **Leggi** con gli occhiali. Il pulsante ora mostra **Evidenzia**. Nella colonna a sinistra trovi gli evidenziatori. Con **Nuova area** dai un nome e un colore a un tema. Per esempio, verde per Economia e giallo per Politica. Se ancora non sai dove mettere una parola, scegli **Da sistemare**.
@@ -55,10 +57,10 @@ Per dettare tocca il microfono del campo. Al primo uso l'iPad può chiedere il p
 
 Apri il documento e tocca **Condividi** in alto a destra. Nell’elenco della Biblioteca e nel Cestino il pulsante rimane disattivato.
 
-- In **Leggi** ed **Evidenzia** puoi preparare il **PDF sottolineato**. Include tutte le foto del documento con le tue evidenziazioni. Controlla il numero di pagine e cosa si vede nelle foto prima di confermare.
+- In **Leggi** ed **Evidenzia** puoi preparare il **PDF sottolineato**. Include tutte le pagine fotografate o importate con le tue evidenziazioni. Controlla le pagine prima di confermare.
 - In **Mappa** puoi preparare la **Mappa in PDF** dopo aver confermato il concetto centrale. Il PDF mostra tutti i livelli e le parole dei legami che hai scritto, anche se le hai nascoste sullo schermo. I collegamenti senza parole hanno solo la freccia. Le pagine successive raccolgono le descrizioni dei nodi e le spiegazioni dei legami. Per ogni spiegazione trovi anche i nomi dei due nodi.
 
-Tocca **Esporta PDF** e scegli dove salvarlo o a chi inviarlo. Se vuoi tenerlo sul dispositivo, scegli **Sul mio iPad**. Solo il PDF sottolineato contiene le foto. L’audio resta escluso da entrambi i PDF.
+Tocca **Esporta PDF** e scegli dove salvarlo o a chi inviarlo. Se vuoi tenerlo sul dispositivo, scegli **Sul mio iPad**. Il PDF sottolineato contiene le pagine della lettura, mentre quello della mappa contiene i concetti e i legami. L’audio resta escluso da entrambi i PDF.
 
 ## Studiare una mappa del docente
 
