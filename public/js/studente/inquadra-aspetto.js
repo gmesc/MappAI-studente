@@ -16,10 +16,11 @@
             ampio: scelte.ampio === true, contrasto: scelte.contrasto === true
         };
     }
-    function crea({ el, t, scelta, opzione }) {
+    function crea(elementi) {
+        const {el,t,scelta,opzione} = elementi;
         const font = window.MappAIFont?.elenco() || [];
         const stile = preferenze(font);
-        function apri(titolo, scala = stile.zoom, applica = () => {}, azioni = []) {
+        function apri(titolo, scala = stile.zoom, applica = () => {}, azioni = [], lingua) {
             const righe = el('div', 'il-box il-scelte');
             const aggiorna = (chiave, converti = v => v) => v => {
                 stile[chiave] = converti(v);
@@ -42,12 +43,14 @@
                     ['entrambi',t('Colore e simboli','Color and symbols')]
                 ], stile.nodi, aggiorna('nodi'))
             );
+            const voci = window.MappAIInquadraSceltaVoce.monta(elementi,lingua);
+            righe.append(voci.corpo);
             return window.MappAIModal.open({
                 titolo, icona:'sliders-horizontal', taglia:'m',
                 sezioni:[{ id:'stile', testo:t('Aspetto','Appearance') }],
                 azioni:[...azioni, {id:'fine',etichetta:t('Fatto','Done'),ruolo:'primario'}],
                 suApertura(box) { box.querySelector('.mm-body').replaceChildren(righe); }
-            });
+            }).finally(voci.chiudi);
         }
         return {stile, apri};
     }
@@ -142,12 +145,12 @@
                     dimensiona();
                 }
             },
-            apri(titolo, azioniFoto) {
+            apri(titolo, azioniFoto, lingua) {
                 ferma();
                 return preferenzeLettura.apri(titolo, scala, zoom => {
                     if (zoom !== null) scala = zoom;
                     applica();
-                }, azioniFoto);
+                }, azioniFoto, lingua);
             },
             vista(testoVisibile) {
                 if (!testoVisibile && attiva) impostaRiga(false);

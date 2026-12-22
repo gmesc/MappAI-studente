@@ -11,6 +11,8 @@
 
 Sotto il riquadro grigio, a destra, puoi cambiare velocità, ripetere la frase e avviare o sospendere l'ascolto.
 
+In **Cabina → Voce di lettura** puoi scegliere una voce di sistema locale per la lingua del foglio. **Ascolta un esempio** riproduce una frase di prova. Nell’elenco di Biblioteca puoi scegliere anche la lingua della preferenza. Le letture successive usano la voce scelta per quella lingua.
+
 Con il documento aperto, tocca il cerchio della **Cabina** in Leggi o in Biblioteca. **Aggiungi pagina** mette la nuova foto in fondo. **Rifai foto** sostituisce solo la pagina aperta. Se hai già evidenziato delle parole su quella pagina, l'app protegge l'originale e ti propone di aggiungere la foto in fondo.
 
 Il pulsante in alto a destra mostra la vista che stai usando. Ogni tocco passa alla successiva, sempre nello stesso ordine.

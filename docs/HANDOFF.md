@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+**22 dicembre 2026 · [Voce di lettura in Cabina](tasks/biblioteca-voci-di-lettura.md)**. Il selettore mostra le voci locali esposte al lettore per lingua e riproduce un esempio. La preferenza locale vale per le letture successive. Il banco di prova verifica il cambio di voce, la riapertura e la selezione automatica quando la voce preferita viene rimossa.
+
 **22 dicembre 2026 · [Importa PDF in Biblioteca](tasks/biblioteca-importa-pdf.md)**. Il PDF si sceglie da File. PDFKit estrae testo e coordinate dalle pagine che li contengono. Vision riconosce le pagine scansionate. Biblioteca archivia la lettura intera e il lettore usa le pagine e i rimandi esistenti. Verificati il PDF misto nativo con rotazione e ritaglio e, nel banco Chrome, importazione, riapertura, annullamento ed errori. Resta la prova con File sul dispositivo.
 
 **22 dicembre 2026 · [Foto adattata alla rotazione](tasks/lettura-ipad-interfaccia.md)**. Da `760aa7b` al 100% la foto segue l’altezza in orizzontale e la larghezza in verticale. Verificati anche Mista, cambio pagina, pinch e selezione vicino al bordo. Passate 292 prove in Chrome e verificate 179 copie condivise. Build di sviluppo 1.1 (11) installata sopra la 1.1 (10) e avviata sull’iPad Pro. Il controllo privacy è passato su 294 file firmati. I file IndexedDB rilevati prima e dopo hanno gli stessi metadati.

@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-function installa({ caso, nativa, spento, lingua, pdf }) {
+function installa({ caso, nativa, spento, lingua, pdf, vociMultiple }) {
     if (spento) localStorage.setItem('mappai_studente_inquadra', '0');
     if (lingua) localStorage.setItem('mappai_language', lingua);
     window.provaFoglio = { caso, audio: [], opzioni: [], annullati: 0 };
@@ -87,11 +87,18 @@ function installa({ caso, nativa, spento, lingua, pdf }) {
         }
         return {pagine:2,titolo:'Piante e semi'};
     };
-    Object.defineProperty(window, 'speechSynthesis', { value:{
-        getVoices: () => ['it-IT','en-US','de-DE','fr-FR'].map(lang => ({lang, localService:true})),
+    prova.voci = ['it-IT','en-US','de-DE','fr-FR'].map(lang =>
+        ({lang, localService:true, name:'Voce ' + lang, voiceURI:lang}));
+    if (vociMultiple) prova.voci.push(
+        {lang:'it-IT',localService:true,name:'Lettura italiana',voiceURI:'it-lettura'},
+        {lang:'fr-FR',localService:true,name:'Lecture française',voiceURI:'fr-lecture'},
+        {lang:'it-IT',localService:false,name:'Voce remota',voiceURI:'online'}
+    );
+    Object.defineProperty(window, 'speechSynthesis', { value:Object.assign(new EventTarget(),{
+        getVoices: () => prova.voci,
         cancel: () => { prova.parlando = false; },
         speak: u => { prova.audio.push(u.text); prova.ultima = u; prova.parlando = true; }
-    }});
+    })});
     window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
 }
 

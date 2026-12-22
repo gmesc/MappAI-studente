@@ -40,7 +40,7 @@ Voci simulate per più lingue al confine della sintesi e disponibilità osservat
 
 ## 7. Criterio Done
 
-- [ ] Scelta e ascolto della voce corretta, ripresa e riapertura verificati.
+- [x] Scelta, esempio, riapertura, ripresa con evidenziazione e ripiego su una voce locale quando quella preferita scompare verificati in `tests/inquadra-voci-ui.test.js` e `tests/inquadra-voce.test.js`.
 - [ ] Prova con le voci installate sull’iPad di Giacomo.
 
 ## 8. Condizioni di stop

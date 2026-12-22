@@ -164,6 +164,10 @@ html.studente .il-box .il-paragrafo {
 .il-taglio img { max-width: none; height: auto; position: absolute; }
 .il-box.il-scelte { background: var(--rs-pannello); padding: 4px 16px; border-radius: var(--rs-scheda); }
 .il-box.il-scelte select { max-width: 56%; }
+.il-voci { border-top: 1px solid var(--rs-bordo); padding-block-end: 12px; }
+.il-voci .il-btn { min-height: 44px; margin-top: 8px; }
+.il-voci .il-stato-voce { margin: 8px 0 0; }
+.il-voci .il-stato-voce:empty { display: none; }
 .il-lettura .il-indizio:has(.il-dubbi:not([hidden])) { padding-block: 8px; }
 @media (max-width: 960px) {
   .il-lettura .il-btn { font-size: 16px; padding-inline: 11px; }

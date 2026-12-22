@@ -106,7 +106,7 @@
             const scelta = await aspetto.apri(titolo, [
                 {id:'rifai', etichetta:t('Rifai foto','Retake photo'), icona:'camera'},
                 {id:'aggiungi', etichetta:t('Aggiungi pagina','Add page'), icona:'file-plus-2'}
-            ]);
+            ], opzioni.lingua);
             if (!distrutto && (scelta?.azione === 'rifai' || scelta?.azione === 'aggiungi'))
                 return acquisisci(scelta.azione);
         }

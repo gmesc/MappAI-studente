@@ -6,13 +6,33 @@
 })(typeof window === 'object' ? window : this, function () {
     'use strict';
 
+    const linguaBase = codice => String(codice || '').toLowerCase().split(/[-_]/)[0];
+    const identificatore = voce => voce.voiceURI || voce.lang + ':' + voce.name;
+    const chiave = lingua => 'mappai_lettura_voce.' + linguaBase(lingua);
+
+    function locali(sintesi, lingua) {
+        return (sintesi?.getVoices() || []).filter(v => v.localService && linguaBase(v.lang) === linguaBase(lingua));
+    }
+
+    function preferita(lingua) {
+        try { return localStorage.getItem(chiave(lingua)) || ''; } catch (_) { return ''; }
+    }
+
+    function scegli(lingua, voce) {
+        try {
+            if (voce) localStorage.setItem(chiave(lingua), voce);
+            else localStorage.removeItem(chiave(lingua));
+        } catch (_) {}
+    }
+
     function crea({ sintesi, Pronuncia, segui, stato, errore }) {
         let lista = [], indice = 0, corrente, lingua = 'it', velocita = 1;
         let posizione = 0, sospesa = false;
         function pronuncia() {
             const f = lista[indice];
-            const locale = sintesi?.getVoices().find(v => v.localService &&
-                v.lang.toLowerCase().split(/[-_]/)[0] === lingua);
+            const disponibili = locali(sintesi, lingua);
+            const richiesta = preferita(lingua);
+            const locale = disponibili.find(v => identificatore(v) === richiesta) || disponibili[0];
             if (!locale || !Pronuncia) { errore('VOCE'); stato('ferma'); return; }
             const partenza = posizione;
             const u = new Pronuncia(f.testo.slice(partenza));
@@ -82,5 +102,5 @@
         function ripeti() { if (lista[indice]) ascolta([lista[indice]]); }
         return { ascolta, ripeti, ferma, pausa, riprendi, velocita: cambiaVelocita };
     }
-    return { crea };
+    return {crea, locali, identificatore, preferita, scegli};
 });
