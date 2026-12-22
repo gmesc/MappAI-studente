@@ -277,6 +277,37 @@ test('Foto, Testo e Mista mantengono le misure e regolano Zona e Riga', conChrom
     assert.deepEqual(p.errori,[]);
 });
 
+test('Il pannello bianco della sidebar ha la stessa altezza dell’area principale',conChrome,async t=>{
+    const p = await avvia(t);
+    async function misure() {
+        for (const [width,height] of [[1180,820],[820,1180],[650,1000]]) {
+            await p.setViewportSize({width,height});
+            await aggiornaMisure(p);
+            const [colonna,area] = await p.locator('.mm-box--piena.mm-box--console').last().evaluate(box => {
+                return ['.mm-console__side > .mm-nav','.mm-console__area'].map(s => box.querySelector(s).getBoundingClientRect().height);
+            });
+            assert.ok(colonna>100 && Math.abs(colonna-area)<=1, width+' px, sidebar '+colonna+', area '+area);
+        }
+    }
+    await misure();
+    await scegli(p,'Biblioteca');
+    await misure();
+    await scegli(p,'Leggi');
+    await misure();
+    await pulsante(p,'Fotografa').tap();
+    await p.locator('.il-foto img').waitFor();
+    await avanza(p,'Leggi');
+    await misure();
+    await avanza(p,'Evidenzia');
+    await p.getByRole('textbox',{name:'Concetto centrale'}).fill('I semi');
+    await pulsante(p,'Avanti').tap();
+    await pulsante(p,'Apri mappa').tap();
+    // Senza parole raccolte, l’editor apre la propria colonna al primo ingresso.
+    await p.locator('.il-tavola').waitFor();
+    await misure();
+    assert.deepEqual(p.errori,[]);
+});
+
 test('La testata cambia icona e apre la Cabina della sezione con gli stessi controlli di lettura', conChrome, async t => {
     const p = await leggi(t,{width:820,height:1180});
     const testata = p.locator('.il-box.il-lettura > .mm-head');

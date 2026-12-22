@@ -762,9 +762,9 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     await campo(p,'Subject').fill('Science');
     await premi(p,'Done');
     await p.locator('.il-libro').getByText(/^Science ·/).waitFor();
-    const filtro = p.getByRole('combobox',{name:'Subject'});
-    await filtro.selectOption({label:'Science'});
-    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).waitFor();
+    const sidebar = p.getByRole('complementary',{name:'Library'});
+    await sidebar.getByRole('button',{name:'Science',exact:true}).waitFor();
+    await sidebar.getByRole('button',{name:'I semi in viaggio',exact:true}).waitFor();
     assert.deepEqual(p.errori,[]);
     assert.deepEqual(p.esterne,[]);
 });
@@ -830,9 +830,10 @@ test('Condividi resta a destra senza Salva e propone solo il PDF dell’attivit�
         await avanza(p,vista);
     }
     await scegli(p,'Biblioteca');
-    assert.ok(await pulsante(p,'Condividi').isDisabled());
+    assert.equal(await pulsante(p,'Condividi').count(),0);
     await premi(p,'Cestino');
-    assert.ok(await pulsante(p,'Condividi').isDisabled());
+    assert.equal(await pulsante(p,'Condividi').count(),0);
+    assert.ok(await pulsante(p,'Le mie letture').isVisible());
     assert.deepEqual(p.esterne,[]);
     assert.deepEqual(p.errori,[]);
 });

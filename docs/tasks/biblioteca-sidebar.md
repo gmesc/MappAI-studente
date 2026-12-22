@@ -1,6 +1,6 @@
 # Studente · Colonne laterali e cestino della Biblioteca
 
-Stato — proposto. Segue «Importa PDF» e «Voce di lettura» come richiesto da Giacomo.
+Stato — approvato da Giacomo in chat come terzo intervento, dopo «Importa PDF» e «Voce di lettura».
 
 ## 1. Obiettivo unico
 
@@ -41,7 +41,7 @@ Confrontare misure in Studia, Biblioteca, Evidenzia e Mappa. Provare apertura e 
 
 ## 7. Criterio Done
 
-- [ ] Pannelli allineati, materie e Cestino verificati nelle due rotazioni.
+- [x] Pannelli allineati in Studia, Biblioteca, Leggi, Evidenzia e Mappa a 1180 × 820, 820 × 1180 e 650 × 1000. Verificati anche le materie espandibili, la ricerca, Cestino in testata, ripristino e ritorno a Condividi.
 - [ ] Collaudo con Giacomo su iPad.
 
 ## 8. Condizioni di stop

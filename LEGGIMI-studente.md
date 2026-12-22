@@ -24,8 +24,8 @@ In **Modalità verifica** usi solo la lettura. Quando chiudi, le foto e il testo
 ## Ritrovare una lettura
 
 1. Dal primo nome in alto puoi tornare a **Studia**, iniziare un'altra lettura con **Leggi** o aprire l'elenco di **Biblioteca**. Appena termina il riconoscimento, l’app salva la lettura in **Biblioteca** su questo iPad. Usa la prima riga come titolo. Le nuove pagine e quelle rifatte aggiornano lo stesso documento. Per una lettura temporanea, attiva **Modalità verifica** prima dello scatto.
-2. In **Biblioteca** scegli la **Materia** nella colonna a sinistra. Le foto salvate in automatico si trovano in **Senza materia**. Per vedere tutte le letture, scegli **Tutte**. Cerca il titolo e toccalo. **Riprendi** legge dal punto in cui ti sei fermato. Foto e testo restano nell'app e chi usa lo stesso profilo iPad può aprirli.
-3. Con la matita puoi cambiare il titolo e la materia. Tocca **Fatto** per confermare. Per spostare una lettura nel cestino scrivi il titolo esatto. In **Cestino** puoi recuperarla con **Ripristina**.
+2. In **Biblioteca**, tocca una materia nella colonna per aprire o chiudere il suo elenco, come in Studia. Le nuove letture sono sotto **Senza materia** finché assegni la materia. Puoi cercare un titolo e aprirlo dalla colonna o dall’elenco principale. **Riprendi** legge dal punto in cui ti sei fermato. Foto e testo restano nell'app e chi usa lo stesso profilo iPad può aprirli.
+3. Con la matita puoi cambiare il titolo e la materia. Tocca **Fatto** per confermare. Per spostare una lettura nel cestino scrivi il titolo esatto. Apri **Cestino** in testata per recuperarla con **Ripristina**.
 
 Per aggiungere un PDF, apri **Biblioteca → Importa PDF**, scegli la lingua e tocca **Scegli da File**. L’app usa il testo del PDF quando lo può associare alla pagina e riconosce in locale le scansioni. Alla fine apre la lettura, che puoi ascoltare ed evidenziare. Il PDF di partenza resta in File.
 

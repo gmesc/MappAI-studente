@@ -2,11 +2,12 @@
    fotografie. La lettura del documento avviene solo su richiesta. */
 (function () {
     'use strict';
-    function crea({elementi, contenuto, avvisa, leggi, plugin, linguaIniziale}) {
+    function crea({elementi, contenuto, avvisa, leggi, plugin, linguaIniziale, suElenco}) {
         const {t, el, bottone, icona} = elementi;
         const db = window.MappAIInquadraArchivio.crea();
         const importa = window.MappAIInquadraImporta.crea({elementi, db, plugin, linguaIniziale});
-        let cartella = false, apertura = 0, ricerca = '', filtro = null;
+        let cartella = false, apertura = 0, ricerca = '';
+        const chiuse = new Set();
         const senza = t('Senza materia','No subject');
         function materie(dati) {
             return [...new Set(dati.map(s => s.materia).filter(Boolean))].sort((a,b) => a.localeCompare(b));
@@ -87,12 +88,11 @@
             importa.annulla();
             apertura++;
             ricerca = '';
-            filtro = null;
         }
         async function mostra(cestino = false) {
             if (importa.scrive()) return;
             importa.annulla();
-            if (cestino !== cartella) { ricerca = ''; filtro = null; }
+            if (cestino !== cartella) ricerca = '';
             cartella = cestino;
             const chiamata = ++apertura;
             avvisa('');
@@ -101,24 +101,7 @@
             const titolo = el('h2','',cestino ? t('Cestino','Trash') : t('Le mie letture','My readings'));
             let occupata = false;
             titolo.tabIndex = -1;
-            function cartellaLetture(nome, simbolo, eliminati) {
-                const b = bottone('', () => { if (cestino !== eliminati) mostra(eliminati); });
-                b.className = 'mm-nav__v' + (cestino === eliminati ? ' is-attiva' : '');
-                if (cestino === eliminati) b.setAttribute('aria-current','page');
-                b.append(icona(simbolo), el('span','mm-nav__t',nome));
-                return b;
-            }
-            const etichetta = el('label','mn-filtro il-materia');
-            const scelta = el('select','mn-filtro__v');
-            scelta.setAttribute('aria-label', t('Materia','Subject'));
-            scelta.append(new Option(t('Tutte','All'),'*'));
-            scelta.disabled = true;
-            const conto = el('div','mn-filtri__conto');
-            conto.setAttribute('role','status');
-            etichetta.append(el('span','mn-filtro__k',t('Materia','Subject')), scelta);
-            elementi.colonna(t('Biblioteca','Library'), etichetta, conto,
-                cartellaLetture(t('Le mie letture','My readings'),'library',false),
-                cartellaLetture(t('Cestino','Trash'),'trash-2',true));
+            elementi.colonna(t('Biblioteca','Library'));
             barra.append(titolo);
             const progresso = el('div','il-progresso-importa');
             const messaggio = el('p','');
@@ -148,6 +131,7 @@
             lista.setAttribute('aria-busy','true');
             biblioteca.append(barra, progresso, lista);
             contenuto.replaceChildren(biblioteca);
+            suElenco();
             titolo.focus({preventScroll:true});
             window.safeCreateIcons?.();
             function inVista() { return apertura === chiamata && biblioteca.isConnected; }
@@ -161,12 +145,6 @@
                 return;
             }
             if (!inVista()) return;
-            const opzioni = materie(dati);
-            if (dati.some(s=>!s.materia)) opzioni.push('');
-            if (!opzioni.includes(filtro)) filtro = null;
-            for (const m of opzioni) scelta.append(new Option(m || senza,'m:' + m));
-            scelta.disabled = !opzioni.length;
-            scelta.value = filtro === null ? '*' : 'm:' + filtro;
             async function esegui(fn) {
                 if (!inVista() || occupata) return;
                 occupata = true;
@@ -174,12 +152,15 @@
                 catch (e) { problema(e); }
                 finally { occupata = false; }
             }
-            function riga(s) {
-                const r = el('article','il-libro');
-                const apri = cestino ? el('div','il-titolo') : bottone('', () => esegui(async () => {
+            function apriLettura(s) {
+                return esegui(async () => {
                     const file = await db.apri(s.id);
                     if (inVista()) leggi(file);
-                }), 'il-titolo');
+                });
+            }
+            function riga(s) {
+                const r = el('article','il-libro');
+                const apri = cestino ? el('div','il-titolo') : bottone('', () => apriLettura(s), 'il-titolo');
                 const n = s.totale === 1 ? t('1 pagina','1 page') : s.totale + t(' pagine',' pages');
                 const data = new Date(s.modificato).toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit', year:'numeric'});
                 const ripresa = s.totale > 1 && !cestino ? t(' · Riprendi da pagina ',' · Resume from page ') + (s.punto.indice + 1) : '';
@@ -200,7 +181,6 @@
                         if (!modifica || !inVista()) return;
                         await db.rinomina(s, modifica.titolo, modifica.materia);
                         ricerca = '';
-                        filtro = null;
                         if (inVista()) mostra();
                     })), iconaAzione(t('Sposta nel cestino ','Move to trash ') + s.titolo, 'trash-2', () => esegui(async () => {
                         const conferma = await chiedi('cestino',s.titolo);
@@ -211,6 +191,36 @@
                 }
                 return r;
             }
+            function raggruppa(righe) {
+                const nomi = materie(dati);
+                if (dati.some(s => !s.materia)) nomi.push('');
+                return nomi.map((materia,i) => {
+                    const gruppo = el('div','mm-nav__gc');
+                    gruppo.id = 'il-materia-' + chiamata + '-' + i;
+                    const nome = el('span','mm-nav__gt',materia || senza);
+                    const conto = el('span','mm-nav__gn');
+                    conto.setAttribute('aria-hidden','true');
+                    const apri = bottone('', () => {
+                        if (chiuse.has(materia)) chiuse.delete(materia);
+                        else chiuse.add(materia);
+                        espandi();
+                    });
+                    apri.className = 'mm-nav__g mm-nav__g--tog';
+                    apri.setAttribute('aria-controls',gruppo.id);
+                    const freccia = icona('chevron-down');
+                    freccia.classList.add('mm-nav__gc-i');
+                    apri.append(freccia,nome,conto);
+                    function espandi() {
+                        const aperta = !chiuse.has(materia);
+                        apri.setAttribute('aria-expanded',String(aperta));
+                        gruppo.classList.toggle('is-chiusa',!aperta);
+                    }
+                    const figli = righe.filter(({scheda}) => (scheda.materia || '') === materia);
+                    for (const voce of figli) gruppo.append(voce.nav);
+                    espandi();
+                    return {apri, gruppo, conto, figli};
+                });
+            }
             lista.removeAttribute('aria-busy');
             if (dati.length) {
                 const campo = el('input','il-cerca');
@@ -219,25 +229,37 @@
                 campo.setAttribute('aria-label', campo.placeholder);
                 campo.value = ricerca;
                 biblioteca.insertBefore(campo, lista);
-                const righe = dati.map(riga);
+                const righe = dati.map(scheda => {
+                    const carta = riga(scheda);
+                    const nav = bottone('', () => {
+                        if (!cestino) return apriLettura(scheda);
+                        carta.scrollIntoView({block:'nearest'});
+                        carta.querySelector('button')?.focus({preventScroll:true});
+                    });
+                    nav.className = 'mm-nav__v';
+                    nav.append(icona('book-open'),el('span','mm-nav__t',scheda.titolo));
+                    return {scheda,carta,nav};
+                });
+                const gruppi = raggruppa(righe);
+                elementi.colonna(t('Biblioteca','Library'), ...gruppi.flatMap(g => [g.apri,g.gruppo]));
                 const nessuna = el('p','il-manca',t('Nessun titolo trovato.','No matching titles.'));
-                lista.append(...righe, nessuna);
+                lista.append(...righe.map(voce=>voce.carta), nessuna);
                 function filtra() {
                     ricerca = campo.value;
                     const q = ricerca.trim().normalize('NFC').toLocaleLowerCase();
-                    filtro = scelta.value === '*' ? null : scelta.value.slice(2);
                     let visibili = 0;
-                    righe.forEach((r,i) => {
-                        r.hidden = (filtro !== null && (dati[i].materia || '') !== filtro) ||
-                            !dati[i].titolo.toLocaleLowerCase().includes(q);
-                        if (!r.hidden) visibili++;
-                    });
+                    for (const {scheda,carta,nav} of righe) {
+                        const mostra = scheda.titolo.toLocaleLowerCase().includes(q);
+                        carta.hidden = nav.hidden = !mostra;
+                        if (mostra) visibili++;
+                    }
+                    for (const {apri,gruppo,conto,figli} of gruppi) {
+                        const n = figli.filter(f=>!f.nav.hidden).length;
+                        apri.hidden = gruppo.hidden = !n;
+                        conto.textContent = n;
+                    }
                     nessuna.hidden = visibili > 0;
-                    conto.hidden = visibili === dati.length;
-                    conto.textContent = visibili + t(' di ',' of ') + dati.length;
-                    scelta.title = scelta.selectedOptions[0].text;
                 }
-                scelta.addEventListener('change', filtra);
                 campo.addEventListener('input', filtra);
                 filtra();
             } else {
@@ -252,7 +274,10 @@
             }
             window.safeCreateIcons?.();
         }
-        return { mostra, chiudi, errore, db, annullaImportazione:importa.annulla, importaInScrittura:importa.scrive };
+        return {
+            mostra, chiudi, errore, db, nelCestino:() => cartella,
+            annullaImportazione:importa.annulla, importaInScrittura:importa.scrive
+        };
     }
     window.MappAIInquadraBiblioteca = { crea };
 })();

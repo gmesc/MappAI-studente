@@ -93,6 +93,36 @@ html.studente.manifesto .mm-box--console .mm-nav {
   --rs-freccia: 13px;
   --rs-spazio-titolo: 6px;
 }
+/* La colonna e l’area principale condividono l’altezza disponibile.
+   Le voci scorrono dentro il pannello bianco anche con poche materie aperte. */
+html.studente.manifesto .mm-box--piena.mm-box--console:not(.is-nav-chiusa) > .mm-body--console > .mm-console__side:not([hidden]) {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: hidden;
+  padding-block: var(--rs-gap);
+}
+html.studente.manifesto .mm-box--piena.mm-box--console .mm-console__side > .mm-nav {
+  flex: 1 1 0;
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 700px) {
+  html.studente.manifesto.mn-bento-app .mm-box--piena.mm-box--console:not(.is-nav-chiusa) > .mm-body--console:has(> .mm-console__side:not([hidden])) {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html.studente.manifesto.mn-bento-app .mm-box--piena.mm-box--console:not(.is-nav-chiusa) > .mm-body--console > .mm-console__side:not([hidden]) {
+    inline-size: 100%;
+    max-block-size: none;
+  }
+  html.studente.manifesto.mn-bento-app .mm-box--piena.mm-box--console .mm-console__side > .mm-nav {
+    margin-inline: var(--rs-gap);
+  }
+}
 html.studente.manifesto .mm-box--console .mm-nav__g.mm-nav__g--tog {
   min-height: 44px;
   margin: 0;

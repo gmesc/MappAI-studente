@@ -113,7 +113,7 @@
         const opzioni = { lingua: inInglese() ? 'en' : 'it', voce: false, multipla: false, verifica: false };
         const titolo = t('Inquadra e leggi', 'Scan and read');
         const pagine = [];
-        let box, contenuto, avviso, lettore, cabina, comandiProgetto, condividi, occupato = false, chiuso = false;
+        let box, contenuto, avviso, lettore, cabina, comandiProgetto, condividi, cestino, occupato = false, chiuso = false;
         const elementi = { t, el, bottone, alterna, scelta, opzione, icona, colonna };
         const esitoSalva = el('span', 'il-esito-salva');
         esitoSalva.setAttribute('role', 'status');
@@ -215,24 +215,34 @@
                 return false;
             }
         }
-        function aggiornaCondividi() {
-            condividi.hidden = opzioni.verifica || !progettoAttivo() || (!pagine.length && sezione !== 'biblioteca');
-            condividi.disabled = !pagine.length || condividi.hasAttribute('aria-busy') ||
+        function aggiornaAzioni() {
+            const inElenco = sezione === 'biblioteca' && !pagine.length;
+            condividi.hidden = opzioni.verifica || !progettoAttivo() || !pagine.length;
+            condividi.disabled = condividi.hasAttribute('aria-busy') ||
                 (contenuto.classList.contains('il-in-mappa') && !progetto.mappa);
+            cestino.hidden = !inElenco;
+            if (inElenco) {
+                const ritorno = biblioteca.nelCestino();
+                const nome = ritorno ? t('Le mie letture','My readings') : t('Cestino','Trash');
+                cestino.setAttribute('aria-label',nome);
+                cestino.title = nome;
+                cestino.replaceChildren(icona(ritorno ? 'library' : 'trash-2'));
+                window.safeCreateIcons?.();
+            }
         }
         async function esporta() {
             if (!lettore || condividi.hidden || condividi.disabled || occupato) return;
             condividi.setAttribute('aria-busy','true');
-            aggiornaCondividi();
+            aggiornaAzioni();
             try {
                 await lettore.esporta();
             } finally {
                 condividi.removeAttribute('aria-busy');
-                aggiornaCondividi();
+                aggiornaAzioni();
             }
         }
         function aggiornamento() {
-            aggiornaCondividi();
+            aggiornaAzioni();
             const archiviabile = pagine.length > 0 && !opzioni.verifica;
             esitoSalva.textContent = archiviabile && !modifica ? t('Salvata', 'Saved') : '';
         }
@@ -397,7 +407,7 @@
                 t('Apri la Cabina di Biblioteca', 'Open Library settings'));
             cabina.title = cabina.getAttribute('aria-label');
             comandiProgetto.hidden = !pagine.length || opzioni.verifica || !progettoAttivo();
-            aggiornaCondividi();
+            aggiornaAzioni();
             window.safeCreateIcons?.();
         }
         function mostraPagina(indice, ripresa) {
@@ -471,7 +481,8 @@
                 condividi.setAttribute('aria-label',condividi.title);
                 condividi.setAttribute('aria-haspopup','dialog');
                 condividi.append(icona('share'));
-                azioni.append(comandiProgetto, condividi);
+                cestino = bottone('',() => biblioteca.mostra(!biblioteca.nelCestino()),'il-condividi');
+                azioni.append(comandiProgetto, condividi, cestino);
                 box.append(esitoSalva);
                 box.querySelector('.mm-close').before(azioni);
                 box.querySelector('.mm-close').hidden = true;
@@ -484,7 +495,7 @@
                 avviso.hidden = true;
                 box.querySelector('.mm-console__area').replaceChildren(avviso, contenuto);
                 biblioteca = window.MappAIInquadraBiblioteca.crea({
-                    elementi, contenuto, avvisa, leggi, plugin, linguaIniziale:() => opzioni.lingua
+                    elementi, contenuto, avvisa, leggi, plugin, linguaIniziale:() => opzioni.lingua, suElenco:aggiornaAzioni
                 });
                 if (sezione === 'biblioteca') elenco();
                 else inizio();

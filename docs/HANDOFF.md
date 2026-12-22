@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+**22 dicembre 2026 · [Colonne laterali e Cestino](tasks/biblioteca-sidebar.md)**. Il pannello bianco della sidebar è allineato in altezza con quello principale. Biblioteca usa le stesse materie espandibili di Studia. Cestino è in testata nell’elenco e Condividi appare nel documento aperto. Verificati ricerca e ripristino e mantenuto Importa PDF nell’elenco.
+
 **22 dicembre 2026 · [Voce di lettura in Cabina](tasks/biblioteca-voci-di-lettura.md)**. Il selettore mostra le voci locali esposte al lettore per lingua e riproduce un esempio. La preferenza locale vale per le letture successive. Il banco di prova verifica il cambio di voce, la riapertura e la selezione automatica quando la voce preferita viene rimossa.
 
 **22 dicembre 2026 · [Importa PDF in Biblioteca](tasks/biblioteca-importa-pdf.md)**. Il PDF si sceglie da File. PDFKit estrae testo e coordinate dalle pagine che li contengono. Vision riconosce le pagine scansionate. Biblioteca archivia la lettura intera e il lettore usa le pagine e i rimandi esistenti. Verificati il PDF misto nativo con rotazione e ritaglio e, nel banco Chrome, importazione, riapertura, annullamento ed errori. Resta la prova con File sul dispositivo.
