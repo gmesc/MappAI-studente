@@ -31,3 +31,7 @@ Xcode ha confermato la versione e il processo in esecuzione. Immediatamente dopo
 ## Ripetizione con Regola foto e Libro aperto
 
 Il 22 dicembre Giacomo ha richiesto in chat il commit, l’aggiornamento locale e infine il push sul repository Studente. Per questo aggiornamento si ripete la procedura sopra con il nuovo numero di build. L’iPad Pro collegato ha la 1.1 (15). Il test ha verificato il passaggio alla 1.1 (16) e la conservazione di un numero successivo. Il push autorizzato separatamente riguarda i commit di Studente. Nessun invio ad Apple.
+
+**Esito.** Commit applicativo `61b63a6`. Superate 371 prove su 371 con il banco iPad attivo e verificate le 179 risorse condivise. La compilazione Release in copia isolata ha prodotto la 1.1 (16). Confrontati i file web e i plugin con il commit, verificati identificatore, firma di sviluppo, profilo, certificato e autorizzazione dell’iPad. Immagini e cataloghi identici alla build precedente, elenco demo vuoto e schermata con QR esclusa. Controllo privacy superato su 298 file o membri e impronte ricontrollate prima dell’installazione.
+
+Xcode ha aggiornato l’iPad Pro da 1.1 (15) a 1.1 (16) senza disinstallazione e ha confermato il processo in esecuzione. Per tutti i 37 file IndexedDB, percorso e dimensione coincidono con il rilievo iniziale sia subito dopo l’aggiornamento sia dopo l’avvio. Il confronto riguarda solo i metadati. La resa su carta resta da valutare sul dispositivo.

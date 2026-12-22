@@ -8,6 +8,8 @@
 
 ## 0. Dove si riprende
 
+**22 dicembre 2026 · [Studente 1.1 (16) sull’iPad](tasks/studente-ipad-ocr.md).** Aggiornamento sul posto dalla 1.1 (15) con i sorgenti di `61b63a6`. Xcode ha confermato la versione e il processo attivo. I 37 file IndexedDB hanno mantenuto percorsi e dimensioni sia prima sia dopo l’avvio. Superati i controlli sul pacchetto firmato, 298 file o membri, le 371 prove di Studente e il confronto delle 179 copie condivise. Da provare con la fotocamera il margine vicino al dorso e la resa su carta sottile. TestFlight invariato.
+
 **22 dicembre 2026 · Preparazione di Studente 1.1 (16).** Il 22 dicembre Giacomo ha chiesto di registrare le modifiche, aggiornare l’iPad e poi inviare i commit al repository di Studente. Il [collaudo locale](tasks/studente-ipad-ocr.md) riparte dalla 1.1 (15) già sul dispositivo. La rigenerazione porta entrambe le configurazioni alla build 16 e mantiene le versioni successive. Rimangono esclusi TestFlight e App Store.
 
 **22 dicembre 2026 · [Libro aperto](tasks/leggi-libro-aperto.md).** Implementato il terzo intervento approvato con ADR 0053. In Leggi, «Automatico» e «Libro aperto» possono separare due pagine nuove. Se il dorso è incerto o il testo attraversa la piega, la foto resta intera. La regolazione di un lato preserva gli originali e l’altra pagina. «Rifai foto» mantiene la numerazione e protegge anche le fonti recuperabili con Annulla. [Uso, misure e prove su carta](ordine-testo-studente.md).
