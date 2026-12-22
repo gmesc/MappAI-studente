@@ -8,7 +8,7 @@
 
 ## 0. Dove si riprende
 
-**22 dicembre 2026 · [Build 1.1 (13)](tasks/studente-distribuzione-testflight.md).** La build da `db14d4c` è stata installata e avviata sull’iPad Pro sopra la 1.1 (12), con i sette percorsi e le dimensioni dei file IndexedDB invariati. Passano 299 prove di Studente e il controllo delle 179 copie condivise. L’archivio per Organizer esclude i simboli di debug delle dipendenze con percorsi locali. Controllo privacy superato sull’IPA effettivo di Xcode.
+**22 dicembre 2026 · [Build 1.1 (13)](tasks/studente-distribuzione-testflight.md).** La build da `db14d4c` è stata installata e avviata sull’iPad Pro sopra la 1.1 (12), con i sette percorsi e le dimensioni dei file IndexedDB invariati. Passano 299 prove di Studente e il controllo delle 179 copie condivise. L’archivio per Organizer esclude i simboli di debug delle dipendenze con percorsi locali. Controllo privacy superato sull’IPA effettivo di Xcode. Organizer conferma «App upload complete» per la 1.1 (13). La consegna e il collaudo sono registrati su `main` di MappAI-studente.
 
 **22 dicembre 2026 · [Focus con tastiera fisica](tasks/studente-focus-tastiera.md).** Studente riceve lo stato della tastiera da iPadOS, anche al rientro nell’app. Il banco Chrome verifica gli indicatori nei due stati e la permanenza del focus dopo lo scollegamento simulato. Resta la prova con un accessorio fisico.
 

@@ -32,7 +32,7 @@ Controllare numero di build, integrità, firma, entitlements, risorse spedite, i
 
 - [x] Build 1.1 (13) installata e avviata sull’iPad Pro sopra la 1.1 (12). I sette percorsi e le dimensioni della cartella IndexedDB sono risultati invariati prima dell’avvio.
 - [x] Archivio Release creato in Xcode. La copia per distribuzione esclude i simboli di debug di Capacitor e Cordova, nei quali erano presenti percorsi utente. Verificati l’archivio ripulito, l’IPA esportato e l’IPA effettivo di Organizer, 296 elementi per ciascun controllo.
-- [ ] Ricevuta del caricamento TestFlight da Organizer. Il 22/12 Xcode ha avviato il caricamento della 1.1 (13) con le opzioni di versione e simboli disattivate. L’interfaccia attende la conferma finale di Apple.
+- [x] Ricevuta del caricamento da Organizer. Il 22/12 Xcode ha mostrato «App upload complete» per la 1.1 (13) e la riga dell’archivio segna «Uploaded to Apple». Sono state mantenute le opzioni di versione e simboli disattivate. La disponibilità per i tester dipende dall’elaborazione di Apple.
 
 Suite di Studente con Chrome: 299 su 299 e 179 copie condivise identiche a Docente. Revisione di build `db14d4c`.
 
