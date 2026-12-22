@@ -1,8 +1,8 @@
 /* Inquadra e leggi. Le coordinate sono frazioni della foto raddrizzata, origine in alto a sinistra. */
 (function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory();
-    else root.MappAIInquadraCore = factory();
-})(typeof window === 'object' ? window : this, function () {
+    if (typeof module === 'object' && module.exports) module.exports = factory(require('./inquadra-impaginazione.js'));
+    else root.MappAIInquadraCore = factory(root.MappAIInquadraImpaginazione);
+})(typeof window === 'object' ? window : this, function (layout) {
     'use strict';
 
     function contiene([x, y, w, h], px, py) {
@@ -93,13 +93,24 @@
             Math.max(sh, h) > Math.min(sh, h) * 1.48 || x >= sx + sw || sx >= x + w;
     }
 
-    function pagina({ width, height, lines }) {
+    function pagina({ width, height, lines, impaginazione }) {
         if (![width, height].every(n => Number.isInteger(n) && n > 0 && n <= 16384) ||
             !Array.isArray(lines) || lines.length > 3000)
             throw new Error('Pagina non valida');
         const blocchi = [];
         let b, sopra, dubbi = 0;
         const valide = lines.filter(l => l && typeof l.text === 'string' && l.text.trim() && rettangolo(l.box));
+        if (impaginazione === 2) {
+            const righe = valide.map(l => {
+                const r = {testo:l.text.trim(), box:rettangolo(l.box), da:0,
+                    incerta:!Number.isFinite(l.confidence) || l.confidence < .75};
+                if (r.incerta) dubbi++;
+                r.parole = parole(l,r,0);
+                return r;
+            });
+            return {width,height,blocchi:layout.ricomponi(righe,height/width),dubbi};
+        }
+        // La geometria storica determina gli indici delle fonti salvate.
         for (const l of ordina(valide)) {
             const r = { testo: l.text.trim(), box: rettangolo(l.box),
                 incerta: !Number.isFinite(l.confidence) || l.confidence < .75 };

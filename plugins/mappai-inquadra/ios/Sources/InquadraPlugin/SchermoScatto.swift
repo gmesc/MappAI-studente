@@ -4,6 +4,7 @@ import AVFoundation
 /// Inquadratura completa fra le due fasce. Nessun comando copre gli angoli del foglio.
 final class SchermoScatto: UIView {
     let fine = UIButton(type: .system)
+    let flash = UIButton(type: .system)
     let voce = UIButton(type: .system)
     let modo = UIButton(type: .system)
     let taglio = UIButton(type: .system)
@@ -30,7 +31,7 @@ final class SchermoScatto: UIView {
         cornice.shadowRadius = 2
         cornice.shadowOffset = .zero
 
-        for b in [fine, voce, modo, taglio, scatto] {
+        for b in [fine, flash, voce, modo, taglio, scatto] {
             var c = UIButton.Configuration.filled()
             c.baseBackgroundColor = b === scatto ? verde : UIColor(white: 0.18, alpha: 1)
             c.baseForegroundColor = b === scatto ? testo : .white
@@ -47,7 +48,10 @@ final class SchermoScatto: UIView {
             b.titleLabel?.adjustsFontForContentSizeCategory = true
             b.titleLabel?.textAlignment = .center
             b.heightAnchor.constraint(greaterThanOrEqualToConstant: b === scatto ? 56 : 46).isActive = true
-            b.widthAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
+            let larghezza = b.widthAnchor.constraint(greaterThanOrEqualToConstant: 48)
+            // La pila riduce a zero la larghezza del pulsante sui modelli senza torcia.
+            if b === flash { larghezza.priority = .defaultHigh }
+            larghezza.isActive = true
         }
         for v in [pagina, consiglio] {
             v.textColor = .white
@@ -56,7 +60,9 @@ final class SchermoScatto: UIView {
             v.adjustsFontForContentSizeCategory = true
             v.textAlignment = v === pagina ? .right : .center
         }
-        let testa = UIStackView(arrangedSubviews: [fine, pagina])
+        flash.isHidden = true
+        flash.setContentHuggingPriority(.required, for: .horizontal)
+        let testa = UIStackView(arrangedSubviews: [fine, flash, pagina])
         let opzioni = UIStackView(arrangedSubviews: [voce, modo, taglio])
         opzioni.distribution = .fillEqually
         testa.spacing = 10
@@ -75,6 +81,21 @@ final class SchermoScatto: UIView {
             pila.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -14),
             consiglio.heightAnchor.constraint(greaterThanOrEqualToConstant: 40)
         ])
+    }
+
+    func mostraFlash(_ stato: Flash, pronto: Bool, inglese: Bool) {
+        flash.isHidden = stato == .assente
+        flash.isEnabled = pronto && (stato == .acceso || stato == .spento)
+        let acceso = stato == .acceso
+        var c = flash.configuration
+        c?.image = UIImage(systemName: acceso ? "bolt.fill" : "bolt.slash")
+        c?.baseBackgroundColor = acceso ? verde : UIColor(white: 0.18, alpha: 1)
+        c?.baseForegroundColor = acceso ? testo : .white
+        flash.configuration = c
+        flash.accessibilityLabel = "Flash"
+        flash.accessibilityValue = stato == .indisponibile ? (inglese ? "Unavailable" : "Non disponibile")
+            : acceso ? (inglese ? "On" : "Acceso") : (inglese ? "Off" : "Spento")
+        flash.accessibilityHint = inglese ? "Switch the rear light on or off." : "Accende o spegne la luce posteriore."
     }
 
     required init?(coder: NSCoder) { nil }

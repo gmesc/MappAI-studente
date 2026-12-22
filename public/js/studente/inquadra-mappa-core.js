@@ -100,8 +100,13 @@
         delete posizioni[id];
         return {...p,voci,mappa:{...p.mappa,descrizioni,posizioni,legami}};
     }
-    function rami(p) {
+    // Senza "prima" è un’attivazione esplicita in Cabina. Ad ogni
+    // creazione successiva rispetta le scelte sulle aree già esistenti.
+    function rami(p, prima) {
+        if (!p.mappa) return p;
+        const note = new Set(prima?.mappa ? prima.aree.map(a => a.id) : []);
         for (const a of p.aree) {
+            if (note.has(a.id)) continue;
             if (!p.mappa.legami.some(l => (!l.isCross || l.source === RADICE) && l.target === a.id))
                 p = collega(p,{source:RADICE,target:a.id});
         }

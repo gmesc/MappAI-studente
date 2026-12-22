@@ -10,8 +10,13 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "Inquadra"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "esportaMappa", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vociLocali", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pronuncia", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "fermaVoce", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "detta", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fineDettatura", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "regolaFoto", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "chiudiRegolazione", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scatta", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "importaPDF", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "statoTastiera", returnType: CAPPluginReturnPromise),
@@ -24,6 +29,14 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
     private var esportazione: Esportazione?
     private var importazione: ImportazionePDF?
     private var tastiera: Tastiera?
+    private var lettura: VoceLettura?
+    private var regolazione: RegolazioneFoto?
+
+    private func filtri(_ call: CAPPluginCall) -> Foglio.Filtri {
+        let retro = call.getBool("debleed") == false ? 0 : (call.getInt("retro") ?? 65)
+        let apple = call.getBool("documento") == false ? 0 : (call.getInt("apple") ?? 42)
+        return .init(retro:retro, apple:apple)
+    }
 
     public override func load() {
         super.load()
@@ -34,6 +47,30 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard let self, self.paginaLocale else { return }
                 self.notifyListeners("tastieraCambiata", data: ["collegata": collegata])
             }
+        }
+    }
+
+    @objc func regolaFoto(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.paginaLocale, let web = self.bridge?.webView,
+                  self.richiesta == nil, self.importazione == nil,
+                  let id = call.getString("sessione"), !id.isEmpty, id.count <= 80 else {
+                call.reject("Regolazione non disponibile", "OCCUPATA")
+                return
+            }
+            if self.regolazione?.id != id { self.regolazione = RegolazioneFoto(id:id) }
+            self.regolazione?.esegui(call, web:web, filtri:self.filtri(call)) { [weak self, weak web] in
+                self?.paginaLocale == true && self?.bridge?.webView === web && self?.regolazione?.id == id
+            }
+        }
+    }
+
+    @objc func chiudiRegolazione(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            if self?.paginaLocale == true, let id = call.getString("sessione"), self?.regolazione?.id == id {
+                self?.regolazione = nil
+            }
+            call.resolve()
         }
     }
 
@@ -53,14 +90,14 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
                   let id = call.getString("sessione"), !id.isEmpty, id.count <= 80 else {
                 call.reject("Importazione non disponibile", "OCCUPATA"); return
             }
-            let importazione = ImportazionePDF(id: id, lingua: call.getString("lingua") ?? "it")
+            let importazione = ImportazionePDF(id: id, lingua: call.getString("lingua") ?? "it", filtri:self.filtri(call))
             self.importazione = importazione
-            importazione.consegna = { [weak self, weak web] dati, foto, totale, esito in
+            importazione.consegna = { [weak self, weak web] dati, foto, originale, totale, esito in
                 guard self?.importazione?.id == id, self?.paginaLocale == true, let web else {
                     esito(false); return
                 }
-                web.callAsyncJavaScript("return window.MappAIInquadraCamera.ricevi(id, dati, foto, totale)",
-                    arguments: ["id": id, "dati": dati, "foto": foto, "totale": totale],
+                web.callAsyncJavaScript("return window.MappAIInquadraCamera.ricevi(id, dati, foto, totale, originale)",
+                    arguments: ["id": id, "dati": dati, "foto": foto, "originale":originale, "totale": totale],
                     in: nil, in: .page) { risultato in
                         if case let .success(ok) = risultato { esito(ok as? Bool == true) }
                         else { esito(false) }
@@ -95,6 +132,56 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    @objc func vociLocali(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard self?.paginaLocale == true, let lingua = call.getString("lingua") else {
+                call.reject("Voci non disponibili", "VOCE"); return
+            }
+            call.resolve(["voci": VoceLettura.elenco(lingua)])
+        }
+    }
+
+    @objc func pronuncia(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.paginaLocale, let web = self.bridge?.webView,
+                  self.microfono == nil, self.richiesta == nil, self.importazione == nil,
+                  let id = call.getString("sessione"), !id.isEmpty, id.count < 80,
+                  let lingua = call.getString("lingua") else {
+                call.reject("Lettura non disponibile", "VOCE"); return
+            }
+            let lettura = self.lettura ?? VoceLettura()
+            self.lettura = lettura
+            lettura.prepara(id: id, parola: { [weak self, weak web] da in
+                guard self?.paginaLocale == true else { return }
+                web?.callAsyncJavaScript("window.MappAIInquadraVoce.avanza(id, da)",
+                    arguments: ["id":id, "da":da], in: nil, in: .page, completionHandler: nil)
+            }, completata: { esito in
+                switch esito {
+                case .finita(let voce): call.resolve(["voce":voce])
+                case .annullata: call.resolve(["annullata":true])
+                case .errore: call.reject("Voce non disponibile", "VOCE")
+                }
+            })
+            // Il testo non compare nei parametri o nei log di Capacitor.
+            web.callAsyncJavaScript("return window.MappAIInquadraVoce.preleva(id)",
+                arguments: ["id":id], in: nil, in: .page) { [weak self, weak lettura] esito in
+                    guard self?.paginaLocale == true else { lettura?.ferma(id: id); return }
+                    lettura?.leggi(id: id, testo: try? esito.get() as? String,
+                        lingua: lingua, voce: call.getString("voce") ?? "",
+                        velocita: call.getFloat("velocita") ?? 1)
+                }
+        }
+    }
+
+    @objc func fermaVoce(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            if self?.paginaLocale == true, let id = call.getString("sessione") {
+                self?.lettura?.ferma(id: id)
+            }
+            call.resolve()
+        }
+    }
+
     @objc func detta(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { call.reject("Dettatura interrotta", "INTERROTTA"); return }
@@ -103,6 +190,7 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
                   let id = call.getString("sessione"), !id.isEmpty, id.count < 80 else {
                 call.reject("Dettatura non disponibile", "OCCUPATA"); return
             }
+            self.lettura?.ferma()
             let d = Dettatura(id: id, lingua: call.getString("lingua") ?? "it")
             self.microfono = d
             d.ricevi = { [weak self] testo, versione in
@@ -174,6 +262,10 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
         let camera = ScattoController()
         camera.modalPresentationStyle = .fullScreen
         camera.isModalInPresentation = true
+        camera.filtri = filtri(call)
+        camera.tipo = Foglio.TipoPagina(rawValue:call.getString("tipo") ?? "") ?? .automatico
+        camera.intensita = call.getInt("intensita") ?? 100
+        camera.separa = call.getBool("separa") == true
         camera.lingua = call.getString("lingua") ?? "it"
         camera.inglese = call.getString("interfaccia") == "en"
         camera.automatica = call.getBool("automatica") ?? true
@@ -183,13 +275,13 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
             guard self?.richiesta === call else { return }
             self?.chiudi(annullato: annullato, errore: errore)
         }
-        camera.consegna = { [weak self] json, foto, esito in
+        camera.consegna = { [weak self] pagine, esito in
             guard let self = self, self.richiesta === call, self.paginaLocale,
                   let web = self.bridge?.webView else { esito(false); return }
             // Passare solo argomenti strutturati al frame principale. Nessun dato
             // scolastico nelle stringhe di codice o nei log del bridge in debug.
-            web.callAsyncJavaScript("return window.MappAIInquadraCamera.ricevi(id, dati, foto)",
-                arguments: ["id": id, "dati": json, "foto": foto], in: nil, in: .page) { risultato in
+            web.callAsyncJavaScript("return window.MappAIInquadraCamera.riceviScatto(id, pagine)",
+                arguments: ["id": id, "pagine":pagine], in: nil, in: .page) { risultato in
                 if case let .success(ok) = risultato { esito(ok as? Bool == true) }
                 else { esito(false) }
             }

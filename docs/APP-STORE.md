@@ -1,131 +1,130 @@
-# MappAI Studente — la scheda per l'App Store
+# MappAI Studente per iPad sull’App Store
 
-Testi pronti da incollare in App Store Connect. Lingua principale: italiano. Le
-lunghezze rispettano i limiti di Apple (nome 30, sottotitolo 30, testo promozionale
-170, parole chiave 100, descrizione 4000).
+Aggiornamento del 22 dicembre 2026 · Scheda italiana · [Apri la bozza in App Store Connect](https://appstoreconnect.apple.com/apps/6822376046/distribution/ios/version/inflight)
 
-## Identità
+## Stato della consegna
 
-| Campo | Valore |
+| Destinazione | Riscontro |
 |---|---|
-| Nome | **MappAI Studente** |
-| Sottotitolo (30) | **Studia le mappe del docente** |
-| Bundle ID | `com.insegnai.mappai.studente` |
-| Categoria | Istruzione (secondaria: Produttività) |
-| Età | 4+ |
-| Prezzo | Gratis |
-| Dispositivi | iPad (solo iPad: `TARGETED_DEVICE_FAMILY = 2` nel progetto, scritto da `tools/plist-ipad.py`; `UIDeviceFamily` nel plist Xcode la sovrascrive, e dal 5/10 non c'è più) |
-| Copyright | © 2026 Giacomo Meschini — insegnai.ch |
-| Sito di supporto | https://insegnai.ch/mappai/ |
-| E-mail di supporto | giacomo@insegnai.ch |
-| Informativa privacy (URL) | https://insegnai.ch/mappai/privacy/ *(da pubblicare: il testo è in fondo)* |
+| TestFlight | **1.1 (13)**, gruppo esterno **TESTER**. Due tester, notifica automatica attiva, «Test in corso» confermato dopo aver ricaricato la pagina. Anche la 1.1 (3) rimane disponibile. |
+| App Store | La scheda esistente è **1.0 (1), Respinta**. Testi e dieci screenshot aggiornati e riletti dal server. Nessun nuovo invio in revisione. |
+| Rilascio | La pagina conserva il rilascio automatico dopo l’approvazione a partire dal 13 ottobre 2026, data già trascorsa. Rivedere la scelta prima dell’invio. |
+| Privacy | L’URL inserito in App Store Connect porta alla [pagina pubblicata](https://insegnai.ch/mappai/privacy/). La dichiarazione esistente «Dati non raccolti» è rimasta invariata. |
 
-## Testo promozionale (170)
+Il nome dell’app è **MappAI Studente**. L’identificatore è `com.insegnai.mappai.studente`. L’archivio 1.1 (13) indica solo iPad (`UIDeviceFamily = [2]`) e consente la rete locale senza abilitare `NSAllowsArbitraryLoads`. La scheda indica [guida](https://insegnai.ch/mappai/guida/) e [sito](https://insegnai.ch/mappai/). La classificazione visualizzata è 9+ con possibili eccezioni regionali.
 
-Le mappe mentali della tua classe sull'iPad: leggi, ripassa con le flashcard, fai i quiz e consegna le prove al docente con un codice QR. Senza account, senza internet.
+## Testi salvati nella scheda italiana
 
-## Descrizione (4000)
+### Sottotitolo
 
-MappAI Studente è l'app per chi studia con le mappe mentali preparate dal docente con MappAI.
+Leggi, ascolta e crea mappe
 
-Il docente crea la mappa e i materiali sul suo computer e te li passa con un codice QR. Tu li ritrovi nell'app, ordinati per materia, e li usi quando vuoi: in classe o a casa, anche senza connessione.
+### Testo promozionale
 
-CHE COSA PUOI FARE
+Fotografa una pagina o importa un PDF. Ascolta il testo, evidenzia le parole chiave e collegale in una mappa. In Biblioteca riparti dal punto in cui eri.
 
-• Leggere la mappa. La ingrandisci con due dita, tocchi un nodo per leggerne il contenuto, tieni premuto per farlo leggere ad alta voce o per segnarlo come «da studiare», «ripasso» o «imparato». Puoi guardarla come albero, come fasci o come catena di cause ed effetti.
+### Descrizione
 
-• Aprire i materiali. La sintesi con la voce, i fogli dei nodi, i quiz e le domande stampate dal docente: tutto accanto alla mappa, in un pannello che puoi allargare o restringere.
+Fotografa il foglio che hai sul banco o apri un PDF. Con MappAI Studente puoi ascoltare il testo mentre segui le parole sul tuo iPad, evidenziare le idee importanti e collegarle in una mappa. Puoi iniziare anche senza aver ricevuto materiali dal docente.
 
-• Ripassare con le flashcard. Leggi la domanda, pensa la risposta, gira la carta.
+LEGGI AL TUO RITMO
 
-• Fare una prova. Un quiz a scelta multipla con il verdetto immediato, oppure un foglio di domande aperte. Puoi scegliere tutta la mappa o un solo ramo, e uno o tutti gli «angoli» della domanda: definizione, causa, conseguenza, esempio, confronto, eccezione, applicazione. Con tutti gli angoli leggi prima la stessa domanda in ogni sua forma e decidi con tre colori a quali sai rispondere: è un modo per capire che cosa hai capito davvero.
+In Leggi, inquadra i quattro angoli del foglio. L’iPad scatta la foto e riconosce il testo. Puoi attivare la guida vocale per posizionare l’iPad e fotografare più pagine di seguito.
 
-• Rispondere con la mappa accanto. Le domande in un pannello, la mappa sempre visibile; la linea fra i due si sposta col dito.
+In Foto puoi ingrandire l’originale con due dita. In Testo scegli il carattere, la dimensione e la spaziatura. Con Mista vedi la pagina e il testo insieme. Tocca un paragrafo per ascoltarlo. La parola che ascolti si illumina anche sulla pagina originale.
 
-• Vedere i tuoi progressi. La mappa della padronanza colora i rami che sai meglio, «Cosa studiare ora» ti dice da dove ripartire.
+Vuoi riascoltare una frase, sentire una sola parola o leggere una parte del foglio? Regola la velocità, seleziona una zona del foglio o usa la guida Riga per tenere il segno. Nella Cabina puoi provare le voci disponibili sull’iPad.
 
-• Consegnare al docente. Le risposte diventano un PDF che mandi al docente con lo stesso codice QR, sulla rete Wi-Fi della classe. Il docente le ritrova nella cartella della mappa, sempre con il tuo numero e la tua classe.
+LA TUA BIBLIOTECA
 
-SENZA ACCOUNT, SENZA INTERNET
+In Biblioteca importa un PDF da File. Se il documento contiene già il testo, l’app lo usa. Per le pagine scansionate riconosce le parole direttamente sull’iPad.
 
-Non c'è nessuna registrazione. Le mappe e le tue risposte restano nella cartella dell'app, che vedi in File. Nulla viene inviato a un server: lo scambio con il docente avviene solo sulla rete locale della classe, quando tu lo decidi.
+Dai un titolo alla lettura e scegli la materia. Le pagine, le evidenziazioni e la mappa si salvano automaticamente. Cerca per titolo o apri la materia e riprendi dal punto in cui ti eri fermato.
 
-PER CHI È
+Se vuoi solo ascoltare un foglio senza conservarlo, attiva Modalità verifica prima dello scatto.
 
-Per gli allievi della scuola media e superiore le cui insegnanti e i cui insegnanti usano MappAI, l'app gratuita per Mac e Windows che genera mappe mentali e materiali di studio da un testo. L'app contiene due mappe di prova, «La carta» (storia) e «Sistema Albero» (scienze), per provare tutto subito.
+DALLE PAROLE AI COLLEGAMENTI
 
-Un carattere ad alta leggibilità (TM Sans, Atkinson Hyperlegible) si sceglie dalla Cabina. La guida, scritta per ragazze e ragazzi di 11-12 anni, è dentro l'app.
+In Evidenzia dai un nome a ogni area tematica. Per esempio, puoi usare il giallo per l’evaporazione e l’azzurro per la condensazione. Raccogli le parole chiave e ritrovale insieme alla frase in cui le hai scelte. Dal numero di pagina puoi tornare alla fonte.
 
-MappAI Studente è sviluppata da un docente per la scuola. Sito: insegnai.ch/mappai
+In Mappa scegli il concetto centrale, sposta le parole e collegale. Ritrovi le aree grazie ai colori e ai simboli. Puoi scrivere o dettare le descrizioni dei concetti e spiegare perché due idee sono legate. La dettatura richiede il riconoscimento vocale locale per la lingua scelta.
 
-## Parole chiave (100)
+Condividi la mappa in PDF con le tue spiegazioni, oppure esporta le pagine con le evidenziazioni.
 
-mappe mentali,studio,scuola,flashcard,quiz,ripasso,docente,mappa,memoria,DSA,leggibilità,verifica
+STUDIA ANCHE CON IL DOCENTE
 
-## Novità in questa versione (prima pubblicazione)
+In Studia puoi ricevere mappe e materiali da MappAI Docente, ripassare con le flashcard, rispondere ai quiz e consegnare le prove sulla rete locale della classe.
 
-Prima versione: mappa, materiali, flashcard, prove a scelta multipla e a domande aperte, mappa della padronanza, scambio con il docente via QR sulla rete locale, due mappe di prova incluse.
+MappAI Studente funziona senza account e senza pubblicità. Puoi leggere e costruire mappe anche offline con i materiali già presenti sull’iPad.
 
-## Privacy (le domande di App Store Connect)
+### Parole chiave
 
-- **Raccoglie dati?** No. L'app non ha account, non contatta server dello sviluppatore, non usa analytics né pubblicità.
-- **Fotocamera** (`NSCameraUsageDescription`): solo per inquadrare il codice QR mostrato dal docente. Le immagini non vengono salvate.
-- **Rete locale** (`NSLocalNetworkUsageDescription`): per scaricare la mappa dal computer del docente e consegnare le prove, sulla stessa rete Wi-Fi, solo quando l'allievo lo chiede.
-- **Dati dell'allievo**: numero personale e classe restano sull'iPad (impostazioni dell'app) e vengono trasmessi solo al computer del docente al momento della consegna, per ordinare i file.
-- **Etichetta privacy**: «Dati non raccolti».
+lettura,pdf,ocr,scuola,dislessia,dsa,sintesi vocale,studio,appunti,biblioteca,flashcard,quiz
 
-Testo per la pagina privacy sul sito (breve):
+## Schermate della scheda iPad
 
-> MappAI Studente non raccoglie dati personali e non li trasmette a nessun server. Le mappe, i materiali e le risposte restano nella cartella dell'app sul dispositivo (visibile in File). Lo scambio con il docente avviene esclusivamente sulla rete locale, su richiesta dell'allievo, verso il computer del docente; il numero personale e la classe servono solo a ordinare i file consegnati. La fotocamera è usata unicamente per leggere il codice QR. Nessun tracciamento, nessuna pubblicità, nessun account.
+La serie usa la stessa attività dall’inizio alla fine. La lezione «Il ciclo dell’acqua» mostra cosa succede a una parola mentre viene letta, evidenziata e collegata ad altre idee. La galleria per iPad da 13 pollici contiene le dieci immagini orizzontali. App Store Connect ha confermato quest’ordine dopo un nuovo caricamento della pagina.
 
-## Note per il revisore (App Review)
+| File PNG | Contenuto |
+|---|---|
+| `01-leggi.png` | La vista Mista mostra la parola in ascolto sulla pagina e nel testo. |
+| `02-biblioteca.png` | La colonna delle materie, la ricerca e il comando Importa PDF. |
+| `03-evidenzia.png` | Tre aree tematiche distinguono le parole sulla pagina. |
+| `04-mappa.png` | Dal concetto centrale ai collegamenti tra le sei parole, con il rimando alla fonte. |
+| `05-fotografa.png` | La preparazione dello scatto e la scelta di leggere più pagine. |
+| `06-riga.png` | La guida per seguire il testo durante l’ascolto. |
+| `07-cabina.png` | La dimensione del testo, la voce e il comando per ascoltare un esempio. |
+| `08-parole.png` | L’elenco delle parole raccolte con le aree tematiche. |
+| `09-descrivi.png` | La descrizione di un concetto e la possibilità di dettarla. |
+| `10-condividi.png` | La scelta di esportare la mappa in PDF. |
 
-> L'app è pensata per allievi che ricevono le mappe dal docente tramite MappAI (app desktop). Per la revisione non serve nessun account né alcun dispositivo esterno: al primo avvio l'app installa due mappe di prova, «La carta» e «Sistema Albero», visibili nella colonna di sinistra sotto «Storia» e «Scienze». Da lì si possono provare Mappa, Flashcard, Prova (quiz a scelta multipla e domande aperte) e Materiali. Le funzioni «Docente › Ricevi» e «Consegna» richiedono il computer di un docente con MappAI sulla stessa rete Wi-Fi e non sono verificabili in revisione; senza, mostrano un messaggio chiaro e non bloccano nulla.
+Le catture provengono dal simulatore iPad Pro 13″ con iPadOS 26.5. La copia di prova usa l’interfaccia della 1.1 (13) con pagine, parole riconosciute, letture e collegamenti dimostrativi predisposti localmente. Le schermate documentano l’interfaccia. Per provare fotocamera, OCR e dettatura nelle condizioni d’uso serve anche la prova su iPad fisico.
 
-## Screenshot (rifatti il 13/10/26 — iPad 13", orizzontale e verticale)
+La cartella locale `resources/app-store/` è esclusa da Git. Contiene `ANTEPRIMA.md`, le PNG RGB senza trasparenza in `orizzontale/` (2752 × 2064) e `verticale/` (2064 × 2752), le impronte in `revisioni.txt`, i testi in `it-IT/` e `testflight/`, e le due pagine stampabili in `schede/`. Le varianti verticali restano locali. Le otto immagini sostituite restano nella Libreria di risorse di Apple. Le vecchie serie locali sono in `precedenti-2026-10-13/` e `precedenti-2026-09-21/`. Lo script storico `tools/appstore/campagna.js` produceva la serie di ottobre. Per conservare questa serie evitare di scrivere sugli stessi percorsi.
 
-In `resources/app-store/orizzontale/` (2752×2064) e `resources/app-store/verticale/` (2064×2752),
-le due misure che App Store Connect accetta per l'iPad 13" (valgono anche per gli iPad più piccoli).
-Sono DIECI per orientamento, il massimo che App Store Connect accetta.
-Screenshot puri, senza didascalie; le foto non stanno in git (quelle del 21/9 sono in
-`resources/app-store/precedenti-2026-09-21/`). Due mappe: «Svizzera e 2a GM» (la versione rigenerata il
-10/10, 39 nodi) per la mappa e la scheda del nodo; «Sistema Albero» per la console e i materiali
-(Giacomo, 13/10: «un buon progetto in cui si vedono tutti i materiali di studio»). Nell'ordine:
+[Specifiche delle schermate Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Testi della versione](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
 
-1. `00-landing` — la casa appena aperta: il cerchio «Ricevi dal docente» al centro e la nota che dice dove finiscono i progetti ricevuti.
-2. `01-console` — la console STUDIA con «Sistema Albero» scelto, «La carta» e «Svizzera e 2a GM» nella colonna.
-3. `02-mappa` — «Svizzera e 2a GM» in vista Fasci: 39 nodi, i rami colorati.
-4. `03-menu-nodo` — il menu del nodo «Diplomazia della Neutralità» (tocco lungo): Descrizione, Leggi ad alta voce, Lettura veloce, Focus…
-5. `04-scheda-voce` — la scheda del nodo mentre la voce legge: frase evidenziata, parola sottolineata.
-6. `05-lettura-veloce` — la lettura veloce al posto del testo: una parola, la lettera di fuoco in rosso.
-7. `06-sintesi` — «Sistema Albero»: la sintesi accanto alla mappa, con la fila di lettura.
-8. `07-flashcard` — una carta girata.
-9. `08-prova` — le domande aperte su misura di «Sistema Albero» con i tre colori del «Perché».
-10. `09-split` — la risposta scritta (la chioma) con la mappa di «Sistema Albero» accanto.
+## Prima dell’invio pubblico
 
-**Come si rifanno** (l'app web del bundle, in Chrome headless, pilotata via CDP — la stessa strada
-della guida; il simulatore restava inaccessibile agli strumenti di questo Mac):
+1. **Controllare la build candidata.** La 1.0 selezionata oggi precede Leggi e Biblioteca. Allineare versione e build alla scheda al momento di preparare il rilascio. La disponibilità su TestFlight è indipendente dall’approvazione per lo Store.
+2. **Rendere raggiungibile l’informativa anche nell’app.** Nei file della 1.1 (13) non è stato individuato un collegamento alla pagina. Verificarlo su dispositivo e, se manca, prevedere una nuova build con accesso dalla Cabina. Apple richiede il link sia nella scheda sia nell’app al punto [5.1.1](https://developer.apple.com/app-store/review/guidelines/#privacy).
+3. **Rispondere alla richiesta del 14 ottobre.** Apple ha chiesto informazioni aggiuntive per la regola 2.1. Preparare una registrazione su iPad fisico, completare i punti sotto e riportarli nella [conversazione con il revisore](https://appstoreconnect.apple.com/apps/6822376046/distribution/reviewsubmissions/details/4d882f53-d6b2-4fcd-bb0b-e9fac61284f3) e nelle note del prossimo invio. Le note della bozza sono rimaste vuote.
+4. **Ricontrollare le dichiarazioni.** Verificare la classificazione per età, le risposte sulla [privacy](https://developer.apple.com/app-store/app-privacy-details/), i diritti sui materiali e i requisiti dei paesi scelti. Confermare eventuali differenze regionali. Se si distribuisce in Cina continentale, controllare gli avvisi specifici in Conformità dell’app.
+5. **Confermare il tipo di rilascio.** Scegliere il rilascio manuale se si vuole decidere la data dopo l’approvazione. Per ogni trasferimento seguire la procedura di controllo privacy anche sui contenuti annidati e sul materiale allegato.
 
-```bash
-# il pacchetto: la demo («La carta» + «Sistema Albero») + «Svizzera e 2a GM» filtrata come per l'allievo
-# (un dest sotto …/public/demo/ applica relVaultStudente)
-node tools/vault-json.js "$HOME/Documents/MappAI - file/Mappe/4R/Storia/Svizzera e 2a GM" "4R/Storia" /tmp/x/public/demo/sv.json
-node -e "const f=require('fs');f.mkdirSync('public/dev',{recursive:true});f.writeFileSync('public/dev/vault.json',JSON.stringify(JSON.parse(f.readFileSync('public/demo/vault.json')).concat(JSON.parse(f.readFileSync('/tmp/x/public/demo/sv.json')))))"
-python3 -m http.server 8766 -d public
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9377 --user-data-dir=/tmp/chrome-as --hide-scrollbars about:blank
-node tools/appstore/campagna.js orizzontale      # poi: verticale (PORTA=8767 se il server è su un'altra porta)
-```
+### Registrazione richiesta da Apple
 
-Differenze dal dispositivo vero: niente barra di stato iOS e i cursori con la veste di Chrome.
-La campagna annulla `scrollbar-gutter` (Chrome riserverebbe 6 px a destra, l'iPad no) e rende
-muta la voce (il karaoke avanza sul tempo).
+Registrare lo schermo di un iPad reale con iPadOS aggiornato e la build candidata. Usare documenti dimostrativi e tenere fuori dall’inquadratura nomi, notifiche, file personali e codici di classe. Iniziare dall’avvio dell’app. La registrazione destinata al revisore è distinta dai filmati promozionali della scheda.
 
-Servono anche l'**icona 1024×1024** (c'è: `resources/icona-1024.png`) e, facoltativa, una **anteprima video** di 15-30 s.
+| Passaggio | Cosa mostrare |
+|---|---|
+| Apri l’app | Apri il menu delle sezioni, entra in Leggi e scegli la lingua del foglio. |
+| Acquisisci | Fotografa il primo foglio di esempio. Mostra il passaggio dalla pagina alla vista Mista, l’ascolto e la guida Riga. |
+| Raccogli le idee | In Evidenzia scegli due parole, assegna un’area e apri Parole. |
+| Costruisci | In Mappa inserisci il centro, collega due idee, aggiungi una spiegazione e mostra le opzioni di Condividi. |
+| Riprendi il lavoro | In Biblioteca assegna una materia, riapri la lettura e mostra i collegamenti salvati. Mostra anche Importa PDF con un file didattico di prova già sul dispositivo. |
+| Studia | Se si mostra lo scambio con Docente, usare una sessione di prova isolata e materiali di esempio. Evitare credenziali e dati reali. |
 
-## Prima di inviare (checklist tecnica)
+I due fogli dimostrativi si trovano in `resources/app-store/schede/`. Non sono preinstallati. L’IPA inviato da Organizer contiene un elenco demo vuoto. La copia storica di `public/demo/vault.json` nel repository contiene un allegato PDF codificato in Base64. Non rigenerare una distribuzione dalla demo di ottobre senza preparare una copia pulita e verificare anche gli allegati decodificati.
 
-- [x] `NSAllowsArbitraryLoads` tolto dal plist (resta `NSAllowsLocalNetworking`): Apple chiede una giustificazione per l'HTTP in chiaro. Tolto a mano il 17/9; dal 5/10 anche da `tools/plist-ipad.py`, che lo rimetteva a ogni giro.
-- [x] Versione e build in Xcode (1.0 / 1): `MARKETING_VERSION = 1.0`, `CURRENT_PROJECT_VERSION = 1`, controllato il 13/10.
-- [x] `npm run demo` rifatto il 13/10: il pacchetto porta «La carta» (2A · Storia, dall'Archivio: identica byte per byte alla versione del 16/9) e «Sistema Albero» (1A · Scienze, da `Mappe/`), 85 file, 4,7 MB. Di «Sistema Albero» l'allievo non riceve il PDF della fonte: sta in `Fonti/`, che `relVaultStudente` non ammette.
-- [ ] Archivio con il team di firma; TestFlight con le classi prima della pubblicazione.
-- [ ] Pagina privacy pubblicata su insegnai.ch (13/10: Giacomo la sta preparando e caricando).
+### Traccia inglese per il revisore
+
+Bozza locale da confrontare con la build candidata. Completare prima dell’invio con il collegamento alla registrazione verificata, le eventuali differenze fra regioni o la conferma della loro assenza e gli eventuali documenti di autorizzazione. Se occorre mostrare uno scambio con Docente, includere istruzioni di prova effettivamente accessibili al revisore.
+
+MappAI Studente is an iPad study tool for students who want to follow a printed page while listening, organize readings by subject and build concept maps from their own highlights. It supports independent use and optional classroom activities. No account, sign-in, subscription or in-app purchase is required. There is no public feed, messaging system or in-app community.
+
+To test the main flow, use a sheet of ordinary printed text. In the top-left section menu choose Leggi, set the language to match the page and leave Modalità verifica off. Tap Fotografa, allow camera access and frame the four corners of the page. Alternatively choose Biblioteca, tap Importa PDF and select a readable PDF from Files. No teacher computer or access code is required for either path.
+
+Open a reading and tap a paragraph. Use Mista to follow the page and the recognized text together. Tap the current mode in the upper toolbar to move from Leggi to Evidenzia. Tap words in the text, open Parole to see the source excerpts, then switch to Mappa to name a central concept and connect keywords. Use the share icon to preview the export options. Return to Biblioteca, edit the title and subject with the pencil and reopen the reading. Normal readings are saved automatically on the device. Modalità verifica is a separate temporary reading mode.
+
+Camera capture, PDF text extraction, OCR and reading voices use local iPadOS features. Dictation is optional and requires microphone permission and on-device speech recognition for the chosen language. Keyboard input is also supported. The app does not retain a voice recording. No external AI service is needed. The Files provider and the destination selected in the system share sheet may have their own cloud services.
+
+Studia is an optional classroom workflow. A teacher running MappAI Docente on the same local network provides a QR code or link for receiving study materials or returning a completed test. No classroom session is needed to use Leggi, Biblioteca or the map editor. The app does not give strangers access to a student's reading library.
+
+Privacy policy available at https://insegnai.ch/mappai/privacy/
+
+## Informativa e aggiornamenti
+
+La [copia locale dell’informativa](sito/mappai/privacy/index.html) e la pagina online sono state confrontate byte per byte. Il testo copre scansioni, letture temporanee, importazione dei PDF, dati salvati, permessi, voci, dettatura locale, condivisione, scambio con il docente, Cestino, backup e contatto. Il vecchio generatore del sito riparte da una copia precedente. Controllare il confronto prima di riutilizzarlo.
+
+Per distribuire un [aggiornamento pubblico](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version/) creare una versione successiva e inviare la nuova build in revisione. Apple riporta i metadati esistenti nella nuova versione. Il solo testo promozionale si può aggiornare anche senza una nuova build. Per un difetto critico Apple permette una [richiesta di revisione urgente](https://developer.apple.com/help/app-review/after-submitting-for-review/request-expedited-review).

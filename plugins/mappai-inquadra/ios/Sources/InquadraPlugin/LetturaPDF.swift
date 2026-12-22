@@ -22,7 +22,7 @@ enum LetturaPDF {
         return documento
     }
 
-    static func converti(_ pagina: PDFPage, lingua: String) throws -> Foglio.Acquisizione {
+    static func converti(_ pagina: PDFPage, lingua: String, filtri: Foglio.Filtri = .init()) throws -> Foglio.Acquisizione {
         guard let originale = pagina.pageRef else { throw Problema.illeggibile }
         let riquadro = originale.getBoxRect(.cropBox).intersection(originale.getBoxRect(.mediaBox))
         guard riquadro.width.isFinite, riquadro.height.isFinite,
@@ -48,9 +48,10 @@ enum LetturaPDF {
         guard let immagine = contesto.makeImage() else { throw Problema.illeggibile }
 
         let righe = testo(pagina, in: destinazione, trasformazione: trasformazione)
-        let dati = righe.isEmpty
-            ? try Foglio.leggi(immagine, lingua: lingua)
-            : PaginaOCR(width: larghezza, height: altezza, lines: righe)
+        if righe.isEmpty {
+            return try Foglio.riconosci(immagine, lingua:lingua, ritagliata:false, filtri:filtri, origine:.scansione)
+        }
+        let dati = PaginaOCR(width: larghezza, height: altezza, lines: righe, origine:.testoPDF)
         let jpeg = NSMutableData()
         guard let destinazioneJPEG = CGImageDestinationCreateWithData(jpeg, UTType.jpeg.identifier as CFString, 1, nil) else {
             throw Problema.illeggibile

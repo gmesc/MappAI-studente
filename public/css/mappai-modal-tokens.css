@@ -60,7 +60,8 @@
        lo LEGGE da qui: sta su `:root` perché i pezzi fuori da `html.manifesto` (campi dei
        modali, bottoni legacy) devono poterlo risolvere anche a veste spenta. */
     --mm-neutro: #f1f4f8;
-    --mm-toolbar-fondo: #f4f4f4;
+    --mm-toolbar-fondo: var(--mm-neutro);
+    --mm-nav-rientro: 7px;
     --mm-toolbar-hover-fondo: #4f46e5;
     --mm-toolbar-hover-testo: #fff;
 
@@ -537,12 +538,13 @@ html[data-app="docente"] .mm-btn:not(.mm-cella-az .mm-btn) {
     background: var(--mm-neutro);
 }
 
-/* 11/10 (packet 0087 lotto 10a, banco 10a): LO STANDARD DEI CONTROLLI dell'app del docente — il
-   secondario a riposo ha il fondo di sezione col bordo, al passaggio l'accento tenue col testo
-   d'accento. Supera, per il BOTTONE, l'H4 del 09/10 (per il campo l'H4 resta). Sotto data-app
-   perché il reader iPad copia questo foglio e avrà uno standard suo. */
+/* Anche i pulsanti creati con le classi Tailwind seguono il neutro di
+   Docente. Restano distinti i colori al passaggio e quelli delle sezioni. */
+:where(html[data-app="docente"]) :is(button, [role="button"]):is(.bg-slate-50, .bg-slate-100):where(:not(:hover)) {
+    background-color: var(--mm-neutro);
+}
 html[data-app="docente"] .mm-btn--secondario {
-    background: var(--mm-fondo-sez);
+    background: var(--mm-neutro);
     color: var(--mm-testo-2);
 }
 html[data-app="docente"] .mm-btn--secondario:hover {
@@ -2647,18 +2649,6 @@ th[aria-sort="descending"] {
     }
 }
 
-/* Le pagine autonome usano il foglio dei controlli anche senza la console.
-   Il movimento riguarda le azioni testuali, esclusi i comandi primari. */
-@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    :is(.hub-card, .choices #go-app, .choices #go-studio, .savebar #save, #done #result-save,
-        #done #review, #app .sc-fine__salva, #app .sc-go--quieto, #build .btn-ghost,
-        #mappai-learning-path-dialog .sp-footer-actions button:not(.sp-primary),
-        #mappai-teacher-review .pm-btn-cancel):not(:disabled, [aria-disabled="true"]) {
-        transition: scale .2s ease-in-out;
-        &:hover { scale: 1.02; }
-    }
-}
-
 /* Comandi delle barre del docente. Il ruolo primario e quello distruttivo
    del motore continuano a governare i propri colori. */
 html[data-app="docente"] :is(.mm-head__az, .mm-barra, .mm-filtri, .mm-console__area .mm-sez__azioni) :is(.mm-btn--secondario, .mm-btn--icona):not(.mm-btn--primario, .mm-btn--distruttivo) {
@@ -3092,12 +3082,6 @@ html[data-app="docente"] :is(.btn_annulla_action, .btn_confirm_action, #confirm-
         background: var(--mm-toolbar-hover-fondo);
         color: var(--mm-toolbar-hover-testo);
     }
-    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-        &:enabled:not([aria-disabled="true"]) {
-            transition: scale .2s ease-in-out;
-            &:hover { scale: 1.02; }
-        }
-    }
 }
 html[data-app="docente"] #confirm-modal #confirm-ok,
 html[data-app="docente"] #mp-modal #mp-preset-del {
@@ -3246,7 +3230,7 @@ html[data-app="docente"] #mp-modal .bg-slate-50.border { border-color: transpare
 html[data-app="docente"] .mm-box--console:has(.mm-nav__v--segnala) .mm-voce { border-color: transparent; }
 html[data-app="docente"] .mm-box--console:has(.mm-nav__v--segnala) .mm-console__area:has(#mmf-nome) :is(.mm-btn--secondario, .mm-elenco__piu) {
     border-color: transparent;
-    background: var(--mm-fondo-sez);
+    background: var(--mm-neutro);
 }
 /* 0122 lotto 4b2 (Giacomo, 23/10: «disegna il frame attorno ai bottoni»): in «Gestione cartelle» i secondari riprendono la
    cornice; il resto del Profilo resta col bordo trasparente dello 0087 */

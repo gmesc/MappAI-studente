@@ -944,7 +944,7 @@
             '.mai-tts-slot{display:inline-flex;align-items:center;flex:1 1 auto;min-width:0;vertical-align:middle}' +
             '.mai-tts-wrap{display:inline-flex;align-items:center;gap:10px;max-width:100%;flex:1 1 auto;min-width:0;vertical-align:middle;font-family:"Space Mono",monospace}' +
             '.mai-tts-chip{display:inline-flex;align-items:stretch;gap:1px;height:40px;border-radius:9999px;background:#e2e8f0;overflow:hidden;flex:0 0 auto}' +
-            '.mai-tts-seg{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:46px;padding:0;border:0;background:var(--mm-toolbar-fondo,#f4f4f4);color:var(--mm-testo-2,#475569);cursor:pointer;font-family:inherit;font-weight:700;font-size:12px;transition:background .15s,color .15s}' +
+            '.mai-tts-seg{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:46px;padding:0;border:0;background:var(--mm-toolbar-fondo,#f1f4f8);color:var(--mm-testo-2,#475569);cursor:pointer;font-family:inherit;font-weight:700;font-size:12px;transition:background .15s,color .15s}' +
             '.mai-tts-seg:hover:enabled{background:var(--mm-toolbar-hover-fondo,#4f46e5);color:var(--mm-toolbar-hover-testo,#fff);border:0;box-shadow:none}.mai-tts-seg:active{background:#e0e7ff}.mai-tts-seg:focus-visible{outline:2px solid #ea580c;outline-offset:-3px}' +
             '.mai-tts-seg i{width:16px;height:16px}.mai-tts-seg span{font-size:10px;line-height:1;font-weight:700}' +
             '.mai-tts-play{min-width:52px}.mai-tts-chip.is-playing .mai-tts-play{background:#4f46e5;color:#fff}.mai-tts-chip.is-playing .mai-tts-play:hover{background:#4338ca}.mai-tts-chip.is-playing .mai-tts-play:focus-visible{outline-color:#fff}' +
@@ -986,7 +986,7 @@
             // il chip non si schiaccia sotto la sua misura: la fila va a capo
             '.mai-fila .mai-tts-wrap{flex:1 1 420px;min-width:min(100%,420px)}' +
             '.mai-fila .mai-tts-progress{min-width:80px}' +
-            '.mai-fila-bt{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:40px;padding:0;border:0;border-radius:10px;background:var(--mm-toolbar-fondo,#f4f4f4);color:var(--mm-testo-2,#475569);cursor:pointer;white-space:nowrap;font:700 12px "Space Mono",monospace}' +
+            '.mai-fila-bt{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:40px;padding:0;border:0;border-radius:10px;background:var(--mm-toolbar-fondo,#f1f4f8);color:var(--mm-testo-2,#475569);cursor:pointer;white-space:nowrap;font:700 12px "Space Mono",monospace}' +
             '.mai-fila-bt svg,.mai-fila-bt i{width:18px;height:18px;flex:0 0 auto}' +
             '.mai-fila-bt span:empty{display:none}' +
             '.mai-fila-bt[aria-pressed="true"]{background:#eef2ff;color:#4f46e5}.mai-fila-bt:hover:enabled{background:var(--mm-toolbar-hover-fondo,#4f46e5);color:var(--mm-toolbar-hover-testo,#fff);border:0;box-shadow:none}.mai-fila-bt:active{background:#e0e7ff}.mai-fila-bt:focus-visible{outline:2px solid #ea580c;outline-offset:2px}' +

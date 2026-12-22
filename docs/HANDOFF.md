@@ -2,11 +2,35 @@
 
 > L'unico documento di stato di questo repo. Il *come si costruisce* è in `RIUSO.md` (le
 > copie) e nel piano `docs/PIANO-reader.md` (v2, con i bivi sciolti). Il repo madre è
-> `~/Claude/MappAI re`: la sua guida (`GUIDA-ARCHITETTO.md`) vale anche qui.
+> `MappAI re`: la sua guida (`GUIDA-ARCHITETTO.md`) vale anche qui.
 > Ultimo aggiornamento grafico del 21 dicembre 2026. [Pelli per iPad e verifiche](tasks/restyle-studente-ipad.md). Il pulsante di apertura dei menu mantiene il peso 400 e si ingrandisce del 2% con il puntatore. Tocco e movimento ridotto mantengono la dimensione iniziale.
 > Progetto: Giacomo Meschini — giacomo@insegnai.ch
 
 ## 0. Dove si riprende
+
+**22 dicembre 2026 · Preparazione di Studente 1.1 (16).** Il 22 dicembre Giacomo ha chiesto di registrare le modifiche, aggiornare l’iPad e poi inviare i commit al repository di Studente. Il [collaudo locale](tasks/studente-ipad-ocr.md) riparte dalla 1.1 (15) già sul dispositivo. La rigenerazione porta entrambe le configurazioni alla build 16 e mantiene le versioni successive. Rimangono esclusi TestFlight e App Store.
+
+**22 dicembre 2026 · [Libro aperto](tasks/leggi-libro-aperto.md).** Implementato il terzo intervento approvato con ADR 0053. In Leggi, «Automatico» e «Libro aperto» possono separare due pagine nuove. Se il dorso è incerto o il testo attraversa la piega, la foto resta intera. La regolazione di un lato preserva gli originali e l’altra pagina. «Rifai foto» mantiene la numerazione e protegge anche le fonti recuperabili con Annulla. [Uso, misure e prove su carta](ordine-testo-studente.md).
+
+Con il banco iPad attivo sono passate 371 prove su 371, con altre 20 verifiche mirate in WebKit. Controllati Vision, PDF annotato e riapertura della mappa su campioni sintetici. Sul simulatore iPadOS 26.5 il plugin nativo ha regolato solo la seconda pagina dopo la riapertura. Xcode ha compilato le versioni Release per simulatore e iOS arm64 in copie isolate senza firma. Le 179 copie condivise sono allineate. Restano le verifiche con la fotocamera e la carta reali. L’ultima versione installata sull’iPad fisico resta la 1.1 (15) del precedente aggiornamento.
+
+**22 dicembre 2026 · [Curvatura di una pagina](tasks/leggi-curvatura-pagina.md).** La correzione usa la geometria delle righe e conserva il JPEG di base. Verificati il cursore in Cabina e la riapertura sul simulatore iPad e i rimandi nel PDF su una pagina sintetica letta da Vision. Il riconoscimento della singola pagina è la base della correzione dei due lati nel [libro aperto](tasks/leggi-libro-aperto.md).
+
+**22 dicembre 2026 · [Regola foto](tasks/leggi-regola-foto.md).** Giacomo ha approvato ADR 0053, i tre packet e le prove in ordine. In Studente sono disponibili in locale i cursori per l’anteprima e la conferma senza nuovo scatto. [Regole per le pagine e riscontri](ordine-testo-studente.md). Prova nativa su simulatore iPad con scheda sintetica. Nessun aggiornamento del dispositivo in questa fase.
+
+**22 dicembre 2026 · [Originale e copia di lettura](tasks/leggi-ocr-doppia-immagine.md).** Giacomo ha approvato in chat ADR 0052, prove e ordine. Implementati riduzione del retro, filtro Apple, scelte in Cabina e confronto reversibile per pagina. [Prove e limiti](ordine-testo-studente.md). Le vecchie letture mantengono il proprio OCR. [Aggiornamento locale iPad](tasks/studente-ipad-ocr.md) eseguito dalla 1.1 (14) alla 1.1 (15). Avvio verificato, metadati dei 37 file IndexedDB invariati. Superate 348 prove di Studente sul banco iPad, 179 copie allineate e controllo privacy dei 296 file o membri. Nessuna pubblicazione. Da provare la resa su carta sottile e con segni a matita.
+
+**22 dicembre 2026 · [Menu a bolla](tasks/studente-menu-bolla.md) e [collegamenti dalla catena](tasks/mappa-collega-al-tocco.md).** Giacomo ha approvato entrambi, in quest’ordine. Le scelte di Studia, Leggi e Biblioteca conservano valori ed eventi dei moduli, anche per Classe, ramo e angolo delle domande. In Mappa si seleziona il nodo di partenza, poi si tocca la catena e il secondo nodo o si trascina la freccia dalla catena. «Inverti direzione» aggiorna la frase e mantiene la spiegazione. La sovrapposizione dei nodi conserva il verso precedente. Il collegamento viene salvato alla conferma.
+
+Superate tutte le 346 prove di Studente con il banco iPad attivo. Le 179 copie condivise sono allineate. Verifiche aggiuntive su pagine sintetiche in WebKit e simulatore iPadOS 26.5. Nella prova in orizzontale «Nuvole possono produrre Pioggia» è rimasto dopo la riapertura insieme ai nove legami iniziali. Build Release verificata sul simulatore. Il confronto tra filtri per il testo in trasparenza è una proposta di ricerca. Nessun cambiamento all’OCR o alla guida e nessuna distribuzione da questo intervento.
+
+**22 dicembre 2026 · Correzioni su iPad, ADR 0049 e 0050 approvati.** In [Studia](tasks/studia-menu-albero.md) il tocco apre il menu di Albero. Su iPadOS 26.5 il menu finiva anche fuori schermo. Guida invariata su richiesta di Giacomo. In [Evidenzia e Parole](tasks/lettura-gomma-parole.md) la Gomma toglie un segno recuperabile, il Cestino chiede conferma per eliminare la voce con i suoi legami. In [Mappa](tasks/lettura-collega-cabina.md) si può rimuovere un collegamento o scegliere la destinazione per area. La Cabina gestisce il collegamento automatico al centro, spento all’inizio. [Flash e ritaglio](tasks/leggi-luce-libro.md), [ordine del testo](tasks/leggi-ordine-del-testo.md) per le pagine nuove e [voce e carattere](tasks/biblioteca-font-voce.md) restano locali. Le letture esistenti conservano le fonti.
+
+Superate 338 prove di Studente con il banco iPad attivo, 179 copie allineate e build Release Xcode su copia isolata per simulatore. Verificati anche menu e cancellazioni con riapertura, voci native e cambio di carattere. Per la prova fisica restano la luce, la piega di un libro e l’ascolto di due voci italiane. Segnalato ad «ADMIN restyle» che i sorgenti sono pronti per l’aggiornamento del dispositivo. Nessuna nuova distribuzione da questo intervento.
+
+**22 dicembre 2026 · [Scheda App Store e privacy](APP-STORE.md).** Giacomo ha confermato il completamento dell’elaborazione della 1.1 (13), poi ha autorizzato la scheda Chrome già aperta e la sola verifica beta. Dopo il ricaricamento del gruppo esterno TESTER, TestFlight mostra «Test in corso» per la 1.1 (13), due tester e la 1.1 (3) ancora disponibile. Notifica automatica attiva. La scheda italiana dello Store conserva la 1.0 (1) respinta. Sottotitolo, testo promozionale, descrizione, parole chiave e dieci schermate iPad risultano salvati. Nessun nuovo invio pubblico. Pubblicata e confrontata con la [copia locale](sito/mappai/privacy/index.html) l’[informativa del 22 dicembre](https://insegnai.ch/mappai/privacy/).
+
+Per l’invio pubblico restano la verifica del link privacy dentro l’app, la scelta della build coerente con la scheda e del tipo di rilascio, e la risposta alla richiesta 2.1 con video su iPad reale. Le note di ottobre presumevano due demo preinstallate. L’IPA della 1.1 (13) ha un elenco demo vuoto. La scaletta e la traccia per il revisore sono in [APP-STORE.md](APP-STORE.md). La galleria e i due fogli stampabili si trovano nella cartella locale esclusa da Git `resources/app-store/`.
 
 **22 dicembre 2026 · [Build 1.1 (13)](tasks/studente-distribuzione-testflight.md).** La build da `db14d4c` è stata installata e avviata sull’iPad Pro sopra la 1.1 (12), con i sette percorsi e le dimensioni dei file IndexedDB invariati. Passano 299 prove di Studente e il controllo delle 179 copie condivise. L’archivio per Organizer esclude i simboli di debug delle dipendenze con percorsi locali. Controllo privacy superato sull’IPA effettivo di Xcode. Organizer conferma «App upload complete» per la 1.1 (13). La consegna e il collaudo sono registrati su `main` di MappAI-studente.
 
@@ -653,7 +677,7 @@ uscire e rientrare: `vista.json` scritto, la mappa del docente intatta.
 npm test                                   # riuso-divergenza (hash contro MappAI re) · studia-core (validaSchema)
 node tools/sincronizza.js                  # copie verbatim; --verifica per il solo confronto
 python3 tools/estrai-index.py --confronta  # i blocchi di index.html contro MappAI: uguale / DIVERSO
-node tools/vault-json.js "~/Documents/MappAI - file/Mappe/4R/Scienze/Elettricità - MM" 4R/Scienze
+node tools/vault-json.js "$CARTELLA_MAPPA_DI_PROVA" 4R/Scienze
 npm run serve                              # poi http://localhost:8766/index.html?vault=dev/vault.json
 ```
 

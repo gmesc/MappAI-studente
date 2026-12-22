@@ -1,7 +1,7 @@
 /* Consegna alla Biblioteca soltanto documenti interi. La sorgente vive in File. */
 (function () {
     'use strict';
-    function crea({elementi, db, plugin, linguaIniziale}) {
+    function crea({elementi, db, plugin, filtri, linguaIniziale}) {
         const {t, scelta} = elementi;
         const Camera = window.MappAIInquadraCamera;
         let inCorso, lingua;
@@ -31,7 +31,7 @@
                 stato(t('Scelta e preparazione del PDF…','Choosing and preparing the PDF…'),true);
                 const lettura = await Camera.importaPDF(plugin(), lingua, (n, totale) => {
                     if (attiva()) stato(t('Pagina ','Page ') + n + ' / ' + totale,true);
-                });
+                }, filtri());
                 if (!lettura || !attiva()) return;
                 const {pagine} = lettura;
                 try {

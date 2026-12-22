@@ -12,6 +12,8 @@
     function monta({el,t,bottone,scelta}, linguaDocumento) {
         const V = window.MappAIInquadraVoce;
         const sintesi = window.speechSynthesis;
+        const plugin = V.nativo();
+        let versione = 0;
         let lingua = linguaDocumento || t('it','en');
         let inAscolto = false;
         const corpo = el('div','il-voci');
@@ -42,33 +44,50 @@
         }));
         corpo.append(riga,esempio,stato);
 
-        function aggiorna() {
-            const disponibili = V.locali(sintesi,lingua);
+        async function aggiorna() {
+            const corrente = ++versione;
+            let disponibili;
+            if (plugin) {
+                opzioni.disabled = esempio.disabled = true;
+                try { disponibili = (await plugin.vociLocali({lingua})).voci; }
+                catch (_) { disponibili = []; }
+                if (corrente !== versione) return;
+            } else disponibili = V.locali(sintesi,lingua);
             opzioni.replaceChildren(new Option(t('Automatica','Automatic'),''));
             const presi = new Set();
             for (const v of disponibili) {
                 const id = V.identificatore(v);
                 if (presi.has(id)) continue;
                 presi.add(id);
-                opzioni.append(new Option(v.name + ' · ' + v.lang,id));
+                const qualita = v.qualita === 'premium' ? ' · Premium' :
+                    v.qualita === 'enhanced' ? t(' · Migliorata',' · Enhanced') : '';
+                opzioni.append(new Option(v.name + ' · ' + v.lang + qualita,id));
             }
             const scelta = V.preferita(lingua);
             opzioni.value = presi.has(scelta) ? scelta : '';
             opzioni.disabled = !disponibili.length;
-            esempio.disabled = !disponibili.length || !window.SpeechSynthesisUtterance;
-            stato.textContent = disponibili.length ? '' :
+            esempio.disabled = !disponibili.length || (!plugin && !window.SpeechSynthesisUtterance);
+            const mancante = scelta && opzioni.value === '';
+            stato.textContent = disponibili.length ? (mancante ?
+                t('La voce scelta non è più disponibile. Uso una voce locale automatica.',
+                  'The selected voice is unavailable. Using an automatic local voice.') : '') :
                 t('Nessuna voce locale per questa lingua. Controlla le voci nelle impostazioni dell’iPad.',
                   'No local voice for this language. Check voices in iPad Settings.');
         }
 
         opzioni.addEventListener('change', () => {
             voce.ferma();
+            stato.textContent = '';
             V.scegli(lingua,opzioni.value);
         });
+        function riapri() { if (!document.hidden) aggiorna(); }
+        document.addEventListener('visibilitychange',riapri);
         sintesi?.addEventListener?.('voiceschanged',aggiorna);
         aggiorna();
         return {corpo, chiudi() {
             voce.ferma();
+            versione++;
+            document.removeEventListener('visibilitychange',riapri);
             sintesi?.removeEventListener?.('voiceschanged',aggiorna);
         }};
     }

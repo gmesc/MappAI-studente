@@ -259,7 +259,7 @@ async function creaVaultSenzaNodi(opts, mode) {
         if (o.vaultPath) fail('La cartella del progetto non è più disponibile.');
     }
     const annuale = info.projectsBaseDir && await window.destinazioneProgetto(info, {
-        titolo: title, materia: ctx.materia, classe: cls, allievo, profiloId
+        titolo: title, materia: ctx.materia, classe: o.anno && cls && !cls.year ? { ...cls, year: o.anno } : cls, allievo, profiloId
     }, vaults);
     if (annuale) {
         check();
@@ -298,6 +298,9 @@ window.MappAIChatMaterialiVault = (() => {
     const nomeAperte = /^Scheda-chat-([a-zA-Z0-9][a-zA-Z0-9_-]{0,127})\.html$/;
     const nomeSintesi = /^Sintesi-chat-([a-zA-Z0-9][a-zA-Z0-9_-]{0,127})\.html$/;
     const indiceAperte = 'Materiale Studio/Sorgenti/Indice-aperte-chat.json';
+    // ADR 0051. Nelle sorgenti private del progetto, fuori dai file per gli allievi.
+    // L'identità sopravvive a una rinomina e una copia con un altro ID non viene adottata.
+    const indiceManuali = 'Materiale Studio/Sorgenti/Raccolta-manuale.json';
     let coda = Promise.resolve();
 
     function inOrdine(work) {
@@ -392,7 +395,7 @@ window.MappAIChatMaterialiVault = (() => {
     }
     function registraTitolo(html, set) {
         const meta = '<meta name="mappai-chat-summary" content="' +
-            encodeURIComponent(JSON.stringify({ id: set.id, title: set.title })) + '">';
+            encodeURIComponent(JSON.stringify({ id: set.id, title: set.title, bozzaVuota: set.bozzaVuota })) + '">';
         if (!html.includes('</head>')) throw new Error('Sintesi non leggibile.');
         return html.replace('</head>', () => meta + '</head>');
     }
@@ -402,6 +405,9 @@ window.MappAIChatMaterialiVault = (() => {
         const body = /<div class="bs-body">([\s\S]*?)<\/div>\s*(?:<div class="bs-footer|<script|<\/body)/i.exec(html);
         if (!body || info?.id !== id || !info.title?.trim()) throw new Error('Identità o corpo della sintesi non leggibile.');
         const blocks = core().blocksFromHtml(body[1]).filter(block => core().isReadableBlock(block));
+        if (!blocks.length && info.bozzaVuota && id.startsWith('manuale_')) {
+            blocks.push({ tag: 'p', html: '', chatItemId: id });
+        }
         if (!blocks.length || blocks.some(block => !block.chatItemId)) throw new Error('Sezioni della sintesi non riconoscibili.');
         return { id, title: info.title, mode: 'summary', blocks, relPath: relSintesi(id) };
     }
@@ -552,7 +558,7 @@ window.MappAIChatMaterialiVault = (() => {
         }));
         return { sheets: sheets.filter(Boolean), summaries };
     }
-    async function apriVault(vaultPath, data, mid, banco) {
+    async function apriVault(vaultPath, data, mid, banco, assertCurrent) {
         if (data?.extractionMode !== mode || !window.MappAIFilesCore.idProgettoValido(data.projectId)) throw new Error('Progetto di materiali non valido.');
         const body = appState.db, path = appState.activeVaultPath, projectId = StorageManager.currentProjectId;
         const { sheets, summaries } = await caricaMateriali(vaultPath, testata(data));
@@ -568,6 +574,7 @@ window.MappAIChatMaterialiVault = (() => {
         const id = await StorageManager.adottaVault.call(binding, vaultPath, position, { gesto: 'apri', idCartella: data.projectId,
             ...(data.progetto && { progetto: data.progetto }), vuota: false });
         if (id !== data.projectId) throw new Error('Impossibile aprire il progetto con la sua identità.');
+        if (assertCurrent) check({ assertCurrent });
         if (appState.db !== body || appState.activeVaultPath !== path || StorageManager.currentProjectId !== projectId) throw new Error('Il progetto aperto è cambiato.');
         if (window.MappAIDocEditor?.hasUnsaved?.()) throw new Error('Salva o chiudi il documento aperto in ELABORA.');
         if (appState.layoutMode === 'studio') { window.MappAIStudioView?.exit(); appState.layoutMode = 'default'; }
@@ -602,7 +609,76 @@ window.MappAIChatMaterialiVault = (() => {
         if (!r?.success || (o.projectId && r.data.projectId !== o.projectId)) throw new Error('Il progetto non è disponibile.');
         const mid = o.type === 'summary' ? 'disk:' + relSintesi(o.documentId) : (o.type === 'open' ? 'oq:' : 'set:') + o.documentId;
         const banco = o.bancoChat ? { ref: reviewRef(o.vaultPath, r.data.projectId, mid), itemId: o.bancoItemId } : null;
-        return apriVault(o.vaultPath, r.data, mid, banco);
+        return apriVault(o.vaultPath, r.data, mid, banco, o.assertCurrent);
+    }
+    async function raccoltaManuale(o) {
+        const { classId, className, discipline } = o.context;
+        const cls = window.MappAIClasses.get(classId);
+        if (!cls || cls.name !== className || !discipline) throw new Error('Classe o materia non disponibile.');
+        const anno = window.MappAIFilesCore.annoProgetto(cls.year || window.MappAITeacherProfile?.data?.anno);
+        const inventario = await window.electronAPI.getAllVaults();
+        check(o);
+        const raccolte = [];
+        for (const v of inventario) {
+            const p = v.progetto;
+            if (v.extractionMode !== mode || p?.tipo !== 'classe' || p.destinatario !== classId ||
+                p.materia !== discipline || p.anno !== anno) continue;
+            const text = await leggiFacoltativo(v.fullPath, indiceManuali);
+            if (text && JSON.parse(text).projectId === v.projectId) raccolte.push(v);
+        }
+        check(o);
+        if (raccolte.length > 1) throw new Error('Più raccolte manuali nella stessa destinazione.');
+        const v = raccolte[0];
+        if (v) return { projectId: v.projectId, vaultPath: v.fullPath, anno };
+        let n = Date.now();
+        while (inventario.some(r => r.projectId === 'proj_' + n)) n++;
+        const projectId = 'proj_' + n;
+        const title = window.t?.('man_collection', 'Materiali manuali') || 'Materiali manuali';
+        const { folderPath } = await creaVaultSenzaNodi({ ...o, projectId, title, language: o.context.language || 'it', anno }, mode);
+        check(o);
+        const mark = await scrivi(folderPath, indiceManuali, JSON.stringify({ projectId }), true);
+        if (mark !== null && JSON.parse(mark).projectId !== projectId) throw new Error('Destinazione non disponibile.');
+        return { projectId, vaultPath: folderPath, anno };
+    }
+    function bozzaManuale(type, title, id) {
+        const base = { id, title };
+        if (type === 'summary') return { ...base, mode: 'summary', bozzaVuota: true, blocks: [{ tag: 'p', html: '', chatItemId: id }] };
+        if (type === 'open') return { ...base, mode: 'open', type: 'Domande aperte', editedAt: Date.now(),
+            items: core().withChatItemIds([{ question: '', guide: '', lines: 4, areas: [] }]) };
+        const flash = type === 'flashcards';
+        const label = type === 'poll' ? tipoSet.mc : tipoSet[type];
+        if (!label) throw new Error('Tipo di materiale non disponibile.');
+        const item = flash ? { front: '', back: '' } : {
+            q: '', options: type === 'tf' ? ['Vero', 'Falso'] : ['', '', '', ''], correct: '', explanation: '',
+            ...(type === 'poll' && { modalitaCartoncini: 'sondaggio' })
+        };
+        return { ...base, mode: flash ? 'flashcard' : 'quiz', type: label, cartonciniAttivi: false,
+            items: core().withChatItemIds([item]), date: new Date().toISOString() };
+    }
+    async function creaManuale(o) {
+        check(o);
+        const { vaultPath, projectId, anno } = await raccoltaManuale(o);
+        const documentId = 'manuale_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        const ref = { vaultPath, projectId, documentId };
+        const data = await datiProgetto(ref);
+        const p = data.progetto;
+        if (p?.tipo !== 'classe' || p.destinatario !== o.context.classId || p.materia !== o.context.discipline || p.anno !== anno) {
+            throw new Error('Classe o materia cambiate.');
+        }
+        const set = bozzaManuale(o.type, o.title, documentId);
+        const { sheets, summaries } = await caricaMateriali(vaultPath, testata(data));
+        const stessoTipo = set.mode === 'summary' ? summaries : set.mode === 'open' ? sheets :
+            data.studySets.filter(s => s.type === set.type &&
+                (s.items[0]?.modalitaCartoncini === 'sondaggio') === (o.type === 'poll'));
+        if (stessoTipo.some(s => s.title === set.title)) throw Object.assign(new Error(), { code: 'manual_duplicate' });
+        check(o);
+        // Lo stesso salvataggio locale degli editor, senza inviare una bozza vuota al modello.
+        await scriviDocumento(vaultPath, set, testata(data), true, () => check(o));
+        window.MappAIVaults?.segnala('materiali-generati', { vaultPath });
+        try {
+            check(o);
+            return await open({ ...ref, type: o.type, assertCurrent: o.assertCurrent });
+        } catch (e) { throw Object.assign(e, { code: 'manual_stored' }); }
     }
     async function registroCorrente(ref) {
         const data = await datiProgetto(ref);
@@ -631,6 +707,13 @@ window.MappAIChatMaterialiVault = (() => {
         return { ok: true };
     }
     return {
+        apriManuale: o => inOrdine(() => creaManuale(o)).then(r => mostraInElabora(r).catch(() => false)),
+        paragrafoIniziale(html, relPath) {
+            const id = nomeSintesi.exec(relPath.split('/').pop())?.[1];
+            if (!id?.startsWith('manuale_')) return null;
+            try { return leggiSintesi(html, id).blocks.find(b => b.html === '') || null; }
+            catch { return null; }
+        },
         async save(o) {
             const { ref, start } = await inOrdine(() => salva(o));
             // La rete sta fuori dalla coda delle scritture: ELABORA può aprire

@@ -4,7 +4,7 @@
     'use strict';
     const M = window.MappAIInquadraMappaCore;
     function monta({elementi, contenuto, progetto, aggiorna, precedente, ripristina, opzioni, raccolta, testata, raggiungi, avvisa}) {
-        const {t,el,bottone,icona,opzione} = elementi;
+        const {t,el,bottone,icona} = elementi;
         const {aree} = raccolta;
         const campi = window.MappAIInquadraCampi.crea({elementi,aree,lingua:opzioni.lingua});
         let aperta = false, tavola, editor, pannello, indicazione, rivedi, centro, bozza = '';
@@ -19,7 +19,7 @@
             editor.classList.toggle('il-senza-etichette',!visibili);
         });
         etichette.setAttribute('aria-pressed','true');
-        function sospendi() { centro?.sospendi(); }
+        function sospendi() { centro?.sospendi(); tavola?.interrompi(); }
         const indice = window.MappAIInquadraIndice.crea({elementi,progetto,cambia,aree,seleziona,raggiungi,sospendi});
         function comando(nome, simbolo, azione) {
             const b = bottone('',azione);
@@ -42,9 +42,7 @@
             });
             const nota = el('p','il-aiuto',t('Le parole si dispongono vicino alla loro area. Sarai tu a collegarle.',
                 'Keywords are placed near their area. You choose how to connect them.'));
-            let creaRami = false;
-            const rami = opzione(t('Collega le aree al centro','Link areas to the center'), false, v=>{creaRami=v;});
-            corpo.append(el('strong','',progetto().mappa.centro),nota,legenda,nuova,rami);
+            corpo.append(el('strong','',progetto().mappa.centro),nota,legenda,nuova);
             function elenca() {
                 legenda.replaceChildren();
                 for (const area of progetto().aree) {
@@ -56,14 +54,12 @@
                     legenda.append(b);
                 }
                 nuova.hidden = !aree.libera();
-                rami.hidden = !progetto().aree.some(a => !progetto().mappa.legami.some(l => l.target===a.id && !l.isCross));
                 if (corpo.isConnected) window.safeCreateIcons?.();
             }
             elenca();
-            const r = await aree.finestra(t('Quali aspetti vuoi raccontare?','Which topics would you like to explore?'),
+            await aree.finestra(t('Quali aspetti vuoi raccontare?','Which topics would you like to explore?'),
                 'palette',corpo,{conferma:prima?t('Apri mappa','Open map'):t('Fatto','Done'),
                     annulla:t('Lo decido dopo','Decide later')});
-            if (r?.azione==='ok' && creaRami) cambia(M.rami(progetto()));
             if (aperta) disegna();
         }
         function avvia() {
@@ -132,12 +128,19 @@
             indicazione.setAttribute('role','status');
             tavola = window.MappAIInquadraTavola.crea({
                 elementi,progetto,cambia,etichette,scegli:seleziona,modifica:legami.modifica,
-                aggancia(n, vicino) {
-                    const l = progetto().mappa.legami.find(l=>l.target===n.id && l.source===vicino.id);
+                aggancia(n, vicino, dallaCatena) {
+                    const da = dallaCatena ? n : vicino, a = dallaCatena ? vicino : n;
+                    const l = progetto().mappa.legami.find(l=>l.source===da.id && l.target===a.id);
                     if (l) return legami.modifica(l);
-                    return legami.collega(n.id,vicino.id);
+                    return legami.collega(n.id,vicino.id,undefined,dallaCatena);
                 },
-                anteprima(n,vicino) {
+                anteprima(n,vicino,dallaCatena) {
+                    if (dallaCatena) {
+                        indicazione.hidden=false;
+                        indicazione.textContent=vicino ? n.label+' → '+vicino.label :
+                            t('Tocca il secondo nodo','Tap the second concept');
+                        return;
+                    }
                     if (!vicino) { indicazione.hidden=true; return; }
                     indicazione.hidden = false;
                     const lv = vicino.level == null ? '' : t(' · Livello ',' · Level ') + (vicino.level + 1);
@@ -211,8 +214,10 @@
             raccolta.dipingi();
             return true;
         }
-        const legami = window.MappAIInquadraLegami.crea({elementi,campi,aree,progetto,cambia,seleziona});
-        return {avvia, chiudi, aperta:()=>aperta, annulla, barra, sospendi, distruggi};
+        function collegaAree() { cambia(M.rami(progetto())); }
+        const legami = window.MappAIInquadraLegami.crea({elementi,campi,aree,progetto,cambia,seleziona,
+            stile:()=>contenuto.dataset.nodi});
+        return {avvia, chiudi, collegaAree, aperta:()=>aperta, annulla, barra, sospendi, distruggi};
     }
     window.MappAIInquadraMappa = {monta};
 })();

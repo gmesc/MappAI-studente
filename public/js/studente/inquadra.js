@@ -136,6 +136,12 @@
         let biblioteca, volume, modifica = false, sezione = destinazione, salvataggio = null, inUscita = false;
         let erroreSalva = null, pagineModificate = false;
         let progetto = K.nuovo(), revisioneAttiva = null;
+        // Annulla può ripristinare una fonte anche dopo l'aggiunta di pagine.
+        // La cronologia segue il documento aperto e non si salva in Biblioteca.
+        const cronologia = [];
+        function paginaProtetta(indice) {
+            return K.usata(progetto,indice) || cronologia.some(p => K.usata(p,indice));
+        }
         function aggiorna(p) {
             if (opzioni.verifica || chiuso || !progettoAttivo()) return;
             progetto = p;
@@ -254,6 +260,7 @@
             pagine.push(...nuove);
             volume = scheda;
             const sospeso = Archivio.recupera(scheda);
+            cronologia.length = 0;
             progetto = sospeso || salvato || K.nuovo();
             ultimoSegno = JSON.stringify(scheda.punto);
             opzioni.lingua = scheda.lingua;
@@ -296,6 +303,7 @@
             if (chiuso) return;
             volume = null;
             progetto = K.nuovo();
+            cronologia.length = 0;
             erroreSalva = null;
             pagineModificate = false;
             pagine.length = 0;
@@ -351,7 +359,7 @@
             if (occupato || chiuso || inUscita) return;
             if (salvataggio && !await salvataggio) return;
             if (occupato || chiuso || inUscita) return;
-            if (come === 'rifai' && K.usata(progetto, lettore.indice())) {
+            if (come === 'rifai' && paginaProtetta(lettore.indice())) {
                 lettore.pausa();
                 const conferma = await window.MappAIModal.open({
                     titolo:t('Pagina con parole chiave', 'Page with keywords'), icona:'bookmark', taglia:'s', invio:false,
@@ -377,10 +385,19 @@
             avvisa('');
             contenuto.setAttribute('aria-busy', 'true');
             try {
-                const foto = await Camera.scatta(plugin(), { ...opzioni, multipla: come !== 'rifai' && opzioni.multipla,
+                const foto = await Camera.scatta(plugin(), { ...opzioni, ...preferenzeLettura.filtri(),
+                    ...preferenzeLettura.opzioniFoto(come === 'rifai'), multipla: come !== 'rifai' && opzioni.multipla,
                     interfaccia: inInglese() ? 'en' : 'it' });
                 if (!foto.length || chiuso) return;
-                const nuove = foto.map(({dati, foto}) => ({ dati, foto, pagina: Core.pagina(dati) }));
+                if (come === 'rifai' && foto.length !== 1) throw {code:'INCOMPLETA'};
+                const nuove = foto.map(f => ({ ...f, pagina: Core.pagina(f.dati) }));
+                // Verifica un'immagine alla volta. Nessuna pagina sostituita o
+                // aggiunta finché entrambe le copie dei due lati sono leggibili.
+                for (const f of nuove) {
+                    await Camera.verificaFoto(f.foto,f.dati);
+                    if (f.originale) await Camera.verificaFoto(f.originale,f.dati);
+                    if (chiuso) return;
+                }
                 const indice = come === 'rifai' ? lettore.indice() : pagine.length;
                 pagine.splice(indice, come === 'rifai' ? 1 : 0, ...nuove);
                 pagineModificate = modifica = !opzioni.verifica;
@@ -392,6 +409,35 @@
                 occupato = false;
                 contenuto.removeAttribute('aria-busy');
             }
+        }
+        async function regola(indice) {
+            if (occupato || chiuso || inUscita) return;
+            const foglio = pagine[indice];
+            occupato = true;
+            try {
+                return await window.MappAIInquadraRegola.apri({
+                    elementi, plugin:plugin(), foglio, protetta:paginaProtetta(indice), lingua:opzioni.lingua,
+                    errore:biblioteca.errore, salvaFiltri:preferenzeLettura.salvaFiltri,
+                    async conferma(nuovoFoglio, rileggi) {
+                        if (salvataggio) await salvataggio;
+                        if (modifica && !await salva()) throw erroreSalva;
+                        await scrittura;
+                        if (chiuso || pagine[indice] !== foglio) throw {code:'CAMBIATA'};
+                        nuovoFoglio.pagina = rileggi ? Core.pagina(nuovoFoglio.dati) : foglio.pagina;
+                        if (rileggi && foglio.pagina.blocchi.length && !nuovoFoglio.pagina.blocchi.length) throw {code:'OCR'};
+                        if (!opzioni.verifica) {
+                            const punto = rileggi ? {indice,blocco:0,da:0} : lettore.posizione();
+                            const nuove = pagine.slice();
+                            nuove[indice] = nuovoFoglio;
+                            // Il lettore cambia solo dopo il commit della transazione IndexedDB.
+                            volume = await biblioteca.db.salva({scheda:volume,titolo:volume.titolo,
+                                lingua:opzioni.lingua,pagine:nuove,progetto,punto});
+                            ultimoSegno = JSON.stringify(punto);
+                        }
+                        pagine[indice] = nuovoFoglio;
+                    }
+                });
+            } finally { occupato = false; }
         }
         function testata(indice) {
             const mostraMappa = contenuto.classList.contains('il-in-mappa');
@@ -418,7 +464,7 @@
             contenuto.replaceChildren();
             lettore = window.MappAIInquadraLettore.monta({
                 contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna,
-                comandiProgetto, preferenzeLettura,
+                comandiProgetto, preferenzeLettura, cronologia, regola:plugin()?.regolaFoto ? regola : null,
                 progetto: !opzioni.verifica && progettoAttivo() ? () => progetto : null, aggiorna
             });
             aggiornamento();
@@ -428,7 +474,22 @@
             const home = el('div', 'il-inizio');
             const scatta = bottone(t('Fotografa', 'Take a photo'), () => acquisisci(), 'il-fotografa il-primario');
             scatta.prepend(icona('camera'));
-            const suggerimento = el('p', 'il-consiglio', t('Inquadra i quattro angoli del foglio. L’iPad scatta da solo.', 'Show all four corners. Your iPad takes the photo automatically.'));
+            const suggerimento = el('p','il-consiglio');
+            function indica(tipo,separa) {
+                if (tipo === 'aperto') {
+                    suggerimento.textContent = separa
+                        ? t('Inquadra entrambe le pagine con il dorso al centro. Se la piega è poco visibile, la foto resta intera.',
+                            'Frame both pages with the spine in the middle. If the fold is unclear, the photo stays whole.')
+                        : t('Inquadra il libro aperto. La foto resterà un’unica pagina.',
+                            'Frame the open book. The photo will stay on a single page.');
+                } else if (tipo === 'libro') {
+                    suggerimento.textContent = t('Inquadra una pagina alla volta, compreso il margine vicino al dorso.',
+                        'Frame one page at a time, including the margin by the spine.');
+                } else {
+                    suggerimento.textContent = t('Inquadra i quattro angoli del foglio. L’iPad scatta da solo.',
+                        'Show all four corners. Your iPad takes the photo automatically.');
+                }
+            }
             const righe = el('div', 'il-scelte');
             const nota = el('p', 'il-nota');
             function modalita() {
@@ -439,6 +500,7 @@
             nota.setAttribute('role', 'status');
             righe.append(
                 scelta(t('Lingua del foglio','Page language'), [['it','Italiano'],['de','Deutsch'],['fr','Français'],['en','English']], opzioni.lingua, v => { opzioni.lingua = v; }),
+                preferenzeLettura.sceltaFoto(indica),
                 opzione(t('Guida vocale','Voice guidance'), opzioni.voce, v => { opzioni.voce = v; }),
                 opzione(t('Più pagine','Multiple pages'), opzioni.multipla, v => { opzioni.multipla = v; }),
                 opzione(t('Modalità verifica','Test mode'), opzioni.verifica, v => { opzioni.verifica = v; modalita(); testata(); })
@@ -498,7 +560,7 @@
                 avviso.hidden = true;
                 box.querySelector('.mm-console__area').replaceChildren(avviso, contenuto);
                 biblioteca = window.MappAIInquadraBiblioteca.crea({
-                    elementi, contenuto, avvisa, leggi, plugin, linguaIniziale:() => opzioni.lingua, suElenco:aggiornaAzioni
+                    elementi, contenuto, avvisa, leggi, plugin, filtri:preferenzeLettura.filtri, linguaIniziale:() => opzioni.lingua, suElenco:aggiornaAzioni
                 });
                 if (sezione === 'biblioteca') elenco();
                 else inizio();

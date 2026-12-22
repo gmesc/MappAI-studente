@@ -26,7 +26,7 @@ test('L’archivio riapre il JPEG, i dati OCR e il punto corretto dopo il salvat
         const db = MappAIInquadraArchivio.crea();
         const dati = {width:1200,height:1600,lines:[{text:'Città',confidence:1,box:[0,0,.4,.1]}]};
         const foglio = {dati,foto:new Blob([new Uint8Array([255,216,255,217])],{type:'image/jpeg'})};
-        const op = {titolo:'Prova',lingua:'it',pagine:[foglio,foglio],punto:{indice:0}};
+        const op = {titolo:'Prova',lingua:'it',pagine:[{...foglio,originale:new Blob(['base'],{type:'image/jpeg'})},foglio],punto:{indice:0}};
         const a = await db.salva(op);
         const b = await db.salva(op);
         await db.segno(a, {indice:1,blocco:0,da:2});
@@ -45,10 +45,10 @@ test('L’archivio riapre il JPEG, i dati OCR e il punto corretto dopo il salvat
         const viste = (await db.lista()).map(v => v.titolo);
         const cestino = await db.lista(true);
         const r = await db.sposta(cestino[0],false);
-        return {punto:scheda.punto, testo:pagine[1].dati.lines[0].text, bytes:[...new Uint8Array(await pagine[0].foto.arrayBuffer())],
+        return {base:await pagine[0].originale.text(),singola:!pagine[1].originale,punto:scheda.punto, testo:pagine[1].dati.lines[0].text, bytes:[...new Uint8Array(await pagine[0].foto.arrayBuffer())],
             viste,cestino:cestino.length,id:r.id, traccia:JSON.stringify(localStorage).includes('Città')};
     },salvato);
-    assert.deepEqual(dati,{punto:{indice:1,blocco:0,da:2},testo:'Città',bytes:[255,216,255,217],viste:['Test'],cestino:1,id:salvato.a.id,traccia:false});
+    assert.deepEqual(dati,{base:"base",singola:true,punto:{indice:1,blocco:0,da:2},testo:'Città',bytes:[255,216,255,217],viste:['Test'],cestino:1,id:salvato.a.id,traccia:false});
     assert.deepEqual(p.esterne, []);
 });
 

@@ -86,6 +86,20 @@ import PDFKit
         precondition(documento.page(at: 1)!.numberOfCharacters == 0)
         let ocr = try LetturaPDF.converti(documento.page(at: 1)!, lingua: "en")
         verifica(ocr, contiene: "river")
+        let spenta = try LetturaPDF.converti(documento.page(at: 1)!, lingua: "en",
+                                             filtri: .init(debleed:false, documento:false))
+        precondition(testo.originale == nil && spenta.originale == nil && ocr.originale == spenta.jpeg)
+        verifica(spenta, contiene: "river")
+        // Alla riapertura il lettore deve poter distinguere PDF nativo e
+        // scansione anche quando i filtri spenti producono una sola copia.
+        func ingresso(_ pagina: PaginaOCR) throws -> PaginaOCR {
+            try JSONDecoder().decode(PaginaOCR.self,from:JSONEncoder().encode(pagina))
+        }
+        let selezionabile = try ingresso(testo.pagina)
+        let scansione = try ingresso(spenta.pagina)
+        precondition(selezionabile.origine == .testoPDF && selezionabile.filtri == nil)
+        precondition(scansione.origine == .scansione && scansione.filtri == .init(retro:0, apple:0))
+        precondition(ocr.pagina.filtri == .init(retro:65, apple:42))
         let ruotata = try LetturaPDF.converti(documento.page(at: 2)!, lingua: "it")
         precondition(ruotata.pagina.width > ruotata.pagina.height)
         verifica(ruotata, contiene: "ruotata")

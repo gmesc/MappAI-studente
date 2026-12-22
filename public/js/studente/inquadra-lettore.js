@@ -17,8 +17,8 @@
         if (r.left < a.left || r.right > a.right)
             area.scrollLeft += r.left - a.left - (a.width - r.width) * .5;
     }
-    function monta({ contenuto, pagine, indice, opzioni, elementi, acquisisci, avvisa, testata, ripresa, segna,
-        comandiProgetto, preferenzeLettura, progetto, aggiorna }) {
+    function monta({ contenuto, pagine, indice, opzioni, elementi, acquisisci, regola, avvisa, testata, ripresa, segna,
+        comandiProgetto, preferenzeLettura, progetto, aggiorna, cronologia = [] }) {
         const { t, el, bottone, alterna, icona } = elementi;
         let pagina, url, punto, vista = 'originale', stato = 'ferma', distrutto = false;
         let promemoria, daRiprendere = false, staEvidenziando = false;
@@ -101,12 +101,32 @@
         const precedente = comando(t('Pagina precedente','Previous page'), () => paginaA(indice - 1), 'chevron-left');
         const successiva = comando(t('Pagina successiva','Next page'), () => paginaA(indice + 1), 'chevron-right');
         const numero = el('span', 'il-numero');
+        // Un confronto locale alla pagina, senza ricaricare OCR, zoom o rimandi.
+        function mostraFoto(base) {
+            if (distrutto) return;
+            const foglio = pagine[indice];
+            const nuovo = URL.createObjectURL(base ? foglio.originale : foglio.foto);
+            immagine.src = nuovo;
+            foto.classList.toggle('il-senza-filtri',base);
+            if (url) URL.revokeObjectURL(url);
+            url = nuovo;
+        }
         async function apriCabina(titolo) {
             mappa?.sospendi();
             const scelta = await aspetto.apri(titolo, [
+                ...(regola ? [{id:'regola',etichetta:t('Regola foto','Adjust photo'),icona:'sliders-horizontal'}] : []),
                 {id:'rifai', etichetta:t('Rifai foto','Retake photo'), icona:'camera'},
                 {id:'aggiungi', etichetta:t('Aggiungi pagina','Add page'), icona:'file-plus-2'}
-            ], opzioni.lingua);
+            ], opzioni.lingua, () => { if (!distrutto) mappa?.collegaAree(); },
+                // La base curva si confronta nella bozza senza sovrapporre le coordinate raddrizzate.
+                pagine[indice].originale && !pagine[indice].dati.curvatura ? {attivo:foto.classList.contains('il-senza-filtri'), mostra:mostraFoto} : null);
+            if (!distrutto && scelta?.azione === 'regola') {
+                const esito = await regola(indice);
+                if (distrutto || !esito) return;
+                if (esito.rileggi) paginaA(indice);
+                else mostraFoto(false);
+                return;
+            }
             if (!distrutto && (scelta?.azione === 'rifai' || scelta?.azione === 'aggiungi'))
                 return acquisisci(scelta.azione);
         }
@@ -166,9 +186,7 @@
             paginaA(fonte.pagina, {blocco, da});
             if (vista === 'testo') mostra('entrambi');
         }
-        // Parole e Mappa modificano lo stesso progetto. La cronologia rimane
-        // in memoria solo per queste pagine e non entra nel salvataggio.
-        const cronologia = [];
+        // Parole e Mappa condividono la cronologia del progetto aperto.
         const modifiche = {
             progetto,
             precedente: () => cronologia.at(-1),
@@ -176,6 +194,8 @@
             aggiorna(p) {
                 const prima = progetto();
                 if (p === prima) return;
+                if (preferenzeLettura.stile.collegaAree && p.mappa && (!prima.mappa || prima.aree !== p.aree))
+                    p = window.MappAIInquadraMappaCore.rami(p,prima);
                 if (!prima.mappa && p.mappa) cronologia.length = 0;
                 else {
                     cronologia.push(prima);
@@ -204,7 +224,7 @@
             voce.pausa();
             avvisa('');
             try {
-                const pdf = await import('./inquadra-pdf.js?v=importa-pdf-1');
+                const pdf = await import('./inquadra-pdf.js?v=20261222-gomma-1');
                 if (attiva()) await pdf.esporta({p,inMappa,elementi,finestra:raccolta.aree.finestra,
                     stile:contenuto.dataset.nodi,pagine:inMappa ? [] : pagine.slice(),attiva});
             } catch (e) {
@@ -289,18 +309,27 @@
             for (const b of pagina.blocchi) {
                 const par = bottone('', () => paragrafo(b));
                 par.className = 'il-paragrafo';
+                let precedente, fine=0;
                 for (const r of b.righe) {
                     const linea = el('span', 'il-riga');
                     if (r.incerta) linea.classList.add('il-incerta');
                     for (const v of r.parole) {
+                        // Una parola sillabata ha due coordinate sulla foto
+                        // ma un solo bersaglio nel testo ricomposto.
+                        if (v.da < fine && precedente) {
+                            parole.set(v,precedente);
+                            if (r.incerta) precedente.classList.add('il-incerta');
+                            continue;
+                        }
                         const span = el('span', 'il-parola', v.testo);
                         span.parola = v;
                         parole.set(v, span);
-                        if (linea.firstChild) linea.append(' ');
+                        if (v.da > fine) linea.append(' ');
+                        fine=v.a;
+                        precedente=span;
                         linea.append(span);
                     }
-                    if (par.firstChild) par.append(' ');
-                    par.append(linea);
+                    if (linea.firstChild) par.append(linea);
                 }
                 brano.append(par);
             }
@@ -319,12 +348,10 @@
             daRiprendere = false;
             pagina = pagine[i].pagina;
             testata(i);
-            if (url) URL.revokeObjectURL(url);
-            url = URL.createObjectURL(pagine[i].foto);
+            mostraFoto(false);
             immagine.width = pagina.width;
             immagine.height = pagina.height;
             immagine.alt = t('Pagina fotografata ', 'Photographed page ') + (i + 1);
-            immagine.src = url;
             const vuota = !pagina.blocchi.length;
             modo.bottone.disabled = vuota;
             azione.disabled = rate.disabled = vuota;

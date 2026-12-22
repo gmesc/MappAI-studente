@@ -1155,7 +1155,7 @@
            testata tornava un blocco e i suoi tre pezzi si impilavano su tre
            righe alte 153px invece di 76 (misurato). Un id batte una classe per
            costruzione, quindi la regola non si rompe se il foglio si riordina. */
-        #ap-topbar { --ap-ctl-h:40px; --ap-ctl-fondo:#f4f4f4; position:fixed; top:0; left:0; right:0; background:#fff; border-bottom:1px solid #e2e8f0; padding:8px 14px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; z-index:100; font-size:calc(12px * var(--ap-ui-k)); }
+        #ap-topbar { --ap-ctl-h:40px; --ap-ctl-fondo:#f1f4f8; position:fixed; top:0; left:0; right:0; background:#fff; border-bottom:1px solid #e2e8f0; padding:8px 14px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; z-index:100; font-size:calc(12px * var(--ap-ui-k)); }
         #ap-spacer { height:var(--ap-hdr-h, calc(52px * var(--ap-ui-k))); }
         .ap-cmd { display:flex; gap:8px; flex:0 0 auto; max-width:100%; flex-wrap:wrap; justify-content:flex-end; margin-inline-start:auto; }
         .ap-cmd button, .ap-seg { border:0; padding-inline:0; background:var(--ap-ctl-fondo); color:#475569; cursor:pointer; }
@@ -1173,7 +1173,7 @@
         #ap-topbar .ap-play.on { background:${accentColor}; color:#fff; }
         #ap-topbar .ap-play.on:hover:enabled { background:#4338ca; color:#fff; }
         #ap-topbar button:active:enabled, #ap-topbar .ap-play.on:active { background:#e0e7ff; color:${accentColor}; }
-        #ap-topbar button:disabled { color:#64748b; background:#f1f5f9; cursor:default; }
+        #ap-topbar button:disabled { color:#64748b; background:var(--mm-toolbar-fondo, #f1f4f8); cursor:default; }
         #ap-topbar button:focus-visible { outline:2px solid #ea580c; outline-offset:2px; }
         #ap-topbar .ap-seg:focus-visible { outline-offset:-3px; }
         #ap-topbar .ap-play.on:focus-visible:not(:active) { outline-color:#fff; }

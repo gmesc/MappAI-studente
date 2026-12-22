@@ -138,7 +138,7 @@ body.sd-odys .sd-sec-h { font-family:'OpenDyslexic',Verdana,sans-serif; }
 .sd-btn { border:none; border-radius:8px; padding:6px 14px; cursor:pointer; font:bold 11px var(--doc-font, 'Space Mono', monospace); }
 .sd-btn-ghost { background:#fff; color:${accent}; border:1px solid var(--mm-bordo, #cbd5e1); }
 .sd-btn-ghost.on { background:#eef2ff; }
-.sd-btn-close { background:#f1f5f9; color:#475569; }
+.sd-btn-close { background:var(--mm-toolbar-fondo, #f1f4f8); color:#475569; }
 ${window.MappAIDocBar?.stileComando?.('.sd-btn') || ''}
 .sd-btn-ghost.on { color:${accent}; }
 .sd-read-panel { position:fixed; top:54px; right:14px; background:#fff; border:1px solid var(--mm-bordo, #cbd5e1); border-radius:14px; padding:12px 16px; z-index:101; box-shadow:0 12px 34px rgba(15,23,42,.14); min-width:236px; }

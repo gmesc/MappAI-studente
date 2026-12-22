@@ -3,7 +3,11 @@ import AVFoundation
 
 final class ScattoController: UIViewController {
     var completa: ((Bool, String?) -> Void)?
-    var consegna: ((String, String, @escaping (Bool) -> Void) -> Void)?
+    var consegna: (([[String:String]], @escaping (Bool) -> Void) -> Void)?
+    var filtri = Foglio.Filtri()
+    var tipo = Foglio.TipoPagina.automatico
+    var intensita = 100
+    var separa = false
     var lingua = "it"
     var inglese = false
     var automatica = true
@@ -17,6 +21,7 @@ final class ScattoController: UIViewController {
     private let camera = Ripresa()
     private var guida = Guida()
     private var ritaglio = true
+    private var flash = Flash.assente
     private var orientamento: UIInterfaceOrientation = .unknown
     private let voce = AVSpeechSynthesizer()
     private var avviso: DispatchWorkItem?
@@ -26,6 +31,7 @@ final class ScattoController: UIViewController {
     override func loadView() { view = schermo }
     override func viewDidLoad() {
         super.viewDidLoad()
+        schermo.flash.addTarget(self, action: #selector(cambiaFlash), for: .touchUpInside)
         schermo.fine.addTarget(self, action: #selector(esci), for: .touchUpInside)
         schermo.modo.addTarget(self, action: #selector(modo), for: .touchUpInside)
         schermo.voce.addTarget(self, action: #selector(assistente), for: .touchUpInside)
@@ -37,6 +43,13 @@ final class ScattoController: UIViewController {
         centro.addObserver(self, selector: #selector(interrotta), name: UIApplication.didEnterBackgroundNotification, object: nil)
         centro.addObserver(self, selector: #selector(interrotta), name: AVCaptureSession.wasInterruptedNotification, object: camera.sessione)
         centro.addObserver(self, selector: #selector(interrotta), name: AVCaptureSession.runtimeErrorNotification, object: camera.sessione)
+        centro.addObserver(self, selector: #selector(spegniFlash), name: UIApplication.willResignActiveNotification, object: nil)
+        camera.aggiornamentoFlash = { [weak self] stato in
+            guard let self = self, self.stato != .chiuso else { return }
+            self.flash = stato
+            self.guida = Guida()
+            self.comandi()
+        }
         camera.misura = { [weak self] in self?.mostra($0, dimensione: $1, fuoco: $2) }
         camera.acquisita = { [weak self] in self?.elabora($0) }
         camera.configura { [weak self] ok in
@@ -72,6 +85,7 @@ final class ScattoController: UIViewController {
     private func comandi() {
         let pronto = stato == .attesa
         let cambio = stato == .cambio
+        schermo.mostraFlash(flash, pronto: pronto, inglese: inglese)
         schermo.fine.setTitle(pagine == 0 ? (inglese ? "Cancel" : "Annulla") : (inglese ? "Done" : "Fine"), for: .normal)
         schermo.pagina.text = multipla
             ? (inglese ? "Pages taken · \(pagine)" : "Pagine acquisite · \(pagine)")
@@ -85,6 +99,15 @@ final class ScattoController: UIViewController {
         schermo.scatto.isEnabled = pronto || cambio || stato == .riprova
         schermo.fine.isEnabled = stato != .chiuso && (pagine == 0 || stato != .elaborazione)
     }
+
+    @objc private func cambiaFlash() {
+        guard stato == .attesa, schermo.flash.isEnabled else { return }
+        schermo.flash.isEnabled = false
+        guida = Guida()
+        camera.illumina(flash != .acceso)
+    }
+
+    @objc private func spegniFlash() { camera.illumina(false) }
 
     @objc private func esci() { completa?(pagine == 0, nil) }
 
@@ -168,28 +191,34 @@ final class ScattoController: UIViewController {
         guard let dati = dati else { riprova(); return }
         avvisa(multipla ? (inglese ? "Page captured" : "Pagina fotografata") :
                     (inglese ? "You can put the iPad down" : "Puoi appoggiare l’iPad"))
-        let lingua = self.lingua, ritaglio = self.ritaglio
+        let lingua = self.lingua, ritaglio = self.ritaglio, filtri = self.filtri
+        let tipo = self.tipo, intensita = self.intensita, separa = self.separa
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             autoreleasepool {
                 guard let foto = CIImage(data: dati, options: [.applyOrientationProperty: true]),
-                      let risultato = try? Foglio.acquisisci(foto, lingua: lingua, ritaglia: ritaglio),
-                      let codificata = try? JSONEncoder().encode(risultato.pagina),
-                      let json = String(data: codificata, encoding: .utf8) else {
+                      let lati = try? Foglio.acquisisciPagine(foto,lingua:lingua,ritaglia:ritaglio,filtri:filtri,
+                                                              tipo:tipo,intensita:intensita,separa:separa),
+                      let pagine = try? lati.map({ lato -> [String:String] in
+                          let json = try JSONEncoder().encode(lato.pagina)
+                          return ["dati":String(decoding:json,as:UTF8.self),
+                                  "jpeg":lato.jpeg.base64EncodedString(),
+                                  "originale":lato.originale?.base64EncodedString() ?? ""]
+                      }) else {
                     DispatchQueue.main.async { [weak self] in self?.riprova() }
                     return
                 }
-                let jpeg = risultato.jpeg.base64EncodedString()
                 DispatchQueue.main.async { [weak self] in
                     guard let self = self, self.stato == .elaborazione else { return }
-                    self.consegna?(json, jpeg) { [weak self] ok in
+                    self.consegna?(pagine) { [weak self] ok in
                         guard let self = self, self.stato == .elaborazione else { return }
                         guard ok else { self.completa?(false, "INCOMPLETA"); return }
-                        self.pagine += 1
+                        self.pagine += pagine.count
                         if self.multipla {
                             self.stato = .cambio
                             self.comandi()
-                            self.avvisa(self.inglese ? "Change the page, then tap Next page. Or tap Done." :
-                                            "Cambia foglio e tocca Pagina successiva. Oppure tocca Fine.")
+                            let coppia = pagine.count == 2 ? (self.inglese ? "Two pages. " : "Due pagine. ") : ""
+                            self.avvisa(coppia + (self.inglese ? "Change the page, then tap Next page. Or tap Done." :
+                                            "Cambia foglio e tocca Pagina successiva. Oppure tocca Fine."))
                         } else { self.completa?(false, nil) }
                     }
                 }
@@ -209,6 +238,7 @@ final class ScattoController: UIViewController {
         NotificationCenter.default.removeObserver(self)
         avviso?.cancel()
         voce.stopSpeaking(at: .immediate)
+        camera.aggiornamentoFlash = nil
         camera.arresta()
         camera.misura = nil
         camera.acquisita = nil

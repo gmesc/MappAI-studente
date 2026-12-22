@@ -57,14 +57,93 @@
         function opzioniArea() {
             return [['',senza], ...progetto().aree.map(a => [a.id,a.nome])];
         }
+        // Una sola bolla nel livello superiore del dialogo. La tastiera può
+        // chiudersi dopo il tocco e cambiare ancora lo spazio utilizzabile.
+        function bolla({nome,trigger,menu,bottoni,colonne=1,destra=false}) {
+            menu.setAttribute('popover','auto');
+            menu.setAttribute('role','menu');
+            menu.setAttribute('aria-label',nome);
+            // Il secondo tocco sullo stesso pulsante appartiene alla bolla.
+            // Senza il legame nativo il browser la chiude già al pointerup.
+            trigger.popoverTargetElement = menu;
+            trigger.setAttribute('aria-haspopup','menu');
+            trigger.setAttribute('aria-expanded','false');
+            function chiudi() {
+                if (!menu.matches(':popover-open')) return;
+                menu.hidePopover();
+                trigger.focus({preventScroll:true});
+            }
+            let eventi;
+            menu.addEventListener('beforetoggle', e => {
+                trigger.setAttribute('aria-expanded',String(e.newState === 'open'));
+                if (e.newState === 'closed') eventi?.abort();
+            });
+            function posiziona() {
+                if (!menu.matches(':popover-open')) return;
+                const a = trigger.getBoundingClientRect(), v = window.visualViewport;
+                const x = v?.offsetLeft || 0, y = v?.offsetTop || 0;
+                const dx = x+(v?.width || innerWidth)-8, fondo = y+(v?.height || innerHeight)-8;
+                const sopra = a.top-y-14, sotto = fondo-a.bottom-6;
+                const altezza = Math.max(64, Math.min(480, Math.max(sopra,sotto)));
+                menu.style.maxHeight = altezza + 'px';
+                const m = menu.getBoundingClientRect();
+                const sx = destra ? a.right-m.width : a.left;
+                const alto = sotto < m.height && sopra > sotto ? a.top-6-m.height : a.bottom+6;
+                menu.style.left = Math.max(x+8, Math.min(sx,dx-m.width)) + 'px';
+                menu.style.top = Math.max(y+8, Math.min(alto,fondo-m.height)) + 'px';
+            }
+            function apri(estremo) {
+                if (!menu.matches(':popover-open')) {
+                    menu.showPopover();
+                    eventi = new AbortController();
+                    const opt = {signal:eventi.signal};
+                    window.addEventListener('resize',posiziona,opt);
+                    window.visualViewport?.addEventListener('resize',posiziona,opt);
+                    window.visualViewport?.addEventListener('scroll',posiziona,opt);
+                    trigger.closest('.mm-body')?.addEventListener('scroll',posiziona,opt);
+                    trigger.closest('.mm-box')?.addEventListener('animationend',posiziona,opt);
+                }
+                posiziona();
+                const iniziale = estremo === 'ultimo' ? bottoni.at(-1) : estremo === 'primo' ? bottoni[0] :
+                    bottoni.find(b => b.getAttribute('aria-checked') === 'true');
+                const scelto = iniziale || bottoni[0];
+                scelto.focus({preventScroll:true});
+                scelto.scrollIntoView({block:'nearest'});
+                requestAnimationFrame(posiziona);
+            }
+            trigger.addEventListener('click', e => {
+                e.preventDefault();
+                if (menu.matches(':popover-open')) chiudi();
+                else apri();
+            });
+            trigger.addEventListener('keydown', e => {
+                if (!['ArrowDown','ArrowUp'].includes(e.key)) return;
+                e.preventDefault();
+                apri(e.key === 'ArrowUp' ? 'ultimo' : 'primo');
+            });
+            menu.addEventListener('keydown', e => {
+                if (e.key === 'Tab') { chiudi(); return; }
+                const i = bottoni.indexOf(document.activeElement);
+                const passo = colonne === bottoni.length ? 1 : colonne;
+                const sposta = {ArrowDown:passo, ArrowUp:-passo, ArrowRight:1, ArrowLeft:-1};
+                let b;
+                if (e.key === 'Home') b = bottoni[0];
+                else if (e.key === 'End') b = bottoni.at(-1);
+                else if (Object.hasOwn(sposta,e.key)) {
+                    const n = bottoni.length;
+                    b = bottoni[(i + sposta[e.key] + n) % n];
+                }
+                if (b) { e.preventDefault(); b.focus(); }
+            });
+            return chiudi;
+        }
         function menuArea({nome, valore, tutte, soloSimboli = false, seleziona}) {
             const p = progetto();
             const scelte = tutte ? [[null,tutte], ...opzioniArea()] : opzioniArea();
             const contenitore = el('div','il-menu-area');
             const menu = el('div','il-menu-aree' + (soloSimboli ? ' il-menu-simboli' : ''));
-            menu.setAttribute('popover','auto');
-            menu.setAttribute('role','menu');
-            menu.setAttribute('aria-label',nome);
+            const colonne = soloSimboli ? Math.min(scelte.length,3) : 1;
+            if (soloSimboli) menu.style.setProperty('--colonne',colonne);
             function presenta(b, id, etichetta) {
                 if (id !== null) {
                     const stile = K.stile(p,id);
@@ -75,19 +154,11 @@
                 if (!soloSimboli) b.append(el('span','',etichetta));
             }
             const corrente = scelte.find(([id]) => id === valore) || scelte[0];
-            const trigger = bottone('', () => {
-                if (menu.matches(':popover-open')) chiudi();
-                else apri();
-            }, 'il-scelta-area');
+            const trigger = bottone('',null,'il-scelta-area');
             presenta(trigger,...corrente);
             trigger.append(icona('chevron-down'));
-            trigger.setAttribute('aria-haspopup','menu');
-            trigger.setAttribute('aria-expanded','false');
             if (soloSimboli) trigger.setAttribute('aria-label',nome + ': ' + corrente[1]);
             else trigger.setAttribute('aria-description',nome);
-            menu.addEventListener('beforetoggle', e => {
-                trigger.setAttribute('aria-expanded',String(e.newState === 'open'));
-            });
             const bottoni = scelte.map(([id,etichetta]) => {
                 const scelta = bottone('', () => {
                     chiudi();
@@ -100,42 +171,7 @@
                 scelta.tabIndex = -1;
                 return scelta;
             });
-            function chiudi() {
-                if (!menu.matches(':popover-open')) return;
-                menu.hidePopover();
-                trigger.focus({preventScroll:true});
-            }
-            function apri(estremo) {
-                menu.showPopover();
-                const a = trigger.getBoundingClientRect(), m = menu.getBoundingClientRect();
-                const bordo = window.visualViewport?.height || window.innerHeight;
-                const sinistra = soloSimboli ? a.right-m.width : a.left;
-                menu.style.left = Math.max(8,Math.min(sinistra,window.innerWidth-m.width-8)) + 'px';
-                menu.style.top = Math.max(8,Math.min(a.bottom+6+m.height > bordo && a.top-6 >= m.height ?
-                    a.top-6-m.height : a.bottom+6, bordo-m.height-8)) + 'px';
-                const iniziale = estremo === 'ultimo' ? bottoni.at(-1) : estremo === 'primo' ? bottoni[0] :
-                    bottoni.find(b => b.getAttribute('aria-checked') === 'true');
-                (iniziale || bottoni[0]).focus();
-            }
-            trigger.addEventListener('keydown', e => {
-                if (!['ArrowDown','ArrowUp'].includes(e.key)) return;
-                e.preventDefault();
-                apri(e.key === 'ArrowUp' ? 'ultimo' : 'primo');
-            });
-            menu.addEventListener('keydown', e => {
-                if (e.key === 'Tab') { chiudi(); return; }
-                const i = bottoni.indexOf(document.activeElement);
-                const passo = soloSimboli ? 3 : 1;
-                const sposta = {ArrowDown:passo, ArrowUp:-passo, ArrowRight:1, ArrowLeft:-1};
-                let b;
-                if (e.key === 'Home') b = bottoni[0];
-                else if (e.key === 'End') b = bottoni.at(-1);
-                else if (Object.hasOwn(sposta,e.key)) {
-                    const n = bottoni.length;
-                    b = bottoni[(i + sposta[e.key] % n + n) % n];
-                }
-                if (b) { e.preventDefault(); b.focus(); }
-            });
+            const chiudi = bolla({nome,trigger,menu,bottoni,colonne,destra:soloSimboli});
             menu.append(...bottoni);
             contenitore.append(trigger,menu);
             return {contenitore, trigger};
@@ -190,7 +226,7 @@
             aggiorna(p);
             return prima?.id || p.aree.at(-1).id;
         }
-        return { chip, area, libera, opzioniArea, menuArea, finestra, oggetto, senza };
+        return { chip, area, libera, opzioniArea, menuArea, bolla, finestra, oggetto, senza };
     }
     window.MappAIInquadraAree = { crea };
 })();

@@ -48,6 +48,28 @@
         if (area && !tema(p,area)) rifiuta('AREA');
         return {...p, voci:p.voci.map(x => x.id === id ? {...x, titolo, area} : x)};
     }
+    // Ogni fonte ha il proprio segno. Senza indicatore, anche le fonti
+    // delle letture precedenti restano visibili.
+    function sotto(p, pagina, parola) {
+        const trovate = [];
+        for (const voce of p.voci) voce.fonti.forEach((fonte, indice) => {
+            if (fonte.cancellata || fonte.pagina !== pagina) return;
+            if (fonte.parti.some(r => r.blocco === parola.blocco && r.da <= parola.da && r.a >= parola.a))
+                trovate.push({voce,fonte,indice});
+        });
+        return trovate;
+    }
+    function segna(p, id, indice, visibile) {
+        const voce = p.voci.find(v => v.id === id);
+        const fonte = voce?.fonti[indice];
+        if (!fonte || Boolean(fonte.cancellata) === !visibile) return p;
+        const fonti = voce.fonti.slice();
+        const nuova = {...fonte};
+        if (visibile) delete nuova.cancellata;
+        else nuova.cancellata = true;
+        fonti[indice] = nuova;
+        return {...p, voci:p.voci.map(v => v === voce ? {...v,fonti} : v)};
+    }
     function aggiungi(p, {titolo, area = '', fonte, unisci, distinta}) {
         titolo = testo(titolo,120);
         if (!fonte?.parti?.length || !Number.isInteger(fonte.pagina) || fonte.pagina < 0) rifiuta('FONTE');
@@ -55,7 +77,8 @@
         if (unisci) {
             const v = uguali.find(x => x.id === unisci);
             if (!v) rifiuta('PAROLA');
-            if (v.fonti.some(f => f.pagina === fonte.pagina && JSON.stringify(f.parti) === JSON.stringify(fonte.parti))) return p;
+            const indice = v.fonti.findIndex(f => f.pagina === fonte.pagina && JSON.stringify(f.parti) === JSON.stringify(fonte.parti));
+            if (indice >= 0) return segna(p,v.id,indice,true);
             return {...p, voci:p.voci.map(x => x.id === v.id ? {...x,fonti:[...x.fonti,fonte]} : x)};
         }
         if (uguali.length && !distinta) rifiuta('OMONIMO');
@@ -99,5 +122,5 @@
         }
         return elenco;
     }
-    return { colori, nuovo, tema, stile, filtra, usata, omonimi, area, modifica, aggiungi, selezione, tratti, contesto };
+    return { colori, nuovo, tema, stile, filtra, usata, omonimi, area, modifica, aggiungi, selezione, tratti, contesto, sotto, segna };
 });

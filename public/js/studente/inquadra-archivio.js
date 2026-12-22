@@ -158,8 +158,9 @@
         }
         async function salva({verifica, scheda, titolo, materia, pagine, lingua, punto, progetto}) {
             if (verifica) throw errore('VERIFICA');
+            const jpeg = b => b instanceof Blob && b.type === 'image/jpeg' && b.size > 0;
             if (!pagine?.length || pagine.some(p => !p.dati?.width || !Array.isArray(p.dati.lines) ||
-                !(p.foto instanceof Blob) || p.foto.type !== 'image/jpeg' || !p.foto.size)) throw errore('INCOMPLETA');
+                !jpeg(p.foto) || (p.originale !== undefined && !jpeg(p.originale)))) throw errore('INCOMPLETA');
             return modifica(scheda, ['fogli'], (s, tutte, store) => {
                 if (s.cestino) throw errore('MANCANTE');
                 s.titolo = libero(tutte, titolo, s.id);
@@ -167,7 +168,8 @@
                 s.totale = pagine.length;
                 s.lingua = lingua;
                 s.punto = posizione(punto, s.totale);
-                store('fogli').put({id:s.id, pagine:pagine.map(({dati,foto}) => ({dati, foto}))});
+                store('fogli').put({id:s.id, pagine:pagine.map(({dati,foto,originale}) =>
+                    originale ? {dati,foto,originale} : {dati,foto})});
                 scriviProgetto(s,store,progetto,identificatore());
             });
         }

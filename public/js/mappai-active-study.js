@@ -68,7 +68,7 @@
         (buttons || []).forEach(b => {
             const style = b.primary
                 ? 'background:#4f46e5;color:#fff'
-                : 'background:#f1f5f9;color:var(--mm-testo, #404040)';
+                : 'background:var(--mm-toolbar-fondo, #f1f4f8);color:var(--mm-testo, #404040)';
             btnHtml += `<button type="button" id="${b.id}" style="${style};border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600;margin-left:8px">${b.label}</button>`;
         });
         // opts.icon: icona Lucide SVG accanto al titolo (mai emoji — richiesta utente 11/7/26)

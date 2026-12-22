@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {avvia,vista,avanza} = require('../tools/inquadra/banco.cjs');
+const { scegliInBolla, avvia,vista,avanza} = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip:process.env.MAPPAI_TEST_IPAD !== '1'};
 const pulsante = (p,nome) => p.getByRole('button',{name:nome,exact:true}).last();
 const premi = (p,nome) => pulsante(p,nome).tap();
@@ -12,7 +12,7 @@ async function biblioteca(p) {
 
 async function scegliFile(p, lingua = 'it') {
     await premi(p,'Importa PDF');
-    await p.getByRole('combobox',{name:'Lingua del PDF'}).selectOption(lingua);
+    await scegliInBolla(p.getByRole('combobox',{name:'Lingua del PDF'}),lingua);
     await premi(p,'Scegli da File');
 }
 
@@ -89,5 +89,18 @@ test('Un PDF protetto o uno spazio insufficiente lasciano vuota la Biblioteca e 
     await biblioteca(p);
     await p.locator('.il-libro').getByText('Piante e semi',{exact:true}).waitFor();
     assert.equal(await p.locator('.il-libro').count(),1);
+    assert.deepEqual(p.errori,[]);
+});
+test('Entrambe le pagine del PDF conservano l’ordine di lettura nuovo anche dopo il salvataggio',conChrome,async t=>{
+    const p=await avvia(t,{pdf:true,caso:'libro'});
+    await biblioteca(p);
+    await scegliFile(p);
+    await p.locator('.il-foto img').waitFor();
+    const righe=await p.evaluate(async()=>{
+        const db=window.MappAIInquadraArchivio.crea();
+        const {pagine}=await db.apri((await db.lista())[0].id);
+        return pagine.map(({dati})=>[dati.impaginazione,window.MappAIInquadraCore.pagina(dati).blocchi.map(b=>b.testo)]);
+    });
+    assert.deepEqual(righe,Array(2).fill([2,['Le piante','La fotosintesi usa la luce.','Il suolo ospita radici.']]));
     assert.deepEqual(p.errori,[]);
 });

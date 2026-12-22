@@ -68,7 +68,7 @@
         return selettore + '{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;' +
             'min-inline-size:var(--mm-doc-controllo,40px);min-block-size:var(--mm-doc-controllo,40px);' +
             'border:0;padding-inline:0;border-radius:var(--mm-doc-r,10px);cursor:pointer;' +
-            'background:var(--mm-doc-comando-fondo,#f4f4f4);color:var(--mm-doc-comando-testo,#475569)}\n' +
+            'background:var(--mm-doc-comando-fondo,#f1f4f8);color:var(--mm-doc-comando-testo,#475569)}\n' +
             selettore + '[aria-pressed="true"]{background:var(--mm-doc-comando-hover,#eef2ff);color:var(--mm-doc-comando-accento,#4f46e5)}\n' +
             selettore + ':hover:enabled{background:var(--mm-toolbar-hover-fondo,#4f46e5);color:var(--mm-toolbar-hover-testo,#fff);border:0;box-shadow:none}\n' +
             selettore + ':active:enabled{background:var(--mm-doc-comando-pressione,#e0e7ff)}\n' +

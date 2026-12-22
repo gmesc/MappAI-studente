@@ -8,6 +8,8 @@ final class Ripresa: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVC
     private let video = AVCaptureVideoDataOutput()
     private let foto = AVCapturePhotoOutput()
     private var dispositivo: AVCaptureDevice?
+    private var disponibilita: NSKeyValueObservation?
+    var aggiornamentoFlash: ((Flash) -> Void)?
     private let gestione = DispatchQueue(label: "studente.camera.sessione", qos: .userInitiated)
     private let analisi = DispatchQueue(label: "studente.camera.analisi", qos: .userInitiated)
     private var ultima: TimeInterval = 0
@@ -39,6 +41,17 @@ final class Ripresa: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVC
         video.alwaysDiscardsLateVideoFrames = true
         sessione.addOutput(video)
         dispositivo = d
+        if d.hasTorch {
+            disponibilita = d.observe(\.isTorchAvailable, options: [.new]) { [weak self] _, _ in
+                self?.gestione.async { [weak self] in
+                    guard let self = self, !self.chiusa else { return }
+                    if self.dispositivo?.isTorchAvailable != true {
+                        Flash.imposta(false, su: self.dispositivo)
+                    }
+                    self.notificaFlash()
+                }
+            }
+        }
         if d.isFocusModeSupported(.continuousAutoFocus), (try? d.lockForConfiguration()) != nil {
             d.focusMode = .continuousAutoFocus
             d.unlockForConfiguration()
@@ -51,13 +64,31 @@ final class Ripresa: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVC
             guard !self.chiusa else { return }
             self.sessione.startRunning()
             let ok = self.sessione.isRunning
+            Flash.imposta(false, su: self.dispositivo)
+            self.notificaFlash()
             DispatchQueue.main.async { avviata(ok) }
+        }
+    }
+
+    private func notificaFlash() {
+        let stato = Flash.stato(dispositivo)
+        DispatchQueue.main.async { [weak self] in self?.aggiornamentoFlash?(stato) }
+    }
+
+    func illumina(_ accendi: Bool) {
+        gestione.async {
+            guard !self.chiusa else { return }
+            Flash.imposta(accendi && self.sessione.isRunning && self.richiesta == nil, su: self.dispositivo)
+            self.notificaFlash()
         }
     }
 
     func arresta() {
         gestione.async {
             self.chiusa = true
+            self.disponibilita?.invalidate()
+            self.disponibilita = nil
+            Flash.imposta(false, su: self.dispositivo)
             self.video.setSampleBufferDelegate(nil, queue: nil)
             if self.sessione.isRunning { self.sessione.stopRunning() }
         }
@@ -114,6 +145,8 @@ final class Ripresa: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVC
         gestione.async {
             guard !self.chiusa, self.sessione.isRunning,
                   self.foto.connection(with: .video)?.isActive == true else {
+                Flash.imposta(false, su: self.dispositivo)
+                self.notificaFlash()
                 DispatchQueue.main.async { self.acquisita?(nil) }
                 return
             }
@@ -136,6 +169,8 @@ final class Ripresa: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVC
         gestione.async {
             guard !self.chiusa, self.richiesta == id else { return }
             self.richiesta = nil
+            Flash.imposta(false, su: self.dispositivo)
+            self.notificaFlash()
             DispatchQueue.main.async { self.acquisita?(dati) }
         }
     }

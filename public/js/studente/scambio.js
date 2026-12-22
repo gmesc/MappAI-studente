@@ -55,20 +55,22 @@
     }
 
     /* ── il velo: «Ricevo 12/57 · Sintesi…» con Annulla (ciò che è già scritto resta) ── */
-    var velo = null, annullato = false;
-    function veloApri(titolo) {
-        veloChiudi(); annullato = false;
+    var velo = null;
+    function veloApri(titolo, annulla) {
+        veloChiudi();
         velo = document.createElement('div'); velo.id = 'sc-velo';
         velo.style.zIndex = (MM() && MM().prossimoZ) ? MM().prossimoZ() : 20000;
-        velo.innerHTML = '<div class="sc-velo__box"><div class="sc-velo__t">' + esc(titolo) + '</div><div class="sc-velo__s"></div><div class="sc-velo__b"><div class="sc-velo__f"></div></div>' +
+        velo.innerHTML = '<div class="sc-velo__box"><div class="sc-velo__t">' + esc(titolo) + '</div><div class="sc-velo__s" role="status"></div><div class="sc-velo__b" role="progressbar" aria-label="' + esc(titolo) + '"><div class="sc-velo__f"></div></div>' +
             '<button type="button" class="mm-btn mm-btn--quieto sc-velo__x">' + esc(t('mm_annulla', 'Annulla')) + '</button></div>';
-        velo.querySelector('.sc-velo__x').addEventListener('click', function () { annullato = true; });
+        if (annulla) velo.querySelector('.sc-velo__x').addEventListener('click', annulla);
         document.body.appendChild(velo);
     }
     function veloDici(testo, frazione) {
         if (!velo) return;
         velo.querySelector('.sc-velo__s').textContent = testo || '';
-        velo.querySelector('.sc-velo__f').style.width = Math.round(Math.max(0, Math.min(1, frazione || 0)) * 100) + '%';
+        var percentuale = Math.round(Math.max(0, Math.min(1, frazione || 0)) * 100);
+        velo.querySelector('.sc-velo__b').setAttribute('aria-valuenow', percentuale);
+        velo.querySelector('.sc-velo__f').style.width = percentuale + '%';
     }
     function veloChiudi() { if (velo) { velo.remove(); velo = null; } }
 
@@ -114,34 +116,97 @@
     function blobToB64(b) {
         return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1] || ''); }; fr.onerror = rej; fr.readAsDataURL(b); });
     }
-    /* d = { base, token }; poi() si chiama a fine ricezione con la cartella */
-    function ricevi(d, poi) {
-        ricordaDocente(d);
-        veloApri(t('sc_ricevo_t', 'Ricevo dal docente…'));
-        veloDici(t('sc_leggo', 'Leggo l\'elenco dei file…'), 0);
-        return fetchJson(d.base + '/api/vault?s=' + encodeURIComponent(d.token)).then(function (man) {
-            var piano = SC().pianoRicezione(man, d.base, d.token, FS().ROOT, FC());
-            if (!piano || !piano.files.length) throw new Error('manifest vuoto');
-            var i = 0, fatti = 0;
-            function uno() {
-                if (annullato) return Promise.resolve({ annullato: true, fatti: fatti, piano: piano });
-                if (i >= piano.files.length) return Promise.resolve({ fatti: fatti, piano: piano });
-                var f = piano.files[i++];
-                veloDici(t('sc_ricevo', 'Ricevo') + ' ' + i + '/' + piano.files.length + ' · ' + f.rel.split('/').pop(), fatti / piano.totale);
-                return fetch(f.url).then(function (r) { if (!r.ok) { var e = new Error('http ' + r.status); e.status = r.status; throw e; } return r.blob(); })
-                    .then(blobToB64).then(function (b64) { return FS().scriviRicevuto(piano.dest, f.rel, b64); })
-                    .then(function () { fatti += f.size; return uno(); });
+    // L'inattività si misura tra due blocchi, non dalla partenza del vault.
+    // Anche una fetch senza stream resta annullabile in attesa del corpo.
+    async function scarica(url, signal, rinnova, progresso) {
+        rinnova();
+        var risposta = await fetch(url, { signal: signal, cache: 'no-store' });
+        rinnova();
+        if (!risposta.ok) throw Object.assign(new Error('http'), { status: risposta.status });
+        if (!risposta.body || !risposta.body.getReader) return progresso ? risposta.blob() : risposta.json();
+
+        var lettore = risposta.body.getReader(), parti = [], byte = 0;
+        try {
+            while (true) {
+                var blocco = await lettore.read();
+                if (blocco.done) break;
+                if (!blocco.value.byteLength) continue;
+                rinnova();
+                parti.push(blocco.value);
+                byte += blocco.value.byteLength;
+                if (progresso) progresso(byte);
             }
-            return uno();
-        }).then(function (r) {
-            veloChiudi();
-            if (r.annullato) toast(t('sc_annullato', 'Ricezione interrotta: i file già arrivati restano.'), 'warning');
-            else toast(t('sc_ricevuto', 'Ricevuta la mappa') + ' «' + r.piano.nome + '» · ' + r.piano.files.length + ' ' + t('sc_file', 'file'), 'success');
-            if (poi) poi(r.piano.dest);
-        }).catch(function (e) {
-            veloChiudi();
-            toast(SC().erroreTesto(window.t, e && e.message === 'manifest vuoto' ? { status: 404 } : e), 'error');
-        });
+        } finally { lettore.releaseLock(); }
+        var dati = new Blob(parti);
+        return progresso ? dati : JSON.parse(await dati.text());
+    }
+
+    /* Una ricezione per volta. Se il plugin ha già iniziato a scrivere, quel file
+       può finire sul disco. Dopo lo stop non si inizia un altro file e non si apre la mappa. */
+    var ricezioneInCorso = null;
+    async function ricevi(d, poi) {
+        if (ricezioneInCorso) ricezioneInCorso();
+        var controller = new AbortController(), fase = 'elenco', motivo, timer, termina;
+        var interrotta = new Promise(function (_, reject) { termina = reject; });
+        function interrompi(causa) {
+            if (motivo) return;
+            motivo = causa;
+            termina(new Error(causa));
+            controller.abort();
+        }
+        function annulla() { interrompi('annulla'); }
+        function rinnova() {
+            if (motivo) throw new Error(motivo);
+            clearTimeout(timer);
+            timer = setTimeout(function () { interrompi('scaduto'); }, fase === 'salva' ? 45000 : 20000);
+        }
+        // Il limite resta efficace anche se il trasporto o il plugin ignorano abort().
+        function attendi(p) { return Promise.race([p, interrotta]); }
+        ricezioneInCorso = annulla;
+        veloApri(t('sc_ricevo_t', 'Ricevo dal docente…'), annulla);
+        var piano;
+        try {
+            veloDici(t('sc_leggo', 'Leggo l’elenco dei file…'), 0);
+            var man = await attendi(scarica(d.base + '/api/vault?s=' + encodeURIComponent(d.token), controller.signal, rinnova));
+            piano = SC().pianoRicezione(man, d.base, d.token, FS().ROOT, FC());
+            if (!piano) throw Object.assign(new Error('manifest'), { codice: 'elenco' });
+            if (!piano.files.length) throw Object.assign(new Error('vuoto'), { status: 404 });
+            ricordaDocente(d);
+            var fatti = 0, n = piano.files.length;
+            for (let i = 0; i < n; i++) {
+                fase = 'file';
+                const f = piano.files[i], numero = (i + 1) + '/' + n, nome = f.rel.split('/').pop();
+                let ultimo = -1;
+                function progresso(byte) {
+                    var quota = piano.totale ? (fatti + Math.min(byte, f.size)) / piano.totale : i / n;
+                    var pct = Math.min(99, Math.floor(quota * 100));
+                    if (pct === ultimo) return;
+                    ultimo = pct;
+                    veloDici(t('sc_ricevo', 'Ricevo') + ' ' + numero + ' · ' + pct + '% · ' + nome, pct / 100);
+                }
+                progresso(0);
+                var blob = await attendi(scarica(f.url, controller.signal, rinnova, progresso));
+                fase = 'salva';
+                rinnova();
+                progresso(blob.size);
+                veloDici(t('sc_salvo', 'Salvo') + ' ' + numero + ' · ' + ultimo + '% · ' + nome, ultimo / 100);
+                var b64 = await attendi(blobToB64(blob));
+                rinnova();
+                await attendi(FS().scriviRicevuto(piano.dest, f.rel, b64));
+                fatti += f.size;
+            }
+            veloDici(t('sc_ricevuto', 'Ricevuta la mappa'), 1);
+        } catch (e) {
+            if (ricezioneInCorso !== annulla) return;
+            if (fase === 'elenco' && e && e.name === 'SyntaxError') e = { codice: 'elenco' };
+            toast(SC().erroreRicezione(t, fase, e, motivo), motivo === 'annulla' ? 'warning' : 'error');
+            return;
+        } finally {
+            clearTimeout(timer);
+            if (ricezioneInCorso === annulla) { ricezioneInCorso = null; veloChiudi(); }
+        }
+        toast(t('sc_ricevuto', 'Ricevuta la mappa') + ' «' + piano.nome + '» · ' + piano.files.length + ' ' + t('sc_file', 'file'), 'success');
+        if (poi) poi(piano.dest);
     }
 
     /* ── INVIA ─────────────────────────────────────────────────────────────── */

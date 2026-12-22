@@ -20,14 +20,16 @@ final class ImportazionePDF: NSObject, UIDocumentPickerDelegate, UIAdaptivePrese
     }
 
     let id: String
+    private let filtri: Foglio.Filtri
     private let lingua: String
     private weak var selettore: UIDocumentPickerViewController?
     private var finita = false
     private var documento: Documento? // Solo sulla coda di conversione.
-    var consegna: ((String, String, Int, @escaping (Bool) -> Void) -> Void)?
+    var consegna: ((String, String, String, Int, @escaping (Bool) -> Void) -> Void)?
     var completa: ((Bool, String?, Int, String?) -> Void)?
 
-    init(id: String, lingua: String) {
+    init(id: String, lingua: String, filtri: Foglio.Filtri) {
+        self.filtri = filtri
         self.id = id
         self.lingua = lingua
     }
@@ -103,13 +105,14 @@ final class ImportazionePDF: NSObject, UIDocumentPickerDelegate, UIAdaptivePrese
             do {
                 let risultato = try autoreleasepool {
                     guard let pagina = self.documento?.pdf.page(at: indice) else { throw LetturaPDF.Problema.illeggibile }
-                    let lettura = try LetturaPDF.converti(pagina, lingua: self.lingua)
+                    let lettura = try LetturaPDF.converti(pagina, lingua: self.lingua, filtri:self.filtri)
                     let dati = try JSONEncoder().encode(lettura.pagina)
-                    return (String(decoding: dati, as: UTF8.self), lettura.jpeg.base64EncodedString())
+                    return (String(decoding: dati, as: UTF8.self), lettura.jpeg.base64EncodedString(),
+                            lettura.originale?.base64EncodedString() ?? "")
                 }
                 DispatchQueue.main.async {
                     guard !self.finita else { return }
-                    self.consegna?(risultato.0, risultato.1, totale) { ok in
+                    self.consegna?(risultato.0, risultato.1, risultato.2, totale) { ok in
                         guard !self.finita else { return }
                         if !ok { self.termina(errore: "INCOMPLETA") }
                         else if indice + 1 == totale { self.termina(pagine: totale, titolo: titolo) }

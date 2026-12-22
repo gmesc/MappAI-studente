@@ -29,6 +29,35 @@ html.studente {
   }
 }
 
+/* iPadOS 26.5 scarta l'intera regola condivisa che include ::picker(select).
+   Le coordinate del nodo sono già calcolate da Studio. Il percorso usa
+   l'ancora della briciola o le coordinate calcolate dalla console. */
+@supports not selector(::picker(select)) {
+  html.studente #sv-ctxmenu,
+  html.studente.manifesto .mn-bric-menu[role="menu"] {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    inline-size: max-content;
+    min-inline-size: 9rem;
+    max-inline-size: min(22rem, 100vw - 16px);
+    max-block-size: min(22rem, 100dvh - 16px);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    padding: 4px;
+    color: var(--mm-testo);
+    background: var(--mm-fondo);
+    border: var(--mm-bordo-spessore) solid var(--mm-bordo);
+    border-radius: var(--mm-r-btn);
+    box-shadow: 0 5px 16px rgba(15, 23, 42, .14);
+  }
+  html.studente.manifesto .mn-bric-menu[role="menu"]:not(.mn-bric-menu--coordinate) {
+    position-area: bottom span-right;
+    justify-self: start;
+    margin-block: 5px;
+  }
+}
+
 /* Il messaggio sulle mappe di prova lascia liberi i comandi della testata. */
 html.studente #toast-container {
   top: auto;

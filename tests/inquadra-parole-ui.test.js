@@ -36,6 +36,8 @@ test('Parole chiave filtra e assegna le aree con due menu a bolla', conChrome, a
     const dialogo = p.getByRole('dialog',{name:'Parole chiave'});
     const modifica = dialogo.getByRole('button',{name:'Modifica area',exact:true});
     await dialogo.getByText('Area tematica:',{exact:true}).waitFor();
+    assert.equal(await modifica.count(),0);
+    await premi(p,'Modifica');
     assert.ok(await modifica.isDisabled());
     const misure = await dialogo.evaluate(d => [d.getBoundingClientRect().width,
         parseFloat(getComputedStyle(d).getPropertyValue('--mm-l'))]);
@@ -58,9 +60,27 @@ test('Parole chiave filtra e assegna le aree con due menu a bolla', conChrome, a
     const selettore = dialogo.getByRole('button',{name:/^Area di vento/});
     assert.equal(await selettore.evaluate(b => getComputedStyle(b).paddingRight),'10px');
     await selettore.tap();
+    assert.equal(await selettore.getAttribute('aria-expanded'),'true');
+    await selettore.tap();
+    assert.equal(await selettore.getAttribute('aria-expanded'),'false');
+    assert.equal(await dialogo.getByRole('menu').count(),0);
+    await selettore.tap();
+    await dialogo.getByText('Area tematica:',{exact:true}).tap();
+    assert.equal(await selettore.getAttribute('aria-expanded'),'false');
+    await selettore.tap();
     const sceltaArea = dialogo.getByRole('menu',{name:'Area di vento'}).getByRole('menuitemradio',{name:'Fenomeni',exact:true});
     assert.equal(await sceltaArea.innerText(),'');
     assert.equal(await sceltaArea.locator('svg').count(),1);
+    const op = await sceltaArea.boundingBox();
+    assert.ok(op.width === op.height && op.height >= 44);
+    await p.setViewportSize({width:768,height:1024});
+    await p.waitForFunction(()=>{
+        const b = document.querySelector('.il-menu-simboli:popover-open');
+        if (!b) return false;
+        const m=b.getBoundingClientRect(), a=b.previousElementSibling.getBoundingClientRect();
+        return m.right<=innerWidth && m.bottom<=innerHeight && m.left>=0 && m.top>=0 &&
+            Math.abs(m.right-a.right)<2 && Math.min(Math.abs(m.bottom-a.top),Math.abs(m.top-a.bottom))<=8;
+    },null,{timeout:1500});
     await sceltaArea.tap();
     await dialogo.getByText('Non ci sono parole in questa area.').waitFor();
     await dialogo.getByRole('button',{name:'Da sistemare',exact:true}).tap();
@@ -77,7 +97,7 @@ test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapert
     await avanza(p,'Leggi');
     await nuovaArea(p,'Economia','Verde');
     const barra = p.getByRole('complementary',{name:'Evidenziatori'});
-    assert.deepEqual(await barra.getByRole('button').allInnerTexts(),['Da sistemare','Economia','Nuova area']);
+    assert.deepEqual(await barra.getByRole('button').allInnerTexts(),['Da sistemare','Economia','Nuova area','Gomma']);
     assert.equal(await barra.getByRole('button',{name:'Economia'}).getAttribute('aria-pressed'),'true');
     assert.ok(await pulsante(p,'Evidenzia').locator('.lucide-highlighter').isVisible());
     const b = await p.locator('.il-foto img').boundingBox();
@@ -96,6 +116,7 @@ test('Un tratto su foto e testo resta legato alla legenda, anche dopo la riapert
     await premi(p,'Parole');
     await premi(p,'Tutte');
     await p.getByRole('menuitemradio',{name:'Economia',exact:true}).tap();
+    await premi(p,'Modifica');
     await premi(p,'Modifica area');
     await campo(p,'Nome dell’area').fill('Politica');
     await p.getByRole('radio',{name:'Giallo'}).check();
@@ -192,16 +213,15 @@ test('Una parola molto lunga resta leggibile nella conferma e nel ripristino pri
     await campo(p,'Parola chiave').fill(nome);
     await premi(p,'Aggiungi parola');
     await premi(p,'Parole');
-    await premi(p,'Rinomina '+nome);
-    await premi(p,'Togli parola');
+    await premi(p,'Modifica');
+    await premi(p,'Elimina '+nome);
     const senzaTagli = async () => {
         const finestra = p.locator('.il-finestra .mm-body').last();
         assert.equal(await finestra.evaluate(b=>b.scrollWidth<=b.clientWidth+1),true);
     };
-    await campo(p,'Scrivi la parola esatta').waitFor();
+    await pulsante(p,'Elimina').waitFor();
     await senzaTagli();
-    await campo(p,'Scrivi la parola esatta').fill(nome);
-    await premi(p,'Togli');
+    await premi(p,'Elimina');
     await pulsante(p,'Ripristina '+nome).waitFor();
     await senzaTagli();
     await p.keyboard.press('Escape');
@@ -210,5 +230,82 @@ test('Una parola molto lunga resta leggibile nella conferma e nel ripristino pri
     assert.equal(await p.locator('.il-termine').count(),1);
     await p.keyboard.press('Escape');
     assert.equal(await p.locator('.il-tratto').count(),1);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Gomma cancella il tratto scelto in Mista, mantiene i rimandi e consente il ripristino anche dopo la riapertura', conChrome,async t=>{
+    const p=await lettura(t,{width:820,height:1180});
+    await vista(p,'Mista');
+    await avanza(p,'Leggi');
+    for (const seconda of [false,true]) {
+        await tocca(p,'vento');
+        if (seconda) await tocca(p,'seme');
+        await premi(p,'Aggiungi parola');
+    }
+    const segni = p.locator('.il-tratto');
+    assert.equal(await segni.count(),3);
+    await premi(p,'Gomma');
+    await tocca(p,'vento');
+    await p.getByRole('button',{name:/^vento trasporta/}).tap();
+    assert.equal(await segni.count(),1);
+    assert.equal(await p.locator('.il-marcata').count(),1);
+    await premi(p,'Annulla cancellazione');
+    assert.equal(await segni.count(),3);
+    await tocca(p,'seme');
+    assert.equal(await segni.count(),1);
+    const b = await p.locator('.il-foto img').boundingBox();
+    await p.touchscreen.tap(b.x + b.width*.15,b.y + b.height*.18);
+    assert.equal(await segni.count(),0);
+    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
+    await p.locator('.il-foto img').waitFor();
+    assert.equal(await segni.count(),0);
+    await premi(p,'Parole');
+    assert.equal(await p.locator('.il-termine').count(),2);
+    await premi(p,'Modifica');
+    await premi(p,'Ripristina sottolineatura di vento a pagina 1');
+    await premi(p,'Mostra vento a pagina 1');
+    await p.locator('.il-evidenza').waitFor();
+    assert.equal(await segni.count(),1);
+    await avanza(p,'Leggi');
+    await premi(p,'Gomma');
+    await premi(p,'Da sistemare');
+    assert.equal(await pulsante(p,'Gomma').getAttribute('aria-pressed'),'false');
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Modifica mostra i pulsanti quadrati a destra, il rimando è compatto e il cestino chiede solo conferma', conChrome,async t=>{
+    const p=await lettura(t);
+    await vista(p,'Testo');
+    await avanza(p,'Leggi');
+    await tocca(p,'vento');
+    await premi(p,'Aggiungi parola');
+    await premi(p,'Parole');
+    const d=p.getByRole('dialog',{name:'Parole chiave'});
+    await d.waitFor();
+    const azioni=d.locator('.il-termine-testa').getByRole('button');
+    assert.equal(await azioni.count(),1);
+    const rimando = pulsante(p,'Mostra vento a pagina 1');
+    assert.equal(await rimando.innerText(),'pag.1');
+    assert.equal(await rimando.evaluate(b=>getComputedStyle(b).fontSize===getComputedStyle(b.nextElementSibling).fontSize),true);
+    assert.ok((await rimando.boundingBox()).height < 40);
+    await d.locator('.mm-head button:has-text("Modifica") + .mm-close').waitFor();
+    await premi(p,'Modifica');
+    const [area,matita,cestino]=await azioni.evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect().toJSON()));
+    assert.ok(matita.x>area.x && cestino.x>matita.x);
+    assert.ok(matita.width>=44 && matita.width===matita.height && cestino.width===cestino.height);
+    await premi(p,'Rinomina vento');
+    await campo(p,'Parola chiave').fill('Aria');
+    await premi(p,'Aggiorna');
+    await premi(p,'Elimina Aria');
+    await pulsante(p,'Elimina').waitFor();
+    assert.equal(await p.getByRole('dialog').last().getByRole('textbox').count(),0);
+    await premi(p,'Annulla');
+    await pulsante(p,'Elimina Aria').waitFor();
+    await premi(p,'Fine');
+    assert.equal(await azioni.count(),1);
+    assert.equal(await pulsante(p,'Modifica area').count(),0);
     assert.deepEqual(p.errori,[]);
 });

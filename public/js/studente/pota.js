@@ -35,47 +35,63 @@
         });
     }
 
-    /* ── LONG PRESS sui nodi e sulle card (iPad) ─────────────────────────
-       MappAI apre i menu col tasto destro. Sul canvas D3 il tocco lungo esiste
-       (dentro il drag di mappai-d3-render.js) ma d3-drag ferma la propagazione
-       del `touchstart`: un ascoltatore sul contenitore in fase di bolla non lo
-       vede mai (è il perché del primo tentativo fallito, 7/9). Nelle viste di
-       studio (Albero, Fasci, DAG, Focus) le card hanno un menu proprio —
-       Descrizione, Focus vicini/parentela — legato SOLO a `contextmenu`.
-       Qui: fase di CATTURA sul contenitore, 500 ms fermi → si sintetizza un
-       `contextmenu` sul bersaglio (nodo D3 o card) e ci pensano i loro
-       ascoltatori; 15 px di movimento annullano; il click che segue si
-       inghiotte, o aprirebbe la scheda del nodo. Se il drag ha già aperto il
-       menu del canvas, non si apre due volte. */
-    var BERSAGLI = 'g.node-group, svg g[data-op]';
+    /* Le schede di Albero, Fasci, DAG e Focus hanno già un menu contestuale.
+       Sul grafo classico il tocco breve resta invece a disposizione di D3. */
+    var SCHEDE = '#studio-svg g[data-op], #sv-focus-svg g[data-op]';
     function longPressNodi(cont) {
-        var timer = null, pos = null, inghiotti = 0;
-        function stop() { if (timer) { clearTimeout(timer); timer = null; } }
-        cont.addEventListener('touchstart', function (e) {
-            if (e.touches.length !== 1) return;
-            var el = e.target.closest && e.target.closest(BERSAGLI);
-            if (!el) return;
-            var t0 = e.touches[0]; pos = { x: t0.clientX, y: t0.clientY };
+        var gesto = null, ultimo = null;
+        function stop() {
+            if (gesto) clearTimeout(gesto.timer);
+            gesto = null;
+        }
+        function apri(el, x, y) {
+            el.dispatchEvent(new MouseEvent('contextmenu', {
+                bubbles:true, cancelable:true, clientX:x, clientY:y, button:2
+            }));
+        }
+        function completa() {
+            var g = gesto;
             stop();
-            timer = setTimeout(function () {
-                timer = null; inghiotti = Date.now(); window.ignoreNextNodeClick = true;
+            if (!g || !g.el.isConnected) return;
+            ultimo = {el:g.el, quando:Date.now()};
+            if (!g.scheda) {
                 var menu = document.getElementById('context-menu');
-                if (menu && !menu.classList.contains('hidden')) return;      /* il drag l'ha già aperto */
-                try {
-                    el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: pos.x, clientY: pos.y, button: 2 }));
-                } catch (err) { }
-            }, 450);   /* prima dei 500 ms del drag e del gesto lungo di iOS */
-        }, { passive: true, capture: true });
+                if (menu && !menu.classList.contains('hidden')) return;
+                window.ignoreNextNodeClick = true;
+            }
+            apri(g.el,g.x,g.y);
+        }
+        var cattura = {passive:true, capture:true};
+        cont.addEventListener('touchstart', function (e) {
+            stop();
+            ultimo = null;
+            if (e.touches.length !== 1) return;
+            var el = e.target.closest?.(SCHEDE + ', g.node-group');
+            if (!el) return;
+            var t = e.touches[0];
+            gesto = {el:el, scheda:el.matches(SCHEDE), x:t.clientX, y:t.clientY,
+                timer:setTimeout(completa,450)};
+        }, cattura);
         cont.addEventListener('touchmove', function (e) {
-            if (!timer || !pos) return;
-            var t0 = e.touches[0], dx = t0.clientX - pos.x, dy = t0.clientY - pos.y;
-            if (dx * dx + dy * dy > 225) stop();
-        }, { passive: true, capture: true });
-        cont.addEventListener('touchend', stop, { passive: true, capture: true });
-        /* niente stop su `touchcancel`: iOS può annullare il tocco proprio alla soglia del
-           suo gesto lungo (il dito è ancora giù) — il menu deve aprirsi lo stesso */
+            if (!gesto) return;
+            var t = e.touches[0];
+            if (e.touches.length !== 1 || Math.hypot(t.clientX-gesto.x,t.clientY-gesto.y) > 12) stop();
+        }, cattura);
+        cont.addEventListener('touchend', function (e) {
+            if (gesto?.scheda && !e.touches.length) completa();
+            else stop();
+        }, cattura);
+        cont.addEventListener('touchcancel',stop,cattura);
         cont.addEventListener('click', function (e) {
-            if (inghiotti && Date.now() - inghiotti < 700) { e.stopPropagation(); e.preventDefault(); inghiotti = 0; }
+            var el = e.target.closest?.(SCHEDE + ', g.node-group');
+            if (!el) return;
+            // Il click di compatibilità dopo il tocco non deve richiudere il menu.
+            if (ultimo?.el === el && Date.now()-ultimo.quando < 700) {
+                e.stopPropagation(); e.preventDefault(); ultimo = null;
+            } else if (el.matches(SCHEDE) && e.button === 0 && !e.defaultPrevented) {
+                e.stopPropagation();
+                apri(el,e.clientX,e.clientY);
+            }
         }, true);
     }
 

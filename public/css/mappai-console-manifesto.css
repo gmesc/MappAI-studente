@@ -1728,7 +1728,9 @@ html.manifesto.mn-bento-app :is([data-man-sezione="teach"], [data-man-sezione="e
         color: var(--mm-testo); gap: var(--progetti-spazio); padding: var(--mm-btn-pad-testo); min-height: 44px; margin: 0;
         justify-content: flex-start; text-align: start;
         border: none; border-radius: var(--mm-r-btn); font-size: 18px; font-weight: 400; line-height: 1.25;
-        padding-inline-start: var(--progetti-testo);
+        margin-inline: var(--mm-nav-rientro);
+        width: auto;
+        padding-inline-start: calc(var(--progetti-testo) - var(--mm-nav-rientro));
         & > svg { width: var(--progetti-icona); height: var(--progetti-icona); color: inherit; }
         & .mm-nav__dest svg { width: 24px; height: 24px; color: inherit; }
         &:is(:hover,:focus-visible,.is-attiva) { color: var(--mm-testo); font-weight: 700; background: transparent; }

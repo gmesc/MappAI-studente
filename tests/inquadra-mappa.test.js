@@ -181,3 +181,19 @@ test('Togliere una parola elimina solo quel nodo e i legami diretti. Nessun rima
     assert.equal(r.sequenza,p.sequenza);
     assert.equal(K.aggiungi(r,{titolo:'Tributi',fonte:p.voci[0].fonti[0]}).voci.at(-1).id,'p6');
 });
+
+test('Collegamenti automatici rispettano i genitori manuali e i rami staccati. Solo una nuova area ottiene il suo legame',()=>{
+    const p=collega(roma(),'p3','a1','comprende');
+    const q=M.rami(p);
+    assert.equal(q.mappa.legami.length,2);
+    assert.equal(q.mappa.legami[0].source,'p3');
+    const deciso=M.stacca(q,q.mappa.legami[1].id);
+    const ritocco=K.area(deciso,{...deciso.aree[1],nome:'Storia'});
+    assert.equal(M.rami(ritocco,deciso).mappa.legami.length,1);
+    const nuova=K.area(ritocco,{nome:'Ambiente',colore:'azzurro'});
+    const dopo=M.rami(nuova,ritocco);
+    assert.deepEqual(dopo.mappa.legami.map(l=>[l.source,l.target]),[['p3','a1'],['r0',nuova.aree.at(-1).id]]);
+    assert.equal(M.rami(dopo,dopo),dopo);
+    assert.equal(M.rami(roma(),K.nuovo()).mappa.legami.length,2);
+    assert.deepEqual(M.rami(K.nuovo()),K.nuovo());
+});

@@ -63,11 +63,14 @@
         var dest = cartellaDestinazione(m, rootDir);
         if (!dest || !FC || !FC.relVaultStudente) return null;
         var files = [], totale = 0, scartati = 0;
-        (m.files || []).forEach(function (f) {
+        if (!Array.isArray(m.files)) return null;
+        m.files.forEach(function (f) {
             var rel = f && FC.relVaultStudente(f.rel);
             if (!rel) { scartati++; return; }
-            files.push({ rel: rel, url: base + '/vault/' + encodeURIComponent(rel) + '?s=' + encodeURIComponent(token), size: Number(f.size) || 0 });
-            totale += Number(f.size) || 0;
+            var size = Number(f.size);
+            if (!Number.isSafeInteger(size) || size < 0) size = 0;
+            files.push({ rel: rel, url: base + '/vault/' + encodeURIComponent(rel) + '?s=' + encodeURIComponent(token), size: size });
+            totale += size;
         });
         return { dest: dest, nome: nfc(m.nome), files: files, totale: totale, scartati: scartati };
     }
@@ -100,6 +103,21 @@
         if (st === 400 && cod === 'troppe-consegne') return t('sc_err_troppe', 'Hai già consegnato troppe prove su questa mappa. Avvisa il docente.');
         if (st === 400) return t('sc_err_400', 'Il docente ha rifiutato la consegna. Controlla numero e classe in «Chi sei».');
         return t('sc_err_rete', 'Non trovo il computer del docente. iPad e computer devono essere sulla stessa rete Wi-Fi.');
+    }
+
+    function erroreRicezione(t, fase, e, motivo) {
+        t = t || function (k, f) { return f; };
+        if (motivo === 'annulla') return t('sc_annullato', 'Ricezione interrotta. I file già salvati restano sul dispositivo.');
+        if (fase === 'salva') return t('sc_err_salva', 'Salvataggio non completato. Controlla lo spazio libero sull’iPad e riprova.');
+        if (motivo === 'scaduto') return fase === 'elenco'
+            ? t('sc_attesa_elenco', 'Il Mac non risponde. Verifica Wi-Fi e accesso alla rete locale. Inquadra il nuovo QR.')
+            : t('sc_attesa_file', 'Trasferimento fermo. Verifica il Wi-Fi e inquadra di nuovo il QR.');
+        if (e && e.status === 403) return erroreTesto(t, e);
+        if (e && e.status === 404) return fase === 'elenco' ? erroreTesto(t, e)
+            : t('sc_err_file', 'File non disponibile. Chiedi al docente di riaprire «Vault su iPad».');
+        if (e && e.codice === 'elenco') return t('sc_err_elenco', 'Elenco dei file non valido. Chiedi un nuovo QR «Vault su iPad».');
+        if (e && e.status) return t('sc_err_docente', 'Il Mac ha rifiutato la richiesta. Chiedi un nuovo QR «Vault su iPad».');
+        return t('sc_err_rete_locale', 'Collegamento interrotto. Stessa rete Wi-Fi e accesso a «Rete locale» su iPad. Riprova.');
     }
 
     /* ── la prova, a parole (0119) ─────────────────────────────────────────
@@ -279,6 +297,6 @@
     }
 
     return { daQr: daQr, esitoQr: esitoQr, cartellaDestinazione: cartellaDestinazione, pianoRicezione: pianoRicezione, fileDaInviare: fileDaInviare,
-        erroreTesto: erroreTesto, schemaDocente: schemaDocente, schemaIdentita: schemaIdentita, schemaIndirizzo: schemaIndirizzo, schemaInvio: schemaInvio, schemaGuida: schemaGuida, GUIDA: GUIDA,
+        erroreTesto: erroreTesto, erroreRicezione: erroreRicezione, schemaDocente: schemaDocente, schemaIdentita: schemaIdentita, schemaIndirizzo: schemaIndirizzo, schemaInvio: schemaInvio, schemaGuida: schemaGuida, GUIDA: GUIDA,
         etichettaProva: etichettaProva, dataProva: dataProva, classeDa: classeDa, sezionePulita: sezionePulita, fmtBytes: fmtBytes };
 }));

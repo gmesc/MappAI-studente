@@ -55,7 +55,6 @@ html {
 
 .tts-button:hover {
     background: #f8fafc;
-    transform: scale(1.05);
     border-color: #6366f1;
 }
 
@@ -430,7 +429,7 @@ body.a11y-zoom-x2 {
     font-size: 18px !important;
     font-weight: 500 !important;
     font-family: var(--app-font, 'Space Mono', monospace);
-    background-color: #eeeeee !important;
+    background-color: var(--mm-neutro, #f1f4f8) !important;
     color: var(--mm-testo, #404040) !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
@@ -470,7 +469,7 @@ body.a11y-zoom-x2 {
 #modal-a11y-toolbar .tts-button {
     border: 0;
     padding-inline: 0;
-    background: var(--mm-toolbar-fondo, #f4f4f4);
+    background: var(--mm-toolbar-fondo, #f1f4f8);
     color: var(--mm-testo-2, #475569);
     box-shadow: none;
     transition: background-color .15s, color .15s;
@@ -931,7 +930,7 @@ body.a11y-zoom-x2 #landing-view .glass-card>* {
 .a11y-btn {
     padding: 8px 12px;
     border-radius: 8px;
-    background: #f8fafc;
+    background: var(--mm-toolbar-fondo, #f1f4f8);
     border: 1px solid #cbd5e1;
     font-size: 12px;
     font-weight: bold;
@@ -1120,14 +1119,6 @@ html[data-font="space-mono"] #ai-modal-body {
     border-color: #818cf8;
     color: #3730a3;
     box-shadow: 0 4px 24px rgba(99, 102, 241, 0.15);
-}
-
-.mode-btn i {
-    transition: transform 0.3s ease;
-}
-
-.mode-btn.active i {
-    transform: scale(1.1);
 }
 
 .source-type-btn {
@@ -1407,11 +1398,6 @@ html[data-font="space-mono"] #ai-modal-body {
     background: transparent;
     border: none;
     outline: none;
-}
-
-#lang-btn-it:hover,
-#lang-btn-en:hover {
-    transform: scale(1.2);
 }
 
 #lang-btn-it.grayscale,

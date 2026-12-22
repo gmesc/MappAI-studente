@@ -36,6 +36,8 @@ Controllare numero di build, integrità, firma, entitlements, risorse spedite, i
 
 Suite di Studente con Chrome: 299 su 299 e 179 copie condivise identiche a Docente. Revisione di build `db14d4c`.
 
+Aggiornamento del 22 dicembre dopo la consegna Xcode. Giacomo ha confermato la notifica di fine elaborazione e ha autorizzato espressamente l’uso della scheda Chrome già aperta, l’assegnazione al gruppo attivo TESTER e il solo invio beta con notifica automatica. Dopo la verifica delle impronte dei due IPA e il controllo privacy su archivio, IPA e testo per i tester, la build 1.1 (13) è stata aggiunta a TESTER. Al ricaricamento TestFlight mostrava «Test in corso», 90 giorni residui e due tester. La 1.1 (3) resta disponibile. Nessun cambiamento ai membri o agli altri gruppi. Le installazioni da parte dei tester non sono state verificate. La [scheda pubblica](../APP-STORE.md) è rimasta in bozza.
+
 ## 8. Condizioni di stop
 
 Verifica privacy incompleta, firma o profilo incompatibili, scrittura remota su byte diversi da quelli esaminati, dispositivo ambiguo o modifica concorrente.

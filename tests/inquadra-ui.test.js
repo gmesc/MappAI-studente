@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia, vista, azioneFoto, avanza } = require('../tools/inquadra/banco.cjs');
+const { scegliInBolla, avvia, vista, azioneFoto, avanza } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 
 const radice = p => p.locator('.mn-briciole__l--menu').last();
@@ -217,6 +217,7 @@ test('La Cabina agisce sulla pagina aperta in Biblioteca e il chevron vuoto cons
     const posto = await chevron.boundingBox();
     const cerchio = await cabina.boundingBox();
     await pulsante(p,'Fotografa').tap();
+    await p.locator('.il-foto img').waitFor();
     assert.ok(await chevron.isDisabled());
     assert.equal(await chevron.locator('svg').isVisible(),false);
     assert.deepEqual(await chevron.boundingBox(),posto);
@@ -317,7 +318,7 @@ test('La testata cambia icona e apre la Cabina della sezione con gli stessi cont
     const cabinaLeggi = testata.getByRole('button',{name:'Apri la Cabina di Leggi'});
     assert.equal(await cabinaLeggi.locator('.lucide-scan').count(),1);
     await cabinaLeggi.tap();
-    await p.getByRole('combobox',{name:'Dimensione del testo'}).selectOption('32');
+    await scegliInBolla(p.getByRole('combobox',{name:'Dimensione del testo'}),'32');
     await pulsante(p,'Fatto').tap();
     assert.deepEqual(await testata.locator('.il-azioni-lettura').getByRole('button').allInnerTexts(),
         ['Leggi','Parole','']);
@@ -327,7 +328,7 @@ test('La testata cambia icona e apre la Cabina della sezione con gli stessi cont
     await cabinaBiblioteca.locator('.lucide-library').waitFor();
     assert.equal(await pulsante(p,'Aspetto').count(),0);
     await cabinaBiblioteca.tap();
-    assert.equal(await p.getByRole('combobox',{name:'Dimensione del testo'}).inputValue(),'32');
+    assert.equal(await p.getByRole('combobox',{name:'Dimensione del testo'}).getAttribute('value'),'32');
     assert.equal(await p.getByRole('combobox',{name:'Zoom della foto'}).count(),1);
     await pulsante(p,'Fatto').tap();
     await p.locator('.il-libro').getByText('I semi in viaggio',{exact:true}).tap();
@@ -378,7 +379,7 @@ test('Lo stesso pulsante indica Leggi, Evidenzia e Mappa e torna al punto di let
     assert.equal(await p.locator('.il-palette').isVisible(),false);
     assert.equal(await p.locator('.il-comandi').isVisible(),false);
     const penne = p.getByRole('complementary',{name:'Evidenziatori'});
-    assert.deepEqual(await penne.getByRole('button').allInnerTexts(),['Da sistemare','Nuova area']);
+    assert.deepEqual(await penne.getByRole('button').allInnerTexts(),['Da sistemare','Nuova area','Gomma']);
     assert.equal(await pulsante(p,'Fine').count(),0);
     assert.equal(await pulsante(p,'Frasi').count(),0);
     assert.equal(await pulsante(p,'Mista').count(),0);
@@ -469,7 +470,7 @@ test('La conferma lascia visibile la parola evidenziata sul bordo inferiore dell
     assert.equal(await p.locator('.il-raccolta .il-aiuto').innerText(),'Nessuna parola chiave.');
     await p.keyboard.press('Escape');
     await p.locator('.il-lettura .il-cabina').tap();
-    await p.getByRole('combobox',{name:'Zoom della foto'}).selectOption('2.5');
+    await scegliInBolla(p.getByRole('combobox',{name:'Zoom della foto'}),'2.5');
     await pulsante(p,'Fatto').tap();
     await avanza(p,'Leggi');
     await aggiornaMisure(p);
@@ -515,7 +516,7 @@ test('La foto al 100% segue l’altezza in orizzontale e la larghezza in vertica
     await p.setViewportSize({width:1366, height:1024});
     await controlla('altezza');
     await pulsante(p,'Apri la Cabina di Leggi').tap();
-    await p.getByRole('combobox',{name:'Zoom della foto'}).selectOption('1.25');
+    await scegliInBolla(p.getByRole('combobox',{name:'Zoom della foto'}),'1.25');
     await pulsante(p,'Fatto').tap();
     await controlla('altezza',1.25);
     assert.deepEqual(p.errori,[]);
@@ -655,17 +656,66 @@ test('Zona legge solo le parole racchiuse e offre due tocchi come alternativa al
     assert.deepEqual(p.errori, []);
 });
 
+test('La Cabina di Biblioteca cambia il carattere di ogni parola in Testo e Mista, anche dopo la riapertura', conChrome, async t => {
+    const p = await avvia(t);
+    await scegli(p,'Leggi');
+    await pulsante(p,'Fotografa').tap();
+    await p.locator('.il-foto img').waitFor();
+    await scegli(p,'Biblioteca');
+    const apri = async () => {
+        await p.locator('.il-libro .il-titolo').tap();
+        await vista(p,'Testo');
+    };
+    const scegliFont = async id => {
+        await pulsante(p,'Apri la Cabina di Biblioteca').tap();
+        await scegliInBolla(p.getByRole('combobox',{name:'Carattere del testo'}),id);
+        await pulsante(p,'Fatto').tap();
+    };
+    const verifica = async famiglia => {
+        await p.locator('.il-parola').first().waitFor();
+        const risultato = await p.evaluate(async () => {
+            await document.fonts.ready;
+            const nome = n => getComputedStyle(n).fontFamily.split(',')[0].replace(/['"]/g,'');
+            const righe = [...document.querySelectorAll('.il-brano, .il-paragrafo, .il-riga, .il-parola')];
+            return { famiglie:[...new Set(righe.map(nome))], esterno:nome(document.body),
+                larghezza:document.querySelector('.il-riga').getBoundingClientRect().width };
+        });
+        assert.deepEqual(risultato.famiglie,[famiglia || risultato.esterno]);
+        assert.equal(risultato.esterno,origine);
+        return risultato.larghezza;
+    };
+    const origine = await p.evaluate(() => getComputedStyle(document.body).fontFamily.split(',')[0].replace(/['"]/g,''));
+    await scegliFont('space-mono');
+    await apri();
+    const mono = await verifica('Space Mono');
+    await vista(p,'Mista');
+    await pulsante(p,'Riga').tap();
+    await scegliFont('testme-sans');
+    const sans = await verifica('TM Sans');
+    assert.ok(Math.abs(mono-sans)>2);
+    const luce = await p.locator('.il-luce').boundingBox();
+    const parola = await p.locator('.il-parola').first().boundingBox();
+    assert.ok(luce.y <= parola.y && luce.y + luce.height >= parola.y + parola.height - 1);
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await apri();
+    await verifica('TM Sans');
+    await scegliFont('');
+    await verifica();
+    assert.deepEqual(p.errori,[]);
+});
+
 test('La riga segue la voce e le preferenze di carattere, spaziatura, zoom e contrasto durano fra pagine', conChrome, async t => {
     const p = await leggi(t, {scelte:['Più pagine'],width:820,height:1180});
     const foto = p.locator('.il-foto img');
     const w = (await foto.boundingBox()).width;
     await vista(p,'Mista');
     await pulsante(p, 'Apri la Cabina di Leggi').tap();
-    await p.getByRole('combobox', {name:'Carattere del testo', exact:true}).selectOption('atkinson');
-    await p.getByRole('combobox', {name:'Dimensione del testo', exact:true}).selectOption('32');
+    await scegliInBolla(p.getByRole('combobox', {name:'Carattere del testo', exact:true}),'space-mono');
+    await scegliInBolla(p.getByRole('combobox', {name:'Dimensione del testo', exact:true}),'32');
     await p.getByLabel('Spaziatura ampia', {exact:true}).check();
     await p.getByLabel('Contrasto della foto', {exact:true}).check();
-    await p.getByRole('combobox', {name:'Zoom della foto', exact:true}).selectOption('1.5');
+    await scegliInBolla(p.getByRole('combobox', {name:'Zoom della foto', exact:true}),'1.5');
     await pulsante(p, 'Fatto').tap();
     assert.ok((await foto.boundingBox()).width > w * 1.4);
     await pulsante(p, 'Riga').tap();
@@ -680,7 +730,7 @@ test('La riga segue la voce e le preferenze di carattere, spaziatura, zoom e con
     const stile = await p.locator('.il-parola').first().evaluate(e => {
         const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.letterSpacing];
     });
-    assert.match(stile[0], /atkinson/i);
+    assert.match(stile[0], /Space Mono/i);
     assert.equal(stile[1], '32px');
     assert.ok(parseFloat(stile[2]) >= 2);
     assert.match(await foto.evaluate(e => getComputedStyle(e).filter), /contrast/);
@@ -721,4 +771,100 @@ test('Una nuova foto non sostituisce una pagina leggibile se si annulla, anche d
         })),true);
     assert.equal(await p.locator('#toast-container').isVisible(),false);
     assert.deepEqual(p.errori, []);
+});
+
+test('Testo e Mista riuniscono le righe del libro. Voce e due tratti sulla foto restano sulla parola intera dopo riapertura',conChrome,async t=>{
+    const p=await avvia(t,{caso:'libro'});
+    await scegli(p,'Leggi');
+    const premi=nome=>pulsante(p,nome).tap();
+    await premi('Fotografa');
+    await vista(p,'Testo');
+    const blocchi=p.locator('.il-paragrafo');
+    await blocchi.first().waitFor();
+    assert.deepEqual(await blocchi.allTextContents(),['Le piante','La fotosintesi usa la luce.','Il suolo ospita radici.']);
+    await vista(p,'Mista');
+    const concetto=p.locator('.il-parola').getByText('fotosintesi',{exact:true});
+    await premi('Frasi');
+    await concetto.tap();
+    assert.equal(await p.evaluate(()=>provaFoglio.audio.at(-1)),'fotosintesi');
+    await avanza(p,'Leggi');
+    await concetto.tap();
+    await premi('Aggiungi parola');
+    assert.equal(await p.locator('.il-tratto').count(),2);
+    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro').first().tap();
+    await premi('Parole');
+    await premi('Mostra fotosintesi a pagina 1');
+    await vista(p,'Mista');
+    assert.equal(await concetto.getAttribute('aria-current'),'true');
+    assert.equal(await p.locator('.il-tratto').count(),2);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('La Cabina separa i filtri delle prossime acquisizioni dal confronto sulla pagina aperta', conChrome, async t => {
+    const p = await avvia(t,{caso:'pulizia', pdf:true});
+    const premi = n => pulsante(p,n).tap();
+    const check = name => p.getByRole('checkbox',{name,exact:true});
+    const retro = check('Riduci il testo del retro'), apple = check('Correggi ombre e contrasto con Apple');
+    const originale = check('Mostra originale');
+    const grigio = () => p.locator('.il-foto img').evaluate(async img => {
+        await img.decode();
+        const c = document.createElement('canvas').getContext('2d');
+        c.drawImage(img,0,0);
+        return c.getImageData(16,16,1,1).data[0];
+    });
+    await scegli(p,'Leggi');
+    await premi('Apri la Cabina di Leggi');
+    assert.equal(await originale.count(),0);
+    assert.ok(await retro.isChecked() && await apple.isChecked());
+    await retro.uncheck();
+    await premi('Fatto');
+    await premi('Fotografa');
+    assert.ok(await grigio() > 245);
+    assert.deepEqual(await p.evaluate(()=>provaFoglio.opzioni.map(o=>[o.debleed,o.documento])),[[false,true]]);
+    await vista(p,'Mista');
+    await premi('Apri la Cabina di Leggi');
+    await originale.check();
+    await apple.uncheck();
+    await premi('Fatto');
+    assert.ok(await grigio() < 155);
+    await premi('Ascolta');
+    assert.equal(await p.evaluate(()=>provaFoglio.audio.at(-1)),'I semi in viaggio');
+    await avanza(p,'Leggi');
+    await p.locator('.il-parola').getByText('viaggio',{exact:true}).tap();
+    await premi('Aggiungi parola');
+    await p.getByRole('status').filter({hasText:/^Salvata$/}).waitFor();
+    await p.reload();
+    await scegli(p,'Biblioteca');
+    await p.locator('.il-libro .il-titolo').tap();
+    assert.ok(await grigio() > 245);
+    await premi('Apri la Cabina di Biblioteca');
+    assert.ok(!await retro.isChecked() && !await apple.isChecked() && !await originale.isChecked());
+    await originale.check();
+    await premi('Fatto');
+    assert.ok(await grigio() < 155);
+    await vista(p,'Mista');
+    assert.equal(await p.locator('.il-parola.il-marcata').innerText(),'viaggio');
+    await premi('Apri la Cabina di Biblioteca');
+    await originale.uncheck();
+    await retro.check();
+    await premi('Fatto');
+    assert.ok(await grigio() > 245);
+    await scegli(p,'Biblioteca');
+    await premi('Importa PDF');
+    await premi('Scegli da File');
+    await p.locator('.il-foto img').waitFor();
+    assert.deepEqual(await p.evaluate(()=>provaFoglio.filtriPDF),{debleed:true,documento:false});
+    await premi('Apri la Cabina di Biblioteca');
+    assert.equal(await originale.count(),0);
+    await premi('Fatto');
+    await premi('Pagina successiva');
+    await premi('Apri la Cabina di Biblioteca');
+    await originale.check();
+    await premi('Fatto');
+    assert.ok(await grigio() < 155);
+    assert.deepEqual(p.esterne,[]);
+    assert.deepEqual(p.errori,[]);
 });

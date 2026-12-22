@@ -10,10 +10,10 @@
         else chiuse.delete(materia);
     }
 
-    function crea({elementi, contenuto, avvisa, leggi, plugin, linguaIniziale, suElenco}) {
+    function crea({elementi, contenuto, avvisa, leggi, plugin, filtri, linguaIniziale, suElenco}) {
         const {t, el, bottone, icona} = elementi;
         const db = window.MappAIInquadraArchivio.crea();
-        const importa = window.MappAIInquadraImporta.crea({elementi, db, plugin, linguaIniziale});
+        const importa = window.MappAIInquadraImporta.crea({elementi, db, plugin, filtri, linguaIniziale});
         let cartella = false, apertura = 0, ricerca = '';
         const senza = t('Senza materia','No subject');
         function materie(dati) {

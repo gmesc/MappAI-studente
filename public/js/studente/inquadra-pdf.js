@@ -62,6 +62,7 @@ export async function sottolineato(p,pagine,attiva) {
     for (const voce of p.voci) {
         const colore = window.MappAIInquadraParoleCore.stile(p,voce.area).hex;
         for (const fonte of voce.fonti) {
+            if (fonte.cancellata) continue;
             if (!segni[fonte.pagina]) throw Error('FONTE');
             segni[fonte.pagina].push({fonte,colore});
         }

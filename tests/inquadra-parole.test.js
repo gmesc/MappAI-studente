@@ -68,3 +68,25 @@ test('La legenda ha colori e simboli distinti, con testo scuro leggibile su ogni
     assert.equal(new Set(K.colori.map(c=>c.hex)).size,K.colori.length);
     for (const c of K.colori) assert.ok((luce(c.hex)+.05)/(luce('#202835')+.05)>=4.5,c.id);
 });
+
+test('Gomma separa le occorrenze sovrapposte, conserva parola e collegamenti e può ripristinare la stessa fonte',()=>{
+    const M = require('../public/js/studente/inquadra-mappa-core.js');
+    const parola = r2.parole[0];
+    let p = K.aggiungi(K.nuovo(),{titolo:'Tasse',fonte});
+    const id = p.voci[0].id;
+    p = K.aggiungi(p,{titolo:'Tasse',fonte:{...fonte,pagina:1},unisci:id});
+    p = K.aggiungi(p,{titolo:'Tributi',fonte:K.selezione(pagina,0,parola)});
+    p = M.collega(M.centro(p,'Roma'),{source:'r0',target:id,rel:'ha'});
+    assert.deepEqual(K.sotto(p,0,parola).map(a=>a.voce.titolo),['Tasse','Tributi']);
+    const q = K.segna(p,id,0,false);
+    assert.deepEqual(q.mappa,p.mappa);
+    assert.equal(q.voci[0].fonti.length,2);
+    assert.equal(K.usata(q,0),true);
+    assert.equal(K.sotto(q,0,parola).length,1);
+    assert.equal(K.sotto(q,1,parola).length,1);
+    assert.equal(K.sotto(q,0,r1.parole[0]).length,0);
+    assert.equal(K.sotto(p,0,parola).length,2);
+    assert.deepEqual(K.contesto(pagina,q.voci[0].fonti[0]),K.contesto(pagina,fonte));
+    assert.deepEqual(K.segna(q,id,0,true),p);
+    assert.deepEqual(K.aggiungi(q,{titolo:'Tasse',fonte,unisci:id}),p);
+});

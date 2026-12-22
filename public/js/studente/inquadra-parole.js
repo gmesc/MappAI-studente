@@ -22,14 +22,14 @@
         // La seconda estremità di una frase resta sotto il dito quando
         // compare il campo per confermare la selezione.
         pannelli.after(barra);
-        let selezionata = '', prima, sceltaTesto;
+        let selezionata = '', prima, sceltaTesto, gomma = false, ultimaCancellazione;
         const segni = el('div','il-segni');
         segni.setAttribute('aria-hidden','true');
         foto.insertBefore(segni,foto.querySelector('.il-riga-foto'));
         const haSegno = new Set();
         const vicino = {block:'nearest',inline:'nearest'};
         function marca(fonte, area, inCorso, parolaFoto) {
-            if (fonte.pagina !== indice()) return;
+            if (fonte.cancellata || fonte.pagina !== indice()) return;
             const stile = K.stile(progetto(),area);
             for (const r of K.tratti(pagina(),fonte)) {
                 const striscia = el('div', 'il-tratto');
@@ -76,20 +76,41 @@
             penne.replaceChildren();
             for (const id of ['', ...progetto().aree.map(a=>a.id)]) {
                 const b = aree.chip(id, () => {
+                    gomma = false;
+                    nota.textContent = '';
                     selezionata = id;
                     colori(true);
                     dipingi();
                 });
-                b.setAttribute('aria-pressed',String(selezionata === id));
+                b.setAttribute('aria-pressed',String(!gomma && selezionata === id));
                 penne.append(b);
             }
             const nuova = bottone(t('Nuova area','New area'), async () => {
                 const id = await aree.area();
-                if (id) { selezionata = id; colori(true); dipingi(); }
+                if (id) { gomma = false; nota.textContent = ''; selezionata = id; colori(true); dipingi(); }
             });
             nuova.prepend(icona('plus'));
             nuova.disabled = !aree.libera();
             penne.append(nuova);
+            const cancella = bottone(t('Gomma','Eraser'), () => {
+                gomma = !gomma;
+                azzera();
+                colori(true);
+                if (!gomma) penne.querySelector('.il-gomma').focus({preventScroll:true});
+            },'il-gomma');
+            cancella.prepend(icona('eraser'));
+            cancella.setAttribute('aria-pressed',String(gomma));
+            penne.append(cancella);
+            if (ultimaCancellazione === progetto() && precedente()) {
+                const recupera = bottone(t('Annulla cancellazione','Undo erasing'), () => {
+                    ripristina();
+                    ultimaCancellazione = null;
+                    azzera();
+                    colori(true);
+                });
+                recupera.prepend(icona('undo-2'));
+                penne.append(recupera);
+            }
             window.safeCreateIcons?.();
             const attiva = penne.querySelector('[aria-pressed=true]');
             if (fuoco) attiva?.focus({preventScroll:true});
@@ -107,6 +128,7 @@
             colonna();
         }
         function esci() {
+            gomma = false;
             gesti.evidenzia(null);
             consiglio.hidden = false;
             barra.hidden = true;
@@ -114,12 +136,41 @@
             azzera();
             evidenziando(false);
         }
+        async function cancella(parola) {
+            const p = progetto();
+            const trovate = K.sotto(p,indice(),parola);
+            if (!trovate.length) {
+                nota.textContent = t('Qui non ci sono sottolineature.', 'There are no highlights here.');
+                return;
+            }
+            let scelta = trovate[0];
+            if (trovate.length > 1) {
+                const r = await window.MappAIModal.open({
+                    titolo:t('Quale sottolineatura vuoi cancellare?', 'Which highlight do you want to erase?'),
+                    icona:'eraser', invio:false,
+                    sezioni:[{voci:trovate.map(({voce,fonte},i)=>({
+                        id:'segno'+i, etichetta:voce.titolo,
+                        sotto:(K.tema(p,voce.area)?.nome || aree.senza)+' · '+fonte.testo
+                    }))}],
+                    azioni:[{id:'annulla',etichetta:t('Annulla','Cancel')}]
+                });
+                scelta = trovate.find((_,i) => r?.azione === 'segno'+i);
+                if (!scelta || progetto() !== p || barra.hidden || !gomma) return;
+            }
+            ultimaCancellazione = K.segna(p,scelta.voce.id,scelta.indice,false);
+            aggiorna(ultimaCancellazione);
+            dipingi();
+            colori();
+            nota.textContent = t('Sottolineatura cancellata. La parola resta nella raccolta.',
+                'Highlight erased. The keyword stays in the collection.');
+        }
         function tocca(v,sullaFoto) {
             if (!pagina().blocchi.length) return;
             if (!v) {
                 nota.textContent = t('Qui non trovo una parola. Prova nella vista Testo.', 'No word found here. Try Text view.');
                 return;
             }
+            if (gomma) return cancella(v);
             if (!prima) prima = v;
             sceltaTesto = K.selezione(pagina(),indice(),prima,v);
             nome.value = sceltaTesto.testo.slice(0,120);
@@ -172,22 +223,11 @@
                 for (const l of legami) lista.append(el('li','',M.frase(p,l)));
                 corpo.append(lista);
             }
-            const campo = aree.oggetto(t('Scrivi la parola esatta','Type the exact keyword'));
-            campo.setAttribute('autocapitalize','none');
-            campo.setAttribute('autocorrect','off');
-            const esatto = () => campo.value.normalize('NFC') === v.titolo;
-            const et = el('label','',t('Per confermare scrivi «','To confirm, type “') + v.titolo + t('».','”.'));
-            et.append(campo);
-            corpo.append(et);
-            const r = await aree.finestra(t('Togliere la parola?','Remove keyword?'),'trash-2',corpo,{
-                conferma:t('Togli','Remove'),distruttiva:true,pronta(box) {
-                    const ok = box.querySelector('[data-azione=ok]');
-                    ok.disabled = true;
-                    campo.addEventListener('input',()=>{ ok.disabled = !esatto(); });
-                    campo.focus();
-                }
+            corpo.prepend(el('strong','',v.titolo));
+            const r = await aree.finestra(t('Eliminare la parola?','Delete keyword?'),'trash-2',corpo,{
+                conferma:t('Elimina','Delete'),distruttiva:true
             });
-            if (r?.azione !== 'ok' || !esatto() || progetto() !== p) return false;
+            if (r?.azione !== 'ok' || progetto() !== p) return false;
             aggiorna(M.togliParola(p,v.id));
             dipingi();
             return true;
@@ -197,6 +237,17 @@
             pausa();
             const corpo = el('div','il-raccolta');
             let filtro = null, daMostrare;
+            let inModifica = false;
+            const modificaElenco = bottone('', () => {
+                inModifica = !inModifica;
+                aggiornaPulsante();
+                componi();
+            },'mm-btn mm-btn--secondario');
+            function aggiornaPulsante() {
+                modificaElenco.textContent = inModifica ? t('Fine','Done') : t('Modifica','Edit');
+                modificaElenco.setAttribute('aria-pressed',String(inModifica));
+            }
+            aggiornaPulsante();
             function componi(fuoco) {
                 const p = progetto();
                 const filtri = el('div','il-filtri');
@@ -214,7 +265,8 @@
                 });
                 modificaArea.disabled = !tema;
                 filtri.append(el('span','il-filtro-titolo',t('Area tematica:','Thematic area:')),
-                    menuFiltro.contenitore, nuova, modificaArea);
+                    menuFiltro.contenitore, nuova);
+                if (inModifica) filtri.append(modificaArea);
                 const prossimoFuoco = {filtro:menuFiltro.trigger, nuova, modifica:modificaArea};
                 corpo.replaceChildren(filtri);
                 const prima = precedente();
@@ -240,22 +292,13 @@
                     const modifica = bottone('', async () => {
                         const input = aree.oggetto(t('Parola chiave','Keyword'),v.titolo);
                         const riga = el('div','il-assistente');
-                        let rimuovi = false;
-                        riga.append(input,bottone(t('Togli parola','Remove keyword'), () => {
-                            rimuovi = true;
-                            riga.closest('.mm-box').querySelector('.mm-close').click();
-                        }));
+                        riga.append(input);
                         const ris = await aree.finestra(t('Modifica parola','Edit keyword'),'pencil',riga,{
                             conferma:t('Aggiorna','Update'), pronta() { input.select(); }
                         });
-                        if (rimuovi && await togli(v)) {
-                            componi();
-                            corpo.querySelector(':scope > button')?.focus();
-                            return;
-                        }
                         if (ris?.azione === 'ok' && input.value.trim()) {
                             aggiorna(K.modifica(progetto(),v.id,{titolo:input.value}));
-                            componi();
+                            componi(v.id);
                         }
                     });
                     modifica.setAttribute('aria-label',t('Rinomina ','Rename ') + v.titolo);
@@ -270,10 +313,20 @@
                         }
                     });
                     prossimoFuoco[v.id] = menu.trigger;
-                    testa.append(nome, modifica, menu.contenitore);
+                    const cestino = bottone('', async () => {
+                        if (!await togli(v)) return;
+                        componi();
+                        corpo.querySelector(':scope > button')?.focus();
+                    },'il-icona-parola');
+                    cestino.setAttribute('aria-label',t('Elimina ','Delete ') + v.titolo);
+                    cestino.title = t('Cestino','Trash');
+                    cestino.append(icona('trash-2'));
+                    modifica.classList.add('il-icona-parola');
+                    testa.append(nome,menu.contenitore);
+                    if (inModifica) testa.append(modifica,cestino);
                     scheda.append(testa);
-                    for (const f of v.fonti) {
-                        const rimando = bottone(t('Pagina ','Page ') + (f.pagina+1), () => {
+                    for (const [i,f] of v.fonti.entries()) {
+                        const rimando = bottone(t('pag.','p.') + (f.pagina+1), () => {
                             daMostrare = f;
                             corpo.closest('.mm-box').querySelector('.mm-close').click();
                         });
@@ -281,8 +334,19 @@
                         const citazione = el('div','il-citazione');
                         const [prima, testo, dopo] = K.contesto(paginaDi(f.pagina), f);
                         const cit = el('span');
-                        cit.append('«' + prima, el('mark','',testo), dopo + '»');
+                        cit.append('«' + prima, el(f.cancellata ? 'strong' : 'mark','',testo), dopo + '»');
                         citazione.append(rimando, cit);
+                        if (inModifica && f.cancellata) {
+                            const riprendi = bottone('', () => {
+                                aggiorna(K.segna(progetto(),v.id,i,true));
+                                dipingi();
+                                componi(v.id);
+                            },'il-icona-parola');
+                            riprendi.setAttribute('aria-label',t('Ripristina sottolineatura di ','Restore highlight for ') +
+                                v.titolo + t(' a pagina ',' on page ') + (f.pagina+1));
+                            riprendi.prepend(icona('highlighter'));
+                            citazione.append(riprendi);
+                        }
                         scheda.append(citazione);
                     }
                     corpo.append(scheda);
@@ -292,7 +356,10 @@
             }
             componi();
             await aree.finestra(t('Parole chiave','Keywords'),'highlighter',corpo,{taglia:'l',
-                pronta:box => box.classList.add('il-finestra-parole')});
+                pronta(box) {
+                    box.classList.add('il-finestra-parole');
+                    box.querySelector('.mm-close').before(modificaElenco);
+                }});
             if (daMostrare) raggiungi(daMostrare);
             else if (!barra.hidden) colori();
         }

@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { avvia, vista, avanza } = require('../tools/inquadra/banco.cjs');
+const { scegliInBolla, avvia, vista, avanza } = require('../tools/inquadra/banco.cjs');
 const conChrome = {skip: process.env.MAPPAI_TEST_IPAD !== '1'};
 const pulsante = (p, name) => p.getByRole('button',{name,exact:true}).last();
 const premi = (p, name) => pulsante(p,name).tap();
@@ -48,10 +48,26 @@ async function prepara(t, opzioni={}) {
     await avanza(p,'Evidenzia');
     return p;
 }
+async function selezionaNodo(p,nome) {
+    const b=nodo(p,nome);
+    if (await b.getAttribute('aria-pressed')!=='true') await b.tap();
+    assert.equal(await b.getAttribute('aria-pressed'),'true');
+}
+async function scegliNodo(p,nome) {
+    await premi(p,'Altro concetto');
+    const menu=p.getByRole('menu',{name:'Altro concetto'});
+    await menu.getByRole('menuitemradio',{name:nome,exact:true}).tap();
+}
+async function automatici(p,accendi=true) {
+    await p.getByRole('button',{name:/^Apri la Cabina di (Leggi|Biblioteca)$/}).last().tap();
+    await p.getByRole('checkbox',{name:'Collega le aree al centro'}).setChecked(accendi);
+    await premi(p,'Fatto');
+}
 async function disegna(p, rami=false) {
+    if (rami) await automatici(p);
     await campo(p,'Concetto centrale').fill('I semi in viaggio');
     await premi(p,'Avanti');
-    if (rami) await p.getByRole('checkbox',{name:'Collega le aree al centro'}).check();
+    assert.equal(await p.getByRole('checkbox',{name:'Collega le aree al centro'}).count(),0);
     await premi(p,'Apri mappa');
     await p.locator('.il-tavola').waitFor();
 }
@@ -112,7 +128,7 @@ test('Modifica dal simbolo cambia titolo e area in un passo conservando legame, 
     assert.deepEqual(await indice.getByRole('button').allInnerTexts(),['vento','p.1','p.2','','semi','p.1','']);
     await indice.getByRole('button',{name:'vento',exact:true}).tap();
     await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await scegliNodo(p,'Trasporto');
     await campo(p,'Parole del collegamento').fill('con il');
     await premi(p,'Collega');
     const modifica = p.getByRole('dialog',{name:'Modifica',exact:true});
@@ -140,6 +156,8 @@ test('Modifica dal simbolo cambia titolo e area in un passo conservando legame, 
     await premi(p,'Aggiorna');
     await premi(p,'Modifica Brezza');
     await premi(p,'Area di Brezza: Clima');
+    const box = await modifica.getByRole('menuitemradio').first().boundingBox();
+    assert.ok(box.width >= 44 && box.width === box.height);
     await p.keyboard.press('Escape');
     assert.equal(await modifica.count(),1);
     await premi(p,'Area di Brezza: Clima');
@@ -219,7 +237,7 @@ test('Trascinare chiede conferma, il legame si può spiegare, riascoltare e modi
     await verificaEtichettaNodo(p,'vento','vento · Trasporto · Livello 2');
     await nodo(p,'semi').tap();
     await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'vento'});
+    await scegliNodo(p,'vento');
     await campo(p,'Parole del collegamento').fill('trasporta');
     await premi(p,'Collega');
     await verificaEtichettaNodo(p,'semi','semi · Trasporto · Livello 3');
@@ -317,8 +335,8 @@ test('Un legame trasversale lascia il livello invariato. Rivedi rende accessibil
     await disegna(p,true);
     await nodo(p,'vento').tap();
     await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Tipo di collegamento'}).selectOption('libero');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'semi'});
+    await scegliInBolla(p.getByRole('combobox',{name:'Tipo di collegamento'}),'libero');
+    await scegliNodo(p,'semi');
     await campo(p,'Parole del collegamento').fill('trasporta');
     await campo(p,'Spiegazione del legame').fill('I semi sono leggeri.');
     await premi(p,'Collega');
@@ -330,7 +348,7 @@ test('Un legame trasversale lascia il livello invariato. Rivedi rende accessibil
     await premi(p,'Annulla');
     assert.equal(await nodo(p,'vento').getAttribute('aria-pressed'),'true');
     await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await scegliNodo(p,'Trasporto');
     await premi(p,'Collega');
     await verificaEtichettaNodo(p,'vento','vento · Trasporto · Livello 2');
     assert.equal(await p.locator('.il-trasversale').count(),1);
@@ -344,7 +362,7 @@ test('Un legame trasversale lascia il livello invariato. Rivedi rende accessibil
     assert.equal(await p.locator('.il-trasversale').count(),1);
     await nodo(p,'Trasporto').tap();
     await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'vento'});
+    await scegliNodo(p,'vento');
     await p.getByText(/Un ramo non può tornare/).waitFor();
     assert.equal(await pulsante(p,'Collega').isDisabled(),true);
     await premi(p,'Annulla');
@@ -408,7 +426,7 @@ test('La Cabina cambia i segni delle aree solo sui nodi e ricorda la scelta alla
         ['Colore e simboli',true,true], ['Solo colore',true,false], ['Solo simboli',false,true]
     ]) {
         await premi(p,'Apri la Cabina di Leggi');
-        await selettore.selectOption({label:scelta});
+        await scegliInBolla(selettore,{label:scelta});
         await premi(p,'Fatto');
         await aspetto(colore,segno);
         assert.ok(await parola.locator('.lucide-notebook-text').isVisible());
@@ -643,7 +661,7 @@ test('I comandi della vista restano sotto la mappa. La colonna ritrova anche un 
     assert.equal(await direzione(),'destra');
     await indiceParole(p).getByRole('button',{name:'vento',exact:true}).tap();
     await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await scegliNodo(p,'Trasporto');
     await premi(p,'Collega');
     assert.equal(await livelli.getAttribute('max'),'2');
     assert.equal(await livelli.inputValue(),'2');
@@ -706,10 +724,12 @@ test('La mappa in inglese mantiene i comandi da tastiera anche senza rami e con 
     await scegli(p,'Read');
     await premi(p,'Open Read settings');
     const nodi = p.getByRole('combobox',{name:'Map nodes',exact:true});
-    assert.deepEqual(await nodi.getByRole('option').allTextContents(),['Color only','Symbols only','Color and symbols']);
-    assert.equal(await nodi.locator('option:checked').innerText(),'Color only');
+    await nodi.tap();
+    assert.deepEqual(await p.getByRole('listbox').getByRole('option').allTextContents(),['Color only','Symbols only','Color and symbols']);
+    assert.equal(await p.getByRole('listbox').getByRole('option',{selected:true}).innerText(),'Color only');
+    await nodi.press('Escape');
     await nodi.press('s');
-    assert.equal(await nodi.locator('option:checked').innerText(),'Symbols only');
+    assert.equal(await nodi.textContent(),'Symbols only');
     await premi(p,'Done');
     await premi(p,'Take a photo');
     await premi(p,'Photo');
@@ -775,8 +795,8 @@ test('Su iPad verticale restano toccabili anche le parole dei legami fra due nod
     async function collega(da,a,rel,tipo='padre') {
         if (await nodo(p,da).getAttribute('aria-pressed')!=='true') await nodo(p,da).tap();
         await premi(p,'Collega');
-        await p.getByRole('combobox',{name:'Tipo di collegamento'}).selectOption(tipo);
-        await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:a});
+        await scegliInBolla(p.getByRole('combobox',{name:'Tipo di collegamento'}),tipo);
+        await scegliNodo(p,a);
         await campo(p,'Parole del collegamento').fill(rel);
         await premi(p,'Collega');
     }
@@ -838,26 +858,23 @@ test('Condividi resta a destra senza Salva e propone solo il PDF dell’attivit�
     assert.deepEqual(p.errori,[]);
 });
 
-test('Correggere una selezione richiede il nome esatto. Ripristina recupera parola, legame e fonte', conChrome, async t=>{
+test('Il Cestino avvisa dei legami coinvolti. Ripristina recupera parola, legame e fonte', conChrome, async t=>{
     const p=await prepara(t);
     await disegna(p,true);
     await nodo(p,'vento').tap();
     await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await scegliNodo(p,'Trasporto');
     await campo(p,'Parole del collegamento').fill('grazie al');
     await campo(p,'Spiegazione del legame').fill('Il vento sposta i semi.');
     await premi(p,'Collega');
     await archiviata(p);
     await premi(p,'Parole');
+    await premi(p,'Modifica');
     async function togli() {
-        await premi(p,'Rinomina vento');
-        await premi(p,'Togli parola');
+        await premi(p,'Elimina vento');
         await p.getByText('Trasporto grazie al vento',{exact:true}).last().waitFor();
-        const input=campo(p,'Scrivi la parola esatta');
-        await input.fill('Vento');
-        assert.equal(await pulsante(p,'Togli').isDisabled(),true);
-        await input.fill('vento');
-        await premi(p,'Togli');
+        assert.equal(await p.getByRole('dialog').last().getByRole('textbox').count(),0);
+        await premi(p,'Elimina');
         await pulsante(p,'Ripristina vento').waitFor();
         assert.equal(await p.locator('.il-termine').count(),1);
     }
@@ -894,7 +911,7 @@ test('La mappa salva i rami e le spiegazioni senza riscrivere i fogli fotografat
     });
     await nodo(p,'vento').tap();
     await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await scegliNodo(p,'Trasporto');
     await campo(p,'Parole del collegamento').fill('con il');
     await campo(p,'Spiegazione del legame').fill('I semi viaggiano nel vento.');
     await premi(p,'Collega');
@@ -918,7 +935,7 @@ test('Se manca spazio per un collegamento, ricaricare la scheda recupera il ramo
     });
     await nodo(p,'vento').tap();
     await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await scegliNodo(p,'Trasporto');
     await premi(p,'Collega');
     await pulsante(p,'Riprova').waitFor();
     assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),0);
@@ -942,7 +959,7 @@ test('Un’altra scheda ha già aggiornato il documento. Si può restare o torna
     });
     await nodo(p,'vento').tap();
     await premi(p,'Collega');
-    await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:'Trasporto'});
+    await scegliNodo(p,'Trasporto');
     await premi(p,'Collega');
     await p.getByRole('alert').filter({hasText:/lettura è cambiata/}).waitFor();
     assert.equal(await p.getByRole('status').filter({hasText:/^Salvata$/}).count(),0);
@@ -981,7 +998,7 @@ test('Ricarica immediata con un secondo collegamento mentre il primo è in scrit
     for (const [figlio,padre] of [['vento','Trasporto'],['semi','vento']]) {
         await nodo(p,figlio).tap();
         await premi(p,'Collega');
-        await p.getByRole('combobox',{name:'Altro concetto'}).selectOption({label:padre});
+        await scegliNodo(p,padre);
         await premi(p,'Collega');
         if (figlio==='vento') await p.waitForFunction(()=>!!window.scritturaFinita);
     }
@@ -1035,5 +1052,265 @@ test('Annulla da tastiera durante la scrittura conserva la nuova versione anche 
     await nodo(p,'semi').tap();
     await premi(p,'Descrivi');
     assert.equal(await campo(p,'Descrizione').inputValue(),'');
+    assert.deepEqual(p.errori,[]);
+});
+
+test('La scelta in Collega ordina per area, tiene distinti gli omonimi e segue i tre stili della Cabina',conChrome,async t=>{
+    const p = await prepara(t,{width:1366,height:1024});
+    await disegna(p);
+    await premi(p,'Aree');
+    await nuovaArea(p,'Clima','Giallo');
+    await nuovaArea(p,'Paesaggio','Azzurro');
+    await premi(p,'Fatto');
+    await premi(p,'Modifica semi');
+    await premi(p,'Area di semi: Trasporto');
+    await p.getByRole('menuitemradio',{name:'Da sistemare'}).tap();
+    await campo(p,'Parola chiave').fill('vento');
+    await premi(p,'Aggiorna');
+    for (const [stile,colore,simbolo] of [
+        ['Solo colore',true,false],['Solo simboli',false,true],['Colore e simboli',true,true]
+    ]) {
+        await premi(p,'Apri la Cabina di Leggi');
+        await scegliInBolla(p.getByRole('combobox',{name:'Nodi della mappa'}),{label:stile});
+        await premi(p,'Fatto');
+        await selezionaNodo(p,'Paesaggio');
+        await premi(p,'Collega');
+        const apri=pulsante(p,'Altro concetto');
+        await apri.press('ArrowDown');
+        const menu=p.getByRole('menu',{name:'Altro concetto'});
+        const gruppi=menu.getByRole('group');
+        await menu.waitFor();
+        assert.deepEqual(await gruppi.evaluateAll(gs=>gs.map(g=>g.getAttribute('aria-label'))),
+            ['Centro','Aree tematiche · L1','Trasporto','Da sistemare']);
+        assert.deepEqual(await menu.getByRole('menuitemradio').allInnerTexts(),
+            ['I semi in viaggio','Trasporto','Clima','vento · 1','vento · 2']);
+        const segno=gruppi.nth(2).locator('.il-segno-nodo');
+        assert.equal(await segno.evaluate(n=>getComputedStyle(n).backgroundColor==='rgb(137, 237, 183)'),colore);
+        assert.equal(await segno.locator('svg').isVisible(),simbolo);
+        await p.keyboard.press('End');
+        await p.keyboard.press('Enter');
+        await menu.waitFor({state:'hidden'});
+        assert.match(await apri.innerText(),/vento · 2/);
+        await apri.tap();
+        assert.equal(await menu.locator('[aria-checked=true]').innerText(),'vento · 2');
+        await p.setViewportSize({width:820,height:1180});
+        await p.waitForFunction(()=>{
+            const m=document.querySelector('.il-menu-nodi:popover-open')?.getBoundingClientRect();
+            return m && m.left>=0 && m.right<=innerWidth && m.top>=0 && m.bottom<=innerHeight;
+        });
+        await p.keyboard.press('Escape');
+        assert.equal(await p.getByRole('dialog',{name:'Collega i concetti'}).count(),1);
+        await premi(p,'Annulla');
+    }
+    assert.deepEqual(p.errori,[]);
+});
+
+test('Eliminare da Collega con etichette nascoste conserva gli altri legami e annulla anche la rimozione trasversale',conChrome,async t=>{
+    const p=await prepara(t);
+    await disegna(p,true);
+    const crea=async (nome,libero,rel)=>{
+        await selezionaNodo(p,'vento');
+        await premi(p,'Collega');
+        if (libero) await scegliInBolla(p.getByRole('combobox',{name:'Tipo di collegamento'}),'libero');
+        await scegliNodo(p,nome);
+        await campo(p,'Parole del collegamento').fill(rel);
+        await campo(p,'Spiegazione del legame').fill('Resta la spiegazione.');
+        await premi(p,'Collega');
+    };
+    await crea('Trasporto',false,'con il');
+    await crea('semi',true,'sposta');
+    await premi(p,'Parole dei legami');
+    assert.equal(await p.locator('.il-arco').count(),3);
+    await selezionaNodo(p,'vento');
+    await premi(p,'Collega');
+    const elimina=()=>premi(p,'Elimina collegamento vento sposta semi');
+    await elimina();
+    await p.getByText('Resta la spiegazione.',{exact:true}).last().waitFor();
+    assert.equal(await p.getByRole('dialog').last().getByRole('textbox').count(),0);
+    await premi(p,'Annulla');
+    await elimina();
+    await premi(p,'Elimina');
+    await p.getByRole('dialog',{name:'Collega i concetti'}).waitFor({state:'hidden'});
+    assert.equal(await p.locator('.il-arco').count(),2);
+    assert.equal(await p.locator('.il-nodo').count(),4);
+    await premi(p,'Annulla ultima modifica');
+    assert.equal(await p.locator('.il-arco').count(),3);
+    await premi(p,'Parole dei legami');
+    await premi(p,'Collegamento vento sposta semi');
+    assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'Resta la spiegazione.');
+    await premi(p,'Elimina collegamento');
+    await premi(p,'Elimina');
+    await archiviata(p);
+    await riapriMappa(p);
+    assert.equal(await p.locator('.il-arco').count(),2);
+    assert.equal(await pulsante(p,'Collegamento Trasporto con il vento').count(),1);
+    assert.deepEqual(p.errori,[]);
+});
+
+test('La Cabina collega le aree libere solo su attivazione, nuovo centro o area. Riaprire non ricrea un ramo eliminato',conChrome,async t=>{
+    const p=await prepara(t);
+    await premi(p,'Apri la Cabina di Leggi');
+    const opzione=p.getByRole('checkbox',{name:'Collega le aree al centro'});
+    assert.equal(await opzione.isChecked(),false);
+    await premi(p,'Fatto');
+    await disegna(p);
+    const quanti=async n=>assert.equal(await p.locator('.il-arco').count(),n);
+    await quanti(0);
+    await automatici(p);
+    await quanti(1);
+    await selezionaNodo(p,'Trasporto');
+    await premi(p,'Collega');
+    await premi(p,'Elimina collegamento I semi in viaggio Trasporto');
+    await premi(p,'Elimina');
+    await p.getByRole('dialog',{name:'Collega i concetti'}).waitFor({state:'hidden'});
+    await quanti(0);
+    await premi(p,'Aree');
+    await nuovaArea(p,'Vita','Giallo');
+    await premi(p,'Fatto');
+    await quanti(1);
+    await archiviata(p);
+    await riapriMappa(p);
+    await quanti(1);
+    await selezionaNodo(p,'Trasporto');
+    await premi(p,'Descrivi');
+    await campo(p,'Nome dell’area').fill('Vento e acqua');
+    await premi(p,'Conferma');
+    await quanti(1);
+    await automatici(p,false);
+    await quanti(1);
+    await premi(p,'Aree');
+    await nuovaArea(p,'Clima','Azzurro');
+    await premi(p,'Fatto');
+    await quanti(1);
+    await automatici(p);
+    await quanti(3);
+    await premi(p,'Annulla ultima modifica');
+    await quanti(1);
+    assert.deepEqual(p.errori,[]);
+});
+
+const catena = p=>p.getByRole('button',{name:'Collega da questo nodo',exact:true});
+const fraseLegame = p=>p.locator('.il-modulo .il-frase > span');
+
+test('Catena. Rilascio sullo sfondo e gesto interrotto non cambiano i nodi, il ciclo resta bloccato',conChrome,async t=>{
+    const p=await prepara(t);
+    await disegna(p,true);
+    await selezionaNodo(p,'vento');
+    const c=catena(p);
+    const a=await c.boundingBox(), tavola=await p.locator('.il-tavola').boundingBox();
+    const posizioni=()=>p.locator('.il-nodo').evaluateAll(v=>v.map(b=>[b.style.left,b.style.top]));
+    const prima=await posizioni();
+    for (const annulla of [false,true]) {
+        await p.mouse.move(a.x+a.width/2,a.y+a.height/2);
+        await p.mouse.down();
+        await p.mouse.move(tavola.x+6,tavola.y+5,{steps:5});
+        assert.ok(await p.locator('.il-traccia').isVisible());
+        if (annulla) await p.keyboard.press('Escape');
+        await p.mouse.up();
+        assert.equal(await c.getAttribute('aria-pressed'),'false');
+        assert.equal(await p.locator('.il-traccia').count(),0);
+        assert.equal(await p.locator('.il-modulo').count(),0);
+        assert.deepEqual(await posizioni(),prima);
+    }
+    await selezionaNodo(p,'Trasporto');
+    await c.tap(); await nodo(p,'vento').tap();
+    await premi(p,'Collega');
+    await archiviata(p);
+    await selezionaNodo(p,'vento');
+    await c.tap(); await nodo(p,'Trasporto').tap();
+    assert.ok(await pulsante(p,'Collega').isDisabled());
+    await p.getByText(/Un ramo non può tornare/).waitFor();
+    await premi(p,'Annulla');
+    await p.locator('.il-arco').filter({hasText:'Scrivi legame'}).last().tap();
+    await premi(p,'Inverti direzione');
+    const avviso=p.getByRole('checkbox',{name:'Confermo il cambio di genitore'});
+    await avviso.waitFor();
+    assert.ok(await pulsante(p,'Aggiorna legame').isDisabled());
+    await avviso.check();
+    await premi(p,'Aggiorna legame');
+    await archiviata(p);
+    await p.getByRole('button',{name:'Annulla ultima modifica'}).tap();
+    await archiviata(p);
+    assert.equal(await p.locator('.il-arco').count(),2);
+    assert.deepEqual(p.errori,[]);
+});
+test('Catena al tocco. La freccia segue i due tocchi, si può invertire, riascoltare e riaprire',conChrome,async t=>{
+    const p=await prepara(t);
+    await disegna(p);
+    await selezionaNodo(p,'vento');
+    const c=catena(p);
+    const dim=await c.boundingBox();
+    assert.ok(dim.width>=44 && dim.height>=44);
+    await c.tap();
+    assert.equal(await c.getAttribute('aria-pressed'),'true');
+    await nodo(p,'semi').tap();
+    assert.equal(await fraseLegame(p).textContent(),'vento … semi');
+    assert.equal(await p.locator('.il-arco').count(),0);
+    await campo(p,'Parole del collegamento').fill('trasporta');
+    await campo(p,'Spiegazione del legame').fill('Li muove nell’aria.');
+    await premi(p,'Inverti direzione');
+    assert.equal(await fraseLegame(p).textContent(),'semi trasporta vento');
+    await premi(p,'Inverti direzione');
+    await premi(p,'Ascolta la frase');
+    assert.equal(await p.evaluate(()=>provaFoglio.audio.at(-1)),'vento trasporta semi');
+    await premi(p,'Collega');
+    await archiviata(p);
+    await riapriMappa(p);
+    await selezionaNodo(p,'vento');
+    await catena(p).tap(); await nodo(p,'semi').tap();
+    assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'Li muove nell’aria.');
+    await premi(p,'Inverti direzione');
+    await premi(p,'Aggiorna legame');
+    await archiviata(p);
+    await riapriMappa(p);
+    assert.equal(await p.locator('.il-arco').count(),1);
+    await premi(p,'Collegamento semi trasporta vento');
+    assert.equal(await campo(p,'Spiegazione del legame').inputValue(),'Li muove nell’aria.');
+    assert.deepEqual(p.errori,[]);
+});
+test('Catena trascinata. Freccia provvisoria, rilascio sul bersaglio, annullamento e legame trasversale',conChrome,async t=>{
+    const p=await prepara(t,{width:1024,height:768});
+    await disegna(p,true);
+    await selezionaNodo(p,'vento');
+    const prima=await nodo(p,'vento').boundingBox();
+    const a=await catena(p).boundingBox(), b=await nodo(p,'semi').boundingBox();
+    await p.mouse.move(a.x+a.width/2,a.y+a.height/2); await p.mouse.down();
+    await p.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:9});
+    assert.ok(await p.locator('.il-traccia').isVisible());
+    assert.ok(await nodo(p,'semi').evaluate(n=>n.classList.contains('il-destinazione')));
+    assert.deepEqual(await nodo(p,'vento').boundingBox(),prima);
+    await p.mouse.up();
+    assert.equal(await fraseLegame(p).textContent(),'vento … semi');
+    assert.equal(await p.locator('.il-traccia:visible').count(),0);
+    await premi(p,'Annulla');
+    assert.equal(await p.locator('.il-arco').count(),1);
+    await catena(p).press('Enter'); await nodo(p,'semi').press('Enter');
+    await scegliInBolla(p.getByRole('combobox',{name:'Tipo di collegamento'}),'libero');
+    await premi(p,'Inverti direzione');
+    assert.equal(await fraseLegame(p).textContent(),'semi … vento');
+    await campo(p,'Parole del collegamento').fill('viaggiano col');
+    await premi(p,'Collega');
+    await archiviata(p);
+    assert.equal(await p.locator('.il-arco.il-trasversale').count(),1);
+    assert.ok(await pulsante(p,'Collegamento semi viaggiano col vento').isVisible());
+    assert.deepEqual(p.errori,[]);
+});
+test('Catena. Esc, secondo tocco, cambio di vista e vincoli sul centro non creano legami',conChrome,async t=>{
+    const p=await prepara(t,{width:820,height:1180});
+    await disegna(p,true);
+    await selezionaNodo(p,'Trasporto');
+    const c=catena(p);
+    await c.tap(); await p.keyboard.press('Escape');
+    assert.equal(await c.getAttribute('aria-pressed'),'false');
+    await c.tap(); await c.tap();
+    assert.equal(await c.getAttribute('aria-pressed'),'false');
+    await c.tap(); await nodo(p,'I semi in viaggio').tap();
+    assert.ok(await pulsante(p,'Collega').isDisabled());
+    await premi(p,'Annulla');
+    await c.tap(); await avanza(p,'Mappa');
+    await avanza(p,'Leggi'); await avanza(p,'Evidenzia');
+    await selezionaNodo(p,'Trasporto');
+    assert.equal(await c.getAttribute('aria-pressed'),'false');
+    assert.equal(await p.locator('.il-arco').count(),1);
     assert.deepEqual(p.errori,[]);
 });

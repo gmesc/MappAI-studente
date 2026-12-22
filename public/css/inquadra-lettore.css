@@ -151,7 +151,7 @@ html.studente .il-box .il-paragrafo {
 .il-lettura .il-parola[aria-current] { background: #ffe04b; color: #132324; box-shadow: 0 2px #62420d; }
 .il-lettura .il-incerta { text-decoration: underline dashed #a15b11; text-underline-offset: .18em; }
 .il-lettura .il-brano.il-ampio { line-height: 1.95; letter-spacing: .09em; word-spacing: .24em; }
-.il-lettura .il-contrasto img { filter: grayscale(1) contrast(1.45); }
+.il-lettura .il-contrasto:not(.il-senza-filtri) img { filter: grayscale(1) contrast(1.45); }
 .il-lettura .il-luce { pointer-events: none; position: absolute; inset-inline: 0; }
 .il-lettura .il-luce, .il-lettura .il-maschera .il-riga-foto {
   box-shadow: 0 0 0 300vmax rgba(24, 41, 65, .24);
@@ -163,6 +163,13 @@ html.studente .il-box .il-paragrafo {
 .il-taglio:not(:first-child) { margin-top: 24px; }
 .il-taglio img { max-width: none; height: auto; position: absolute; }
 .il-box.il-scelte { background: var(--rs-pannello); padding: 4px 16px; border-radius: var(--rs-scheda); }
+.il-box .il-filtri-ocr {
+  min-inline-size: 0;
+  margin: 16px 0 0;
+  border: 0;
+  padding: 0;
+}
+.il-box .il-filtri-ocr legend { font-size: 1em; font-weight: 700; padding: 0; }
 .il-box.il-scelte select { max-width: 56%; }
 .il-voci { border-top: 1px solid var(--rs-bordo); padding-block-end: 12px; }
 .il-voci .il-btn { min-height: 44px; margin-top: 8px; }

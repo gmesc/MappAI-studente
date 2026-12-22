@@ -3235,7 +3235,14 @@ html.manifesto.mn-costruisci.mn-bento-app:not(.manifesto-vuota):has(#header-util
             & .mn-card { min-height: 0; padding: 0; align-self: start; }
             & .mn-op span { font-weight: 400 !important; color: var(--mm-testo); }
             & .mn-campo { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; }
-            & :is(input.mn-num, #mp-preset) { width: 100% !important; min-width: 0; max-width: 100%; }
+            & #mp-preset { width: 100% !important; min-width: 0; max-width: 100%; }
+            /* Due cifre, frecce del controllo numerico e margini del campo. */
+            & :is(#mp-perbranch, #mp-fc-count) {
+                box-sizing: border-box; justify-self: start;
+                width: calc(2ch + 1.25em + 2 * var(--mm-btn-pad-testo) + 4px) !important;
+                min-width: 0; max-width: 100%; padding-inline: var(--mm-btn-pad-testo);
+                font-variant-numeric: tabular-nums;
+            }
             & .mn-card__b:has(> #mp-preset) {
                 display: flex; flex-flow: row wrap; align-items: center; gap: var(--mm-toolbar-gap-affini);
                 & #mp-preset { flex: 1 1 11em; }
