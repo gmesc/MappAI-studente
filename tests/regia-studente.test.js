@@ -83,6 +83,26 @@ test('Atkinson Hyperlegible Next è il default, con precedenza al documento e al
 
 // Prove facoltative con Playwright esterno e Chrome. Nessun server o profilo personale.
 const conChrome = { skip: process.env.MAPPAI_TEST_IPAD === '1' ? false : 'Attivare con MAPPAI_TEST_IPAD=1' };
+test('Su iPad l’indicatore segue la tastiera fisica senza spostare il focus', conChrome, async t => {
+  const { avvia } = require('../tools/inquadra/banco.cjs');
+  const p = await avvia(t, {tastiera:false});
+  const materia = p.locator('.mm-nav__g--tog').first();
+  await p.waitForFunction(() => typeof provaFoglio.cambiaTastiera === 'function');
+  await p.keyboard.press('Tab');
+  await materia.focus();
+  const indicatore = () => materia.evaluate(el => ({
+    daTastiera:el.matches(':focus-visible'),
+    attivo:document.activeElement === el,
+    bordo:getComputedStyle(el).outlineStyle
+  }));
+  assert.deepEqual(await indicatore(), {daTastiera:true,attivo:true,bordo:'none'});
+  await p.evaluate(() => provaFoglio.cambiaTastiera(true));
+  assert.deepEqual(await indicatore(), {daTastiera:true,attivo:true,bordo:'solid'});
+  await p.evaluate(() => provaFoglio.cambiaTastiera(false));
+  assert.deepEqual(await indicatore(), {daTastiera:true,attivo:true,bordo:'none'});
+  await materia.press('Enter');
+  assert.equal(await materia.getAttribute('aria-expanded'),'false');
+});
 async function demoLocale(t) {
   const { chromium } = require('playwright');
   const { existsSync, realpathSync } = require('node:fs');

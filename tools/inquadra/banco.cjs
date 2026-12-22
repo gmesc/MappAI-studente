@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-function installa({ caso, nativa, spento, lingua, pdf, vociMultiple }) {
+function installa({ caso, nativa, spento, lingua, pdf, vociMultiple, tastiera }) {
     if (spento) localStorage.setItem('mappai_studente_inquadra', '0');
     if (lingua) localStorage.setItem('mappai_language', lingua);
     window.provaFoglio = { caso, audio: [], opzioni: [], annullati: 0 };
@@ -73,6 +73,14 @@ function installa({ caso, nativa, spento, lingua, pdf, vociMultiple }) {
             async annulla() { prova.annullati++; prova.fine?.({ annullato:true }); }
         } }
     };
+    if (typeof tastiera === 'boolean') {
+        const inquadra = window.Capacitor.Plugins.Inquadra;
+        inquadra.statoTastiera = async () => ({collegata:tastiera});
+        inquadra.addListener = async (evento, aggiorna) => {
+            if (evento === 'tastieraCambiata') prova.cambiaTastiera = collegata => aggiorna({collegata});
+            return {remove:async () => { delete prova.cambiaTastiera; }};
+        };
+    }
     if (pdf) window.Capacitor.Plugins.Inquadra.importaPDF = async ({sessione,lingua}) => {
         prova.linguaPDF = lingua;
         if (prova.caso === 'pdfProtetto') throw {code:'PDF_PROTETTO'};

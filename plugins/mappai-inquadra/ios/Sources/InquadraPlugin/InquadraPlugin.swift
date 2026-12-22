@@ -14,6 +14,7 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "fineDettatura", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scatta", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "importaPDF", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "statoTastiera", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "annulla", returnType: CAPPluginReturnPromise)
     ]
 
@@ -22,11 +23,25 @@ public final class InquadraPlugin: CAPPlugin, CAPBridgedPlugin {
     private var microfono: Dettatura?
     private var esportazione: Esportazione?
     private var importazione: ImportazionePDF?
+    private var tastiera: Tastiera?
 
     public override func load() {
         super.load()
         DispatchQueue.global(qos: .utility).async { CartellaMappa.avvia() }
         ImportazionePDF.pulisci()
+        DispatchQueue.main.async { [weak self] in
+            self?.tastiera = Tastiera { [weak self] collegata in
+                guard let self, self.paginaLocale else { return }
+                self.notifyListeners("tastieraCambiata", data: ["collegata": collegata])
+            }
+        }
+    }
+
+    @objc func statoTastiera(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard self?.paginaLocale == true else { call.reject("Tastiera non disponibile"); return }
+            call.resolve(["collegata": Tastiera.collegata])
+        }
     }
 
     @objc func importaPDF(_ call: CAPPluginCall) {

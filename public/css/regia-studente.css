@@ -18,6 +18,17 @@ html.studente {
   --rs-avvio-note: 84px;
 }
 
+/* Le regole della console e del dock includono contorni con !important.
+   Questo livello spegne solo gli indicatori quando iPadOS segnala che la tastiera è assente. */
+@layer tastiera-studente {
+  html.studente[data-tastiera-fisica="assente"] :is(:focus, .mm-opz:has(input:focus-visible)) {
+    outline: none !important;
+  }
+  html.studente[data-tastiera-fisica="assente"] :is(.mm-campo, .landing-input, [class*="focus:ring"]):focus {
+    box-shadow: none !important;
+  }
+}
+
 /* Il messaggio sulle mappe di prova lascia liberi i comandi della testata. */
 html.studente #toast-container {
   top: auto;
