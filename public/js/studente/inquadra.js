@@ -445,7 +445,9 @@
             );
             modalita();
             colonna(t('Scansione','Scan'),righe);
-            home.append(scatta, suggerimento, nota);
+            const note = el('div', 'il-avvio-note');
+            note.append(suggerimento, nota);
+            home.append(scatta, note);
             contenuto.replaceChildren(home);
             window.safeCreateIcons?.();
             scatta.focus({ preventScroll: true });
@@ -456,7 +458,8 @@
             id: 'inquadra', titolo, icona: 'scan-text', taglia: 'xl', invio: false, veloChiude: false,
             layout: 'console', piena: true, navChiudibile: true,
             nav: [{ id:'letture', etichetta:t('Le mie letture','My readings'), chiude:false }],
-            suAzione(ev) {
+            suAzione(ev, _box, _ridisegna, sorgente) {
+                if (ev.azione === '__gruppo') biblioteca?.piegaMateria(sorgente?.dataset.materia, ev.chiuso);
                 if (ev.azione === '__esc' && (biblioteca?.importaInScrittura() || biblioteca?.annullaImportazione())) return false;
                 if (ev.azione === '__esc' && (pagine.length || salvataggio)) { esci(); return false; }
             },

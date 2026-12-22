@@ -2,12 +2,19 @@
    fotografie. La lettura del documento avviene solo su richiesta. */
 (function () {
     'use strict';
+    const chiuse = new Set();
+
+    function piegaMateria(materia, chiusa) {
+        if (materia === undefined) return;
+        if (chiusa) chiuse.add(materia);
+        else chiuse.delete(materia);
+    }
+
     function crea({elementi, contenuto, avvisa, leggi, plugin, linguaIniziale, suElenco}) {
         const {t, el, bottone, icona} = elementi;
         const db = window.MappAIInquadraArchivio.crea();
         const importa = window.MappAIInquadraImporta.crea({elementi, db, plugin, linguaIniziale});
         let cartella = false, apertura = 0, ricerca = '';
-        const chiuse = new Set();
         const senza = t('Senza materia','No subject');
         function materie(dati) {
             return [...new Set(dati.map(s => s.materia).filter(Boolean))].sort((a,b) => a.localeCompare(b));
@@ -197,27 +204,22 @@
                 return nomi.map((materia,i) => {
                     const gruppo = el('div','mm-nav__gc');
                     gruppo.id = 'il-materia-' + chiamata + '-' + i;
+                    gruppo.dataset.navgruppo = gruppo.id;
+                    gruppo.classList.toggle('is-chiusa',chiuse.has(materia));
                     const nome = el('span','mm-nav__gt',materia || senza);
                     const conto = el('span','mm-nav__gn');
                     conto.setAttribute('aria-hidden','true');
-                    const apri = bottone('', () => {
-                        if (chiuse.has(materia)) chiuse.delete(materia);
-                        else chiuse.add(materia);
-                        espandi();
-                    });
-                    apri.className = 'mm-nav__g mm-nav__g--tog';
+                    const apri = el('button','mm-nav__g mm-nav__g--tog');
+                    apri.type = 'button';
+                    apri.dataset.piegaNav = gruppo.id;
+                    apri.dataset.materia = materia;
                     apri.setAttribute('aria-controls',gruppo.id);
+                    apri.setAttribute('aria-expanded',String(!chiuse.has(materia)));
                     const freccia = icona('chevron-down');
                     freccia.classList.add('mm-nav__gc-i');
                     apri.append(freccia,nome,conto);
-                    function espandi() {
-                        const aperta = !chiuse.has(materia);
-                        apri.setAttribute('aria-expanded',String(aperta));
-                        gruppo.classList.toggle('is-chiusa',!aperta);
-                    }
                     const figli = righe.filter(({scheda}) => (scheda.materia || '') === materia);
                     for (const voce of figli) gruppo.append(voce.nav);
-                    espandi();
                     return {apri, gruppo, conto, figli};
                 });
             }
@@ -275,7 +277,7 @@
             window.safeCreateIcons?.();
         }
         return {
-            mostra, chiudi, errore, db, nelCestino:() => cartella,
+            mostra, chiudi, piegaMateria, errore, db, nelCestino:() => cartella,
             annullaImportazione:importa.annulla, importaInScrittura:importa.scrive
         };
     }

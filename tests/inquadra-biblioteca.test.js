@@ -17,6 +17,45 @@ async function crea(t, opzioni = {}) {
     await p.locator('.il-box .mn-briciole').getByText('Pagina 1').waitFor();
     return p;
 }
+test('Studia e Leggi condividono la posizione del comando, Biblioteca la geometria delle materie', conChrome, async t => {
+    const p = await avvia(t, {width:1366,height:1024});
+    const centro = async nome => {
+        const {x,y,width,height} = await pulsante(p,nome).boundingBox();
+        return [Math.round(x + width / 2), Math.round(y + height / 2)];
+    };
+    const colonna = () => p.locator('.mm-box--console:visible').last().locator('.mm-nav').evaluate(nav => {
+        const misure = nodo => {
+            const {x,y,width} = nodo.getBoundingClientRect();
+            const {padding,margin,gap} = getComputedStyle(nodo);
+            return [x,y,width,padding,margin,gap];
+        };
+        return [misure(nav), misure(nav.querySelector('.mm-nav__g')), misure(nav.querySelector('.mm-nav__v'))];
+    });
+    for (const [width,height] of [[1366,1024],[1024,1366],[650,1000]]) {
+        await p.setViewportSize({width,height});
+        const ricevi = await centro('Ricevi dal docente');
+        const studia = await colonna();
+        await scegli(p,'Leggi');
+        assert.deepEqual(await centro('Fotografa'), ricevi, `${width} × ${height}`);
+        if (!await p.evaluate(() => MappAIInquadraArchivio.crea().lista().then(r => r.length))) {
+            await premi(p,'Fotografa');
+            await p.getByText('Pagina 1',{exact:true}).waitFor();
+        }
+        await scegli(p,'Biblioteca');
+        const gruppo = p.locator('.il-archivio .mm-nav__g--tog').first();
+        await gruppo.waitFor();
+        assert.deepEqual(await colonna(), studia, `${width} × ${height}`);
+        await gruppo.press('Enter');
+        assert.equal(await gruppo.getAttribute('aria-expanded'),'false');
+        await scegli(p,'Studia');
+        await scegli(p,'Biblioteca');
+        await gruppo.waitFor();
+        assert.equal(await gruppo.getAttribute('aria-expanded'),'false');
+        await gruppo.tap();
+        assert.equal(await gruppo.getAttribute('aria-expanded'),'true');
+        await scegli(p,'Studia');
+    }
+});
 test('Solo il primo livello apre la Biblioteca. La verifica non offre archivio o salvataggio', conChrome, async t => {
     const p = await avvia(t);
     await scegli(p,'Biblioteca');

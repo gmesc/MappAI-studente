@@ -14,6 +14,8 @@ html.studente {
   --rs-bordo: #cbd5e1;
   --rs-pannello: #f1f4f8;
   --rs-pieno: #fff;
+  --rs-avvio-diametro: clamp(180px, 33vh, 268px);
+  --rs-avvio-note: 84px;
 }
 
 /* Il messaggio sulle mappe di prova lascia liberi i comandi della testata. */
@@ -189,7 +191,30 @@ html.studente.manifesto .mm-box--console .mm-console__area:has(.mn-materiali) {
   margin: calc(var(--rs-gap) - var(--mnc-area-pad-x));
   border-radius: 0;
 }
-html.studente .mm-console__area:has([data-mod="ricevi"]) > .mm-foot { justify-content: center; }
+html.studente.manifesto .mm-box--console .mm-console__area:has([data-mod="ricevi"], .il-inizio) {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto minmax(var(--rs-avvio-note), auto) minmax(0, 1fr) / minmax(0, 1fr);
+  justify-content: stretch;
+  align-content: start;
+  overflow-y: auto;
+}
+html.studente.manifesto .mm-box--console .mm-console__area:has([data-mod="ricevi"]) > .mn-bento-area {
+  grid-row: 2;
+}
+html.studente.manifesto .mm-box--console [data-mod="ricevi"] {
+  min-height: 0 !important;
+  padding: 0;
+}
+html.studente.manifesto .mm-box--console .mm-console__area:has([data-mod="ricevi"]) > .mm-piede-nota {
+  grid-row: 3;
+  margin-block: 0;
+  padding-block-start: 18px;
+}
+html.studente .mm-console__area:has([data-mod="ricevi"]) > .mm-foot {
+  grid-row: 4;
+  align-self: start;
+  justify-content: center;
+}
 html.studente.manifesto .mm-box--console .mn-bento-area {
   gap: var(--rs-gap);
 }
@@ -224,6 +249,9 @@ html.studente .mm-box--console [data-mod="ricevi"] .mn-btn.mn-cmd {
   --mn-btn-bg: var(--rs-primario);
   --mn-btn-hover: var(--rs-primario);
   --mn-btn-hover-txt: var(--rs-testo);
+  width: min(100%, var(--rs-avvio-diametro));
+  height: auto;
+  aspect-ratio: 1;
 }
 @media (hover: none), (pointer: coarse) {
   html.studente .mm-box--console [data-mod="mappa-azioni"] .mn-btn.mn-cmd {

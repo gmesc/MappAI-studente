@@ -62,7 +62,17 @@ html.studente .il-box .mn-briciole .mn-briciole__l:not(:first-child) {
 html.studente .il-box .mn-briciole button:hover { color: var(--rs-hover); }
 .il-box .il-contenuto { margin: auto; width: 100%; max-width: 600px; color: var(--rs-testo); font-size: 18px; line-height: 1.4; }
 .il-box [hidden] { display: none !important; }
-.il-box .il-inizio { display: grid; gap: 18px; justify-items: center; padding: var(--rs-gap); }
+.il-box .il-contenuto:has(> .il-inizio), .il-box .il-inizio { display: contents; }
+.il-box .mm-console__area:has(.il-inizio) > .il-avviso { grid-row: 1; align-self: start; }
+.il-box .il-avvio-note {
+  grid-row: 3;
+  display: grid;
+  gap: 18px;
+  justify-self: center;
+  align-self: start;
+  max-width: 600px;
+  padding-block-start: 18px;
+}
 .il-box .il-btn, .il-box select {
   min-height: 48px;
   min-width: 46px;
@@ -96,8 +106,10 @@ html.studente .il-box .mn-briciole button:hover { color: var(--rs-hover); }
   .il-box .il-btn:enabled:hover { transform: scale(1.02); }
 }
 .il-box .il-fotografa {
+  grid-row: 2;
+  justify-self: center;
   flex-direction: column;
-  width: min(100%,clamp(180px,33vh,268px));
+  width: min(100%, var(--rs-avvio-diametro));
   aspect-ratio: 1;
   border-radius: 50%;
   font-size: 20px;
@@ -119,11 +131,11 @@ html.studente .mm-box.il-box .il-opzione { font-size: 18px; font-weight: 400; }
 .il-box .il-avviso { margin: 0 14px 10px; background: #fff3da; color: #623407; padding: 12px 16px; border-radius: var(--rs-raggio); font-size: 17px; }
 .il-box .il-contenuto[aria-busy=true] { pointer-events: none; opacity: .7; }
 @media (max-width: 700px) {
-  html.studente.manifesto .mm-box--console.il-box .mm-console__side {
+  html.studente.manifesto .mm-box--console.il-box:not(.il-archivio) .mm-console__side {
     width: 100%;
     max-height: 36%;
     padding-bottom: 0;
   }
-  html.studente.manifesto .mm-box--console.il-box .mm-nav { margin-inline-end: var(--rs-gap); }
+  html.studente.manifesto .mm-box--console.il-box:not(.il-archivio) .mm-nav { margin-inline-end: var(--rs-gap); }
   .il-lettura .il-penne { grid-template-columns: repeat(auto-fit,minmax(min(180px,100%),1fr)); }
 }
