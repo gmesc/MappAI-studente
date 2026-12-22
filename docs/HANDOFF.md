@@ -8,7 +8,9 @@
 
 ## 0. Dove si riprende
 
-**22 dicembre 2026 · [Colonne laterali e Cestino](tasks/biblioteca-sidebar.md)**. Il pannello bianco della sidebar è allineato in altezza con quello principale. Biblioteca usa le stesse materie espandibili di Studia. Cestino è in testata nell’elenco e Condividi appare nel documento aperto. Verificati ricerca e ripristino e mantenuto Importa PDF nell’elenco.
+**22 dicembre 2026 · Build 1.1 (12) sull’iPad Pro.** La build da `0b23177` contiene importazione PDF, scelta delle voci e sidebar aggiornate. Installazione via cavo sopra la 1.1 (11), con avvio e processo confermati. Controllo privacy sui 296 file firmati. Le tre voci di IndexedDB hanno gli stessi metadati prima e dopo. Il numero 12 è impostato nella compilazione locale. Il collaudo manuale da File e delle voci effettive si fa su questa build.
+
+**22 dicembre 2026 · [Colonne laterali e Cestino](tasks/biblioteca-sidebar.md)**. Il pannello bianco della sidebar è allineato in altezza con quello principale. Biblioteca usa le stesse materie espandibili di Studia. Cestino è in testata nell’elenco e Condividi appare nel documento aperto. Verificati ricerca e ripristino e mantenuto Importa PDF nell’elenco. Suite finale con Chrome: 297 prove superate su 297 e 179 copie condivise identiche.
 
 **22 dicembre 2026 · [Voce di lettura in Cabina](tasks/biblioteca-voci-di-lettura.md)**. Il selettore mostra le voci locali esposte al lettore per lingua e riproduce un esempio. La preferenza locale vale per le letture successive. Il banco di prova verifica il cambio di voce, la riapertura e la selezione automatica quando la voce preferita viene rimossa.
 

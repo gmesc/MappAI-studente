@@ -41,7 +41,7 @@ Confrontare misure in Studia, Biblioteca, Evidenzia e Mappa. Provare apertura e 
 
 ## 7. Criterio Done
 
-- [x] Pannelli allineati in Studia, Biblioteca, Leggi, Evidenzia e Mappa a 1180 × 820, 820 × 1180 e 650 × 1000. Verificati anche le materie espandibili, la ricerca, Cestino in testata, ripristino e ritorno a Condividi.
+- [x] Pannelli allineati in Studia, Biblioteca, Leggi, Evidenzia e Mappa a 1180 × 820, 820 × 1180 e 650 × 1000. Verificati anche le materie espandibili, la ricerca, Cestino in testata, ripristino e ritorno a Condividi. Suite Chrome 297 su 297 e 179 copie condivise identiche. Build 1.1 (12) installata e avviata sopra la 1.1 (11).
 - [ ] Collaudo con Giacomo su iPad.
 
 ## 8. Condizioni di stop

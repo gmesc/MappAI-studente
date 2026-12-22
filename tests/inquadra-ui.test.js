@@ -59,7 +59,10 @@ test('Leggi e Biblioteca usano la cornice di Studia, con colonna richiudibile in
             await maniglia.press('Enter');
             await barra.waitFor();
             if (sezione === 'Leggi') assert.ok(await barra.getByRole('checkbox',{name:'Più pagine'}).isVisible());
-            else assert.ok(await barra.getByRole('button',{name:'Cestino'}).isVisible());
+            else {
+                assert.equal(await barra.getByRole('button',{name:'Cestino'}).count(),0);
+                assert.ok(await attuale.locator('.mm-head').getByRole('button',{name:'Cestino',exact:true}).isVisible());
+            }
         }
         await scegli(p,'Studia');
         await p.locator('.il-box').waitFor({state:'detached'});
