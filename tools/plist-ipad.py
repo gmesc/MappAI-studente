@@ -36,7 +36,7 @@ for f in (P, X):
 # Minimi riproducibili anche quando si riparte dal modello di Capacitor.
 # Per una nuova beta della stessa versione incrementare il solo numero di build.
 VERSIONE = '1.1'
-BUILD = '7'
+BUILD = '13'
 
 
 def numero(valore):

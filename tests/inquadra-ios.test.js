@@ -46,7 +46,7 @@ test('la preparazione iPad allinea sia il modello Capacitor sia le versioni dive
     for (const impostazioni of [[], [['1.1', '6'], ['1', '4']]]) {
         const {prepara, leggi} = progetto(t, ...impostazioni);
         prepara();
-        const atteso = (configurazione('Debug', '1.1', '7') + configurazione('Release', '1.1', '7'))
+        const atteso = (configurazione('Debug', '1.1', '13') + configurazione('Release', '1.1', '13'))
             .replaceAll('"1,2"', '2');
         assert.equal(leggi(), atteso);
         prepara();
@@ -55,9 +55,9 @@ test('la preparazione iPad allinea sia il modello Capacitor sia le versioni dive
 });
 
 test('le versioni future vincono per valore numerico e la preparazione non consuma una build', t => {
-    const {prepara, leggi} = progetto(t, ['1.9', '12'], ['1.10.1', '8.2']);
+    const {prepara, leggi} = progetto(t, ['1.9', '14'], ['1.10.1', '13.2']);
     prepara();
-    assert.equal(leggi(), (configurazione('Debug', '1.10.1', '12') + configurazione('Release', '1.10.1', '12'))
+    assert.equal(leggi(), (configurazione('Debug', '1.10.1', '14') + configurazione('Release', '1.10.1', '14'))
         .replaceAll('"1,2"', '2'));
     const prima = leggi();
     prepara();
